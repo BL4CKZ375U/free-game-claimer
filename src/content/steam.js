@@ -87,9 +87,13 @@ FGC.run(async (task) => {
       // "There was a problem adding this product…"). Parsed off-screen, never shown.
       const html = await r.text().catch(() => '');
       const doc = new DOMParser().parseFromString(html, 'text/html');
-      const shown = text(doc.querySelector('#error_box, .error, .error_ctn, .page_content h2, h2')) || '';
-      if (/something went wrong|problem adding|an error (has )?occurred|not available|unable to/i.test(shown)) {
-        steamError = shown.slice(0, 160);
+      // Live page: <h2>Oops, sorry!</h2> + "An error was encountered while processing your
+      // request: There was a problem adding this product to your Steam account."
+      const parts = [...doc.querySelectorAll('#error_box, .error, .error_ctn, h2, h3')].map(text).filter(Boolean);
+      const refused = /oops, sorry|something went wrong|problem adding|error was encountered|an error (has )?occurred|unable to add/i;
+      if (parts.some((t) => refused.test(t))) {
+        const why = parts.find((t) => /problem adding|unable to add|not available/i.test(t)) || parts.find((t) => refused.test(t));
+        steamError = why.replace(/^an error was encountered while processing your request:\s*/i, '').slice(0, 160);
         return 'refused';
       }
       return 'sent';
