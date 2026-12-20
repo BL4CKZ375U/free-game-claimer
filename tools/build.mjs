@@ -3,49 +3,37 @@
 import { cpSync, rmSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'src');
 const dist = join(root, 'dist');
 const pkg = JSON.parse((await import('node:fs')).readFileSync(join(root, 'package.json'), 'utf8'));
 
-const common = (js, matches, extra = {}) => ({
-  matches,
-  js: ['content/common.js', `content/${js}.js`],
-  run_at: 'document_idle',
-  ...extra,
-});
+const { STORES } = await import(pathToFileURL(join(src, 'shared', 'constants.js')).href);
+const required = [];
+const optional = [];
+for (const store of Object.values(STORES)) (store.required ? required : optional).push(...store.origins);
+const uniq = (list) => [...new Set(list)];
 
+// Store pages are scripted only in tabs the extension opens itself, injected with
+// the scripting API, so there are no static content scripts. Epic and Steam are
+// granted at install; the other stores ask for their site when switched on.
 const base = {
   manifest_version: 3,
   name: 'Free Game Claimer',
   version: pkg.version,
   description:
-    'Automatically finds and claims free game giveaways on Epic Games Store, Steam, GOG, IndieGala and Prime Gaming using your existing logins.',
+    'Finds and claims free games on Epic, Steam, GOG, IndieGala, Prime Gaming and Fab using the logins already in your browser.',
   icons: { 16: 'icons/icon-16.png', 32: 'icons/icon-32.png', 48: 'icons/icon-48.png', 128: 'icons/icon-128.png' },
   action: {
     default_popup: 'popup/popup.html',
     default_title: 'Free Game Claimer',
     default_icon: { 16: 'icons/icon-16.png', 32: 'icons/icon-32.png', 48: 'icons/icon-48.png' },
   },
-  permissions: ['alarms', 'storage', 'notifications'],
-  host_permissions: [
-    '*://*.epicgames.com/*',
-    '*://store.steampowered.com/*',
-    '*://*.gog.com/*',
-    '*://*.indiegala.com/*',
-    '*://gaming.amazon.com/*',
-    '*://luna.amazon.com/*',
-    '*://www.amazon.com/ap/*',
-  ],
-  content_scripts: [
-    common('epic', ['*://store.epicgames.com/*', '*://www.epicgames.com/*'], { all_frames: true }),
-    common('steam', ['*://store.steampowered.com/*']),
-    common('gog', ['*://www.gog.com/*', '*://login.gog.com/*']),
-    common('indiegala', ['*://*.indiegala.com/*']),
-    common('prime', ['*://gaming.amazon.com/*', '*://luna.amazon.com/*', '*://www.amazon.com/ap/*']),
-  ],
+  permissions: ['alarms', 'storage', 'notifications', 'scripting'],
+  host_permissions: uniq(required),
+  optional_host_permissions: uniq(optional).filter((o) => !required.includes(o)),
 };
 
 const targets = {
@@ -63,6 +51,7 @@ const targets = {
         strict_min_version: '140.0',
         data_collection_permissions: { required: ['none'] },
       },
+      gecko_android: { strict_min_version: '142.0' },
     },
   },
 };

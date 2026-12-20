@@ -1,98 +1,110 @@
 // Steam: add a 100%-off ("free to keep") package to the account.
 FGC.run(async (task) => {
-  const { waitFor, text, sleep, click, byText } = FGC;
-
+  const { waitFor, text, sleep, click } = FGC;
+  if (window !== window.top) return null;
   if (/^\/login/.test(location.pathname)) return { status: 'notLoggedIn' };
   if (task.mode !== 'claim') return { status: 'error', message: 'Unsupported mode' };
+  const pageFetch = FGC.pageFetch;
 
-  // Age check: fill a birth date and continue; the page reloads and the script runs again.
-  if (/\/agecheck\//.test(location.pathname) || document.querySelector('#ageYear')) {
-    const year = document.querySelector('#ageYear');
-    if (year) {
-      year.value = '1990';
-      year.dispatchEvent(new Event('change', { bubbles: true }));
+  // Age check: answer it with an adult birth date; the page reloads and this runs again.
+  if (/^\/agecheck\//.test(location.pathname) || document.querySelector('#view_product_page_btn')) {
+    if (sessionStorage.getItem('fgcAgeCheck') === location.pathname) {
+      return { status: 'needsAttention', message: 'Steam age check could not be answered' };
     }
-    const btn =
-      document.querySelector('#view_product_page_btn') || byText('a, button', /view page/i)[0];
-    if (btn) {
-      click(btn);
-      return null;
+    sessionStorage.setItem('fgcAgeCheck', location.pathname);
+    const year = Math.floor(Date.UTC(1990, 0, 1) / 1000);
+    for (const c of [`birthtime=${year}`, 'lastagecheckage=1-0-1990', 'wants_mature_content=1']) {
+      document.cookie = `${c}; path=/; max-age=31536000; secure; samesite=lax`;
     }
-    return { status: 'error', message: 'Stuck on the age check page' };
+    const pick = (id, value) => {
+      const s = document.getElementById(id);
+      if (s instanceof HTMLSelectElement) {
+        s.value = value ?? s.options[0]?.value;
+        s.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    };
+    pick('ageDay', '1');
+    pick('ageMonth', 'January');
+    pick('ageYear', '1990');
+    const btn = document.querySelector('#view_product_page_btn');
+    if (btn) click(btn);
+    await sleep(3000);
+    location.href = location.href.replace('/agecheck/', '/');
+    return null;
   }
 
-  await waitFor(() => document.querySelector('#global_header, .responsive_header'), { timeout: 20000 });
-  const loggedIn = !!document.querySelector(
-    '#account_pulldown, #global_actions .user_avatar, #global_actions .playerAvatar'
-  );
-  if (!loggedIn) return { status: 'notLoggedIn' };
+  await waitFor(() => document.querySelector('#global_actions'), { timeout: 20000 });
+  const actions = document.querySelector('#global_actions');
+  if (actions && !actions.querySelector('#account_pulldown')) return { status: 'notLoggedIn' };
 
   const appid = Number(task.item?.appid || location.pathname.match(/\/app\/(\d+)/)?.[1]);
   const isOwned = async () => {
     if (document.querySelector('.game_area_already_owned')) return true;
     try {
-      const r = await fetch(`/dynamicstore/userdata/?t=${Date.now()}`, { credentials: 'include' });
-      const data = await r.json();
+      const data = await (await pageFetch(`/dynamicstore/userdata/?t=${Date.now()}`, { credentials: 'include' })).json();
       if ((data.rgOwnedApps || []).includes(appid)) return true;
-    } catch {}
-    try {
-      const html = await (await fetch(`/app/${appid}/?t=${Date.now()}`, { credentials: 'include' })).text();
-      return /game_area_already_owned/.test(html);
     } catch {}
     return false;
   };
-
   if (await isOwned()) return { status: 'owned' };
 
-  // Find the package id(s) of the free-to-keep offer.
+  // Steam's free-license forms: form[name="add_to_cart_<subid>"] posting to /freelicense/.
+  // Only those are sent, never a paid package's cart form.
+  const forms = [...document.querySelectorAll('form[name^="add_to_cart_"]')].filter((f) => {
+    try {
+      const u = new URL(f.getAttribute('action') || '', location.href);
+      return u.origin === location.origin && /^\/(freelicense|checkout\/addfreelicense)/.test(u.pathname);
+    } catch {
+      return false;
+    }
+  });
+
+  // Fallback: a -100% purchase block whose button calls AddFreeLicense(<subid>).
   const subids = new Set();
-  const blocks = document.querySelectorAll('.game_area_purchase_game');
-  for (const block of blocks) {
-    const t = text(block);
+  for (const block of document.querySelectorAll('.game_area_purchase_game')) {
     const pct = text(block.querySelector('.discount_pct'));
-    const free = /-100%/.test(pct) || /free to keep|free for a limited time/i.test(t);
-    if (!free) continue;
-    const input = block.querySelector('input[name="subid"]');
-    if (input?.value) subids.add(input.value);
-    for (const el of block.querySelectorAll('a[href], [onclick], form[action]')) {
-      const s = `${el.getAttribute('href') || ''} ${el.getAttribute('onclick') || ''} ${el.getAttribute('action') || ''}`;
-      const m = s.match(/(?:AddFreeLicense|addToCart|addfreelicense\/)\(?\s*'?(\d+)/i);
+    if (!/-100%/.test(pct) && !/free to keep/i.test(text(block))) continue;
+    for (const el of block.querySelectorAll('a[href], [onclick]')) {
+      const m = `${el.getAttribute('href') || ''} ${el.getAttribute('onclick') || ''}`.match(/AddFreeLicense\(\s*(\d+)/i);
       if (m) subids.add(m[1]);
     }
   }
-  if (!subids.size) {
-    const html = document.documentElement.innerHTML;
-    for (const m of html.matchAll(/AddFreeLicense\(\s*(\d+)/g)) subids.add(m[1]);
-  }
-  if (!subids.size) {
-    return { status: 'unavailable', message: 'No free-to-keep offer found on the page (may have ended)' };
+
+  if (!forms.length && !subids.size) {
+    return { status: 'unavailable', message: 'No free-to-keep offer on the page (it may have ended)' };
   }
 
   const sessionid =
     document.cookie.match(/(?:^|;\s*)sessionid=([^;]+)/)?.[1] ||
     document.documentElement.innerHTML.match(/g_sessionID\s*=\s*"([^"]+)"/)?.[1];
-  if (!sessionid) return { status: 'notLoggedIn' };
 
-  for (const subid of subids) {
-    FGC.log(`adding free license ${subid}`);
-    const attempts = [
-      [`/freelicense/addfreelicense/${subid}`, { ajax: 'true', sessionid }],
-      [`/checkout/addfreelicense/${subid}`, { ajax: 'true', sessionid }],
-      ['/checkout/addfreelicense', { action: 'add_to_cart', sessionid, subid }],
-    ];
-    for (const [path, params] of attempts) {
-      try {
-        await fetch(path, {
-          method: 'POST',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-          body: new URLSearchParams(params),
-        });
-      } catch {}
-      await sleep(1500);
-      if (await isOwned()) return { status: 'claimed' };
+  const post = async (url, body) => {
+    try {
+      const r = await pageFetch(url, { method: 'POST', credentials: 'include', body, signal: AbortSignal.timeout(30000) });
+      if (r.redirected && /\/login/.test(new URL(r.url).pathname)) return 'signedOut';
+      return r.ok ? 'sent' : 'failed';
+    } catch {
+      return 'failed';
     }
+  };
+
+  for (const form of forms) {
+    FGC.log(`adding the free license (${form.getAttribute('name')})`);
+    const body = new URLSearchParams();
+    for (const [k, v] of new FormData(form)) if (typeof v === 'string') body.append(k, v);
+    if (!body.get('sessionid') && sessionid) body.set('sessionid', sessionid);
+    const r = await post(new URL(form.getAttribute('action'), location.href).href, body);
+    if (r === 'signedOut') return { status: 'notLoggedIn' };
+    if (await waitFor(isOwned, { timeout: 15000, interval: 2500 })) return { status: 'claimed' };
   }
 
+  if (sessionid) {
+    for (const subid of subids) {
+      FGC.log(`adding free license ${subid}`);
+      const r = await post(`/freelicense/addfreelicense/${subid}`, new URLSearchParams({ ajax: 'true', sessionid }));
+      if (r === 'signedOut') return { status: 'notLoggedIn' };
+      if (await waitFor(isOwned, { timeout: 15000, interval: 2500 })) return { status: 'claimed' };
+    }
+  }
   return { status: 'error', message: 'Steam did not add the game to your library' };
 });

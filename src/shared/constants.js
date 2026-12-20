@@ -1,62 +1,164 @@
 // Shared between the background script and the popup.
 
+export const LUNA_REGIONAL_HOSTS = [
+  'luna.amazon.co.uk', 'luna.amazon.de', 'luna.amazon.fr', 'luna.amazon.it', 'luna.amazon.es',
+  'luna.amazon.ca', 'luna.amazon.nl', 'luna.amazon.com.be', 'luna.amazon.pl', 'luna.amazon.se',
+];
+
+/**
+ * origins: site access the store needs. Epic and Steam are granted at install;
+ * the others are optional and requested when the store is switched on.
+ * script: the page script injected into the extension's own claim tabs.
+ */
 export const STORES = {
   epic: {
     name: 'Epic Games',
     short: 'Epic',
-    loginUrl: 'https://store.epicgames.com/login',
+    loginUrl: 'https://www.epicgames.com/id/login?redirectUrl=https%3A%2F%2Fstore.epicgames.com%2Fen-US%2F',
     homeUrl: 'https://store.epicgames.com/en-US/free-games',
-  },
-  prime: {
-    name: 'Prime Gaming',
-    short: 'Prime',
-    loginUrl: 'https://gaming.amazon.com/home',
-    homeUrl: 'https://gaming.amazon.com/home',
+    libraryUrl: 'https://store.epicgames.com/en-US/library',
+    origins: [
+      'https://store.epicgames.com/*',
+      'https://www.epicgames.com/*',
+      'https://store-site-backend-static-ipv4.ak.epicgames.com/*',
+      'https://egs-platform-service.store.epicgames.com/*',
+    ],
+    required: true,
+    script: 'epic',
   },
   steam: {
     name: 'Steam',
     short: 'Steam',
     loginUrl: 'https://store.steampowered.com/login/',
     homeUrl: 'https://store.steampowered.com/search/?maxprice=free&specials=1',
+    libraryUrl: 'https://store.steampowered.com/account/licenses/',
+    origins: ['https://store.steampowered.com/*', 'https://api.steampowered.com/*'],
+    required: true,
+    script: 'steam',
   },
   gog: {
     name: 'GOG',
     short: 'GOG',
     loginUrl: 'https://www.gog.com/en/',
     homeUrl: 'https://www.gog.com/en/',
+    libraryUrl: 'https://www.gog.com/en/account',
+    origins: ['https://www.gog.com/*', 'https://catalog.gog.com/*', 'https://login.gog.com/*'],
+    script: 'gog',
   },
   indiegala: {
     name: 'IndieGala',
     short: 'IndieGala',
     loginUrl: 'https://www.indiegala.com/login',
     homeUrl: 'https://freebies.indiegala.com/',
+    libraryUrl: 'https://www.indiegala.com/library',
+    origins: ['https://freebies.indiegala.com/*', 'https://www.indiegala.com/*'],
+    script: 'indiegala',
+  },
+  prime: {
+    name: 'Prime Gaming',
+    short: 'Prime',
+    loginUrl: 'https://luna.amazon.com/claims/home',
+    homeUrl: 'https://luna.amazon.com/claims/home',
+    libraryUrl: 'https://luna.amazon.com/claims/home',
+    origins: [
+      'https://gaming.amazon.com/*',
+      'https://luna.amazon.com/*',
+      ...LUNA_REGIONAL_HOSTS.map((h) => `https://${h}/*`),
+      'https://www.amazon.com/ap/*',
+    ],
+    script: 'prime',
+    note: 'Needs Amazon Prime',
+  },
+  fab: {
+    name: 'Fab (Unreal assets)',
+    short: 'Fab',
+    loginUrl: 'https://www.fab.com/',
+    homeUrl: 'https://www.fab.com/limited-time-free',
+    libraryUrl: 'https://www.fab.com/library',
+    origins: ['https://www.fab.com/*'],
+    script: 'fab',
+    note: 'Experimental · uses your Epic login',
+  },
+  other: {
+    name: 'Other stores',
+    short: 'Other',
+    loginUrl: 'https://www.gamerpower.com/giveaways',
+    homeUrl: 'https://www.gamerpower.com/giveaways',
+    origins: ['https://www.gamerpower.com/*'],
+    note: 'Ubisoft, itch.io, Battle.net… · list & notify only',
+    notifyOnly: true,
   },
 };
 
-export const STORE_ORDER = ['epic', 'prime', 'steam', 'gog', 'indiegala'];
+export const STORE_ORDER = ['epic', 'prime', 'steam', 'gog', 'indiegala', 'fab', 'other'];
+
+// Platforms listed by the "Other stores" source (GamerPower's platform ids).
+export const OTHER_PLATFORMS = {
+  ubisoft: 'Ubisoft',
+  itchio: 'itch.io',
+  battlenet: 'Battle.net',
+  origin: 'EA app',
+  'drm-free': 'DRM-free',
+};
+
+// Where a Prime Gaming offer ends up, by the suffix of its claim page's slug.
+export const PRIME_DESTINATIONS = {
+  aga: 'Amazon Games app',
+  epic: 'Epic Games Store',
+  gog: 'GOG',
+  microsoft: 'Microsoft Store',
+  legacy: 'Legacy Games',
+};
 
 export const INTERVALS = {
   '1h': { label: 'Every hour', minutes: 60 },
+  '3h': { label: 'Every 3 hours', minutes: 180 },
   '6h': { label: 'Every 6 hours', minutes: 360 },
   '12h': { label: 'Every 12 hours', minutes: 720 },
-  '24h': { label: 'Once a day', minutes: 1440 },
+  daily: { label: 'Once a day at…', minutes: 1440 },
   startup: { label: 'Only when the browser starts', minutes: 0 },
+  manual: { label: 'Only when I click "Check now"', minutes: 0 },
 };
 
 export const DEFAULT_SETTINGS = {
-  stores: { epic: true, prime: false, steam: true, gog: true, indiegala: true },
+  stores: { epic: true, steam: true, prime: false, gog: false, indiegala: false, fab: false, other: false },
   interval: '6h',
+  dailyHour: 18,
   runOnStartup: true,
-  autoClaim: true,
-  notifications: true,
+  autoClaim: true, // false = "only list games"
+  notifyClaimed: true,
+  notifyNew: false,
   // 'tab' = inactive tab in the current window, 'window' = separate minimized window
   tabMode: 'tab',
-  steamMinPositive: 0, // % positive reviews required (0 = off)
-  steamMinReviews: 0, // minimum number of reviews (0 = off)
+  // Epic
+  epicSales: true, // paid games temporarily 100% off
+  epicMobileAndroid: false,
+  epicMobileIos: false,
+  epicPace: true, // one Epic claim at a time with a 30–90 s pause (fewer captchas)
+  // Steam
+  steamMinPositive: 0,
+  steamMinReviews: 0,
   steamIncludeDlc: false,
+  steamSkipMature: false,
+  steamSkipAi: false,
+  // GOG
+  gogUnsubscribe: false,
+  // Prime Gaming: which destinations to claim codes / games for
+  primeDestinations: { aga: true, epic: false, gog: false, microsoft: false, legacy: false },
+  primeRedeemGog: true, // redeem GOG codes on gog.com automatically (needs GOG access)
+  // Other stores
+  otherPlatforms: { ubisoft: true, itchio: true, battlenet: true, origin: true, 'drm-free': false },
+  welcomeDone: false,
 };
 
-// How many times an item is retried before it is marked as failed.
 export const MAX_ATTEMPTS = 3;
-// After a "not logged in" result, wait this long before trying that store again automatically.
+// Failed items get a fresh set of attempts after this long.
+export const RETRY_AFTER_MS = 24 * 60 * 60 * 1000;
+// After a "not logged in" result, automatic claims for that store pause this long.
 export const LOGIN_BACKOFF_MS = 12 * 60 * 60 * 1000;
+// Pause between Epic claims (random in this range) when epicPace is on.
+export const EPIC_PAUSE_MS = [30_000, 90_000];
+// Items first seen within this window get a "New" tag.
+export const NEW_TAG_MS = 24 * 60 * 60 * 1000;
+
+export const originsFor = (store) => STORES[store]?.origins || [];

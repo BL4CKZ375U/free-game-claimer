@@ -1,6 +1,6 @@
 {
   "name": "free-game-claimer",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Browser extension (Chrome + Firefox) that automatically claims free game giveaways.",
   "type": "module",

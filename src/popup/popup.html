@@ -13,12 +13,12 @@
       <h1>Free Game Claimer</h1>
       <p id="claimedCount">0 games claimed</p>
     </div>
-    <button id="runBtn" class="run" title="Check all stores now">Check now</button>
+    <button id="runBtn" class="run" title="Check all stores now and claim what's free">Check now</button>
   </header>
 
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="games" aria-selected="true">Free Games</button>
-    <button role="tab" data-tab="history" aria-selected="false">History</button>
+    <button role="tab" data-tab="history" aria-selected="false">Claimed</button>
     <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
   </nav>
 
@@ -27,72 +27,29 @@
   <main>
     <section id="tab-games" class="panel">
       <div class="chips" id="chips"></div>
-      <ul class="list" id="gameList"></ul>
+      <div id="codesBox"></div>
+      <div id="gameSections"></div>
     </section>
 
     <section id="tab-history" class="panel" hidden>
+      <div class="toolbar">
+        <input type="search" id="historySearch" placeholder="Search claimed games" aria-label="Search claimed games">
+        <button id="exportBtn" class="ghost" title="Download the list as a CSV file">Export CSV</button>
+      </div>
+      <p class="sub" id="historySummary"></p>
       <ul class="list" id="historyList"></ul>
       <details class="log">
         <summary>Activity log</summary>
+        <div class="toolbar">
+          <button id="copyDiagBtn" class="ghost" title="Copy the version, settings and recent log, to paste into a bug report">Copy diagnostics</button>
+          <span id="copyDiagNote" class="sub"></span>
+        </div>
         <ol id="logList"></ol>
       </details>
     </section>
 
     <section id="tab-settings" class="panel" hidden>
-      <h2>Stores</h2>
-      <div id="storeToggles" class="group"></div>
-
-      <h2>Schedule</h2>
-      <div class="group">
-        <label class="row">
-          <span>Check for giveaways</span>
-          <select id="interval"></select>
-        </label>
-        <label class="row">
-          <span>Also check when the browser starts</span>
-          <input type="checkbox" id="runOnStartup" class="switch">
-        </label>
-        <label class="row">
-          <span>Claim automatically<small>Off = only list games, claim them by hand</small></span>
-          <input type="checkbox" id="autoClaim" class="switch">
-        </label>
-        <label class="row">
-          <span>Open claim pages in</span>
-          <select id="tabMode">
-            <option value="tab">a background tab</option>
-            <option value="window">a minimized window</option>
-          </select>
-        </label>
-        <label class="row">
-          <span>Notifications</span>
-          <input type="checkbox" id="notifications" class="switch">
-        </label>
-      </div>
-
-      <h2>Steam quality filter</h2>
-      <div class="group">
-        <label class="row">
-          <span>Minimum positive reviews<small id="minPosLabel">Off</small></span>
-          <input type="range" id="steamMinPositive" min="0" max="95" step="5">
-        </label>
-        <label class="row">
-          <span>Minimum number of reviews</span>
-          <input type="number" id="steamMinReviews" min="0" step="10" class="num">
-        </label>
-        <label class="row">
-          <span>Include DLC &amp; soundtracks</span>
-          <input type="checkbox" id="steamIncludeDlc" class="switch">
-        </label>
-      </div>
-
-      <h2>Data</h2>
-      <div class="group">
-        <div class="row">
-          <span>Forget claimed games and errors<small>Nothing is removed from your store libraries</small></span>
-          <button id="resetBtn" class="ghost danger">Reset</button>
-        </div>
-      </div>
-      <p class="fine">Uses the logins already in this browser. No passwords are read, nothing is sent anywhere except the store sites themselves.</p>
+      <div id="settingsRoot"></div>
     </section>
   </main>
 

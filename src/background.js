@@ -5,18 +5,31 @@ import {
   INTERVALS,
   DEFAULT_SETTINGS,
   MAX_ATTEMPTS,
+  RETRY_AFTER_MS,
   LOGIN_BACKOFF_MS,
+  EPIC_PAUSE_MS,
+  PRIME_DESTINATIONS,
+  originsFor,
 } from './shared/constants.js';
 import { discover } from './stores.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
 const ALARM_PERIODIC = 'fgc-check';
 const ALARM_SOON = 'fgc-soon';
+const local = api.storage.local;
+const session = api.storage.session ?? null;
 
 /* --------------------------------------------------------------- storage */
 
-const local = api.storage.local;
-const session = api.storage.session ?? null;
+function mergeSettings(saved = {}) {
+  return {
+    ...DEFAULT_SETTINGS,
+    ...saved,
+    stores: { ...DEFAULT_SETTINGS.stores, ...(saved.stores || {}) },
+    primeDestinations: { ...DEFAULT_SETTINGS.primeDestinations, ...(saved.primeDestinations || {}) },
+    otherPlatforms: { ...DEFAULT_SETTINGS.otherPlatforms, ...(saved.otherPlatforms || {}) },
+  };
+}
 
 async function getAll() {
   const s = await local.get(null);
@@ -26,27 +39,20 @@ async function getAll() {
     claimed: s.claimed || {},
     attempts: s.attempts || {},
     storeStatus: s.storeStatus || {},
+    ignored: s.ignored || {},
+    codes: s.codes || [],
+    seen: s.seen || {},
     lastRun: s.lastRun || null,
-    running: s.running || null,
-    log: s.log || [],
-  };
-}
-
-function mergeSettings(saved = {}) {
-  return {
-    ...DEFAULT_SETTINGS,
-    ...saved,
-    stores: { ...DEFAULT_SETTINGS.stores, ...(saved.stores || {}) },
   };
 }
 
 const patch = (obj) => local.set(obj);
 
 async function log(msg, level = 'info') {
-  console[level === 'error' ? 'error' : 'log']('[FGC]', msg);
+  console[level === 'error' ? 'warn' : 'log']('[FGC]', msg);
   const { log: entries = [] } = await local.get('log');
-  entries.push({ at: Date.now(), level, msg });
-  await local.set({ log: entries.slice(-200) });
+  entries.push({ at: Date.now(), level, msg: String(msg).slice(0, 500) });
+  await local.set({ log: entries.slice(-300) });
 }
 
 async function updateStoreStatus(store, status, message = '') {
@@ -57,6 +63,13 @@ async function updateStoreStatus(store, status, message = '') {
 
 /* -------------------------------------------------------------- schedule */
 
+function nextDailyTime(hour) {
+  const d = new Date();
+  d.setHours(hour, 0, 0, 0);
+  if (d.getTime() <= Date.now() + 60_000) d.setDate(d.getDate() + 1);
+  return d.getTime();
+}
+
 async function setupAlarm(settings, { reset = false } = {}) {
   const minutes = INTERVALS[settings.interval]?.minutes || 0;
   const existing = await api.alarms.get(ALARM_PERIODIC);
@@ -64,26 +77,32 @@ async function setupAlarm(settings, { reset = false } = {}) {
     if (existing) await api.alarms.clear(ALARM_PERIODIC);
     return;
   }
+  if (settings.interval === 'daily') {
+    const hour = Number(settings.dailyHour) || 0;
+    const sameHour = existing && new Date(existing.scheduledTime).getHours() === hour;
+    if (existing && existing.periodInMinutes === 1440 && sameHour && !reset) return;
+    await api.alarms.create(ALARM_PERIODIC, { when: nextDailyTime(hour), periodInMinutes: 1440 });
+    return;
+  }
   if (existing && existing.periodInMinutes === minutes && !reset) return;
   await api.alarms.create(ALARM_PERIODIC, { delayInMinutes: minutes, periodInMinutes: minutes });
 }
 
-function runSoon(delayMinutes = 1) {
-  return api.alarms.create(ALARM_SOON, { delayInMinutes: delayMinutes });
-}
+const runSoon = (delayMinutes = 1) => api.alarms.create(ALARM_SOON, { delayInMinutes: delayMinutes });
 
 api.runtime.onInstalled.addListener(async ({ reason }) => {
   const { settings } = await getAll();
   await patch({ settings });
   await setupAlarm(settings, { reset: true });
-  if (reason === 'install') await runSoon(1);
+  // Leave time to log in to the stores before the first automatic check.
+  if (reason === 'install') await runSoon(10);
   updateBadge();
 });
 
 api.runtime.onStartup.addListener(async () => {
   const { settings } = await getAll();
   await setupAlarm(settings);
-  if (settings.runOnStartup || settings.interval === 'startup') await runSoon(1);
+  if (settings.interval !== 'manual' && (settings.runOnStartup || settings.interval === 'startup')) await runSoon(1);
 });
 
 api.alarms.onAlarm.addListener((alarm) => {
@@ -92,29 +111,35 @@ api.alarms.onAlarm.addListener((alarm) => {
 
 /* ----------------------------------------------------------- permissions */
 
-function hostOrigins() {
-  return api.runtime.getManifest().host_permissions || [];
-}
-
-async function hasHostPermissions() {
+async function hasAccess(store) {
+  const origins = originsFor(store);
+  if (!origins.length) return true;
   try {
-    return await api.permissions.contains({ origins: hostOrigins() });
+    return await api.permissions.contains({ origins });
   } catch {
     return false;
   }
 }
 
 /* ----------------------------------------------------------- keep-alive */
-// Chrome stops idle service workers after ~30 s. Calling an extension API
-// periodically while a run is in progress keeps the worker alive.
-
+// Chrome stops an idle service worker after ~30 s; an extension API call resets that timer.
 let keepAliveTimer = null;
 function keepAlive(on) {
   clearInterval(keepAliveTimer);
   keepAliveTimer = on ? setInterval(() => api.runtime.getPlatformInfo(), 20_000) : null;
 }
 
+async function sleepAwake(ms) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    await new Promise((r) => setTimeout(r, Math.min(15_000, end - Date.now())));
+    await api.runtime.getPlatformInfo();
+  }
+}
+
 /* ------------------------------------------------------------ claim tabs */
+// Store scripts are injected only into tabs this extension opened for a task,
+// so nothing runs while you browse the stores yourself.
 
 const pending = new Map(); // taskId -> { resolve, deadline, tabId, task, attention }
 const tabTasks = new Map(); // tabId -> task
@@ -137,8 +162,26 @@ async function lookupTask(tabId) {
   return (await session.get(key))[key] || null;
 }
 
+async function inject(tabId, task) {
+  const script = STORES[task.store]?.script;
+  if (!script) return;
+  try {
+    await api.scripting.executeScript({
+      target: { tabId, allFrames: true },
+      files: ['content/common.js', `content/${script}.js`],
+    });
+  } catch {
+    // Still on about:blank, an error page, or a frame on a host we can't access.
+  }
+}
+
+api.tabs.onUpdated.addListener((tabId, info) => {
+  if (info.status !== 'complete') return;
+  lookupTask(tabId).then((task) => task && inject(tabId, task));
+});
+
 async function openTaskTab(settings) {
-  if (settings.tabMode === 'window') {
+  if (settings.tabMode === 'window' && api.windows) {
     if (claimWindowId !== null) {
       try {
         await api.windows.get(claimWindowId);
@@ -147,9 +190,11 @@ async function openTaskTab(settings) {
         claimWindowId = null;
       }
     }
-    const win = await api.windows.create({ url: 'about:blank', focused: false, state: 'minimized' });
-    claimWindowId = win.id;
-    return win.tabs?.[0] ?? (await api.tabs.query({ windowId: win.id }))[0];
+    try {
+      const win = await api.windows.create({ url: 'about:blank', focused: false, state: 'minimized' });
+      claimWindowId = win.id;
+      return win.tabs?.[0] ?? (await api.tabs.query({ windowId: win.id }))[0];
+    } catch {}
   }
   return api.tabs.create({ url: 'about:blank', active: false });
 }
@@ -162,74 +207,72 @@ async function closeClaimWindow() {
   claimWindowId = null;
 }
 
-/**
- * Opens `task.url` in a background tab and waits for the content script to
- * report a result. Content scripts only act in tabs registered here.
- */
+/** Opens task.url in a background tab and waits for the page script's result. */
 async function runTask(task, { timeout = 120_000 } = {}) {
   const { settings } = await getAll();
   const tab = await openTaskTab(settings);
   const fullTask = { ...task, id: crypto.randomUUID(), tabId: tab.id };
   await rememberTask(tab.id, fullTask);
 
+  // Frames such as Epic's checkout appear after the page has loaded, so inject
+  // again now and then; the page script ignores a repeat in the same document.
+  const reinject = setInterval(() => inject(tab.id, fullTask), 4000);
+
   const result = await new Promise((resolve) => {
-    pending.set(fullTask.id, {
-      resolve,
-      deadline: Date.now() + timeout,
-      tabId: tab.id,
-      task: fullTask,
-      attention: false,
-    });
-    api.tabs.update(tab.id, { url: task.url, muted: true }).catch((e) =>
-      resolve({ status: 'error', message: e.message })
-    );
+    pending.set(fullTask.id, { resolve, deadline: Date.now() + timeout, tabId: tab.id, task: fullTask, attention: false });
+    api.tabs.update(tab.id, { url: task.url, muted: true }).catch((e) => resolve({ status: 'error', message: e.message }));
   });
 
+  clearInterval(reinject);
   pending.delete(fullTask.id);
   await forgetTask(tab.id);
-  try {
-    await api.tabs.remove(tab.id);
-  } catch {}
+  if (result.keepOpen) {
+    // e.g. Prime's account linking: only the user can finish it.
+    try {
+      const t = await api.tabs.update(tab.id, { active: true, muted: false });
+      if (api.windows) await api.windows.update(t.windowId, { focused: true, state: 'normal' });
+    } catch {}
+  } else {
+    try {
+      await api.tabs.remove(tab.id);
+    } catch {}
+  }
   return result;
 }
 
-// Watchdog for task timeouts.
 setInterval(() => {
   const now = Date.now();
   for (const [, p] of pending) {
     if (now > p.deadline) {
       p.resolve({
         status: p.attention ? 'needsAttention' : 'timeout',
-        message: p.attention ? 'Security check was not completed in time' : 'Timed out',
+        message: p.attention ? 'The security check was not completed in time' : 'Timed out',
       });
     }
   }
 }, 2000);
 
 api.tabs.onRemoved.addListener((tabId) => {
-  for (const [, p] of pending) {
-    if (p.tabId === tabId) p.resolve({ status: 'cancelled', message: 'Tab was closed' });
-  }
+  for (const [, p] of pending) if (p.tabId === tabId) p.resolve({ status: 'cancelled', message: 'Tab was closed' });
 });
 
 /* -------------------------------------------------------------- messages */
 
 api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  handleMessage(msg, sender)
-    .then(sendResponse)
-    .catch((e) => sendResponse({ error: e.message }));
+  handleMessage(msg, sender).then(sendResponse).catch((e) => sendResponse({ error: e.message }));
   return true;
 });
 
 async function handleMessage(msg, sender) {
-  const findPending = () => pending.get(msg.taskId);
-
+  const p = msg?.taskId ? pending.get(msg.taskId) : null;
   switch (msg?.type) {
-    // ---- from content scripts
+    // ---- from page scripts
     case 'fgc:hello': {
       if (!sender.tab) return null;
       const task = await lookupTask(sender.tab.id);
-      return task ? { id: task.id, store: task.store, mode: task.mode, item: task.item || null } : null;
+      if (!task) return null;
+      const { settings } = await getAll();
+      return { id: task.id, store: task.store, mode: task.mode, item: task.item || null, data: task.data || null, settings };
     }
     case 'fgc:heartbeat':
       return { ok: true };
@@ -237,27 +280,28 @@ async function handleMessage(msg, sender) {
       await log(`[${msg.store}] ${msg.msg}`);
       return { ok: true };
     case 'fgc:attention': {
-      const p = findPending();
       if (!p) return { ok: false };
-      p.deadline = Math.max(p.deadline, Date.now() + 5 * 60_000);
+      p.deadline = Math.max(p.deadline, Date.now() + 10 * 60_000);
       if (!p.attention) {
         p.attention = true;
-        await log(`[${p.task.store}] needs your attention: ${msg.reason}`);
+        await log(`[${p.task.store}] needs you: ${msg.reason}`);
         try {
-          const tab = await api.tabs.update(p.tabId, { active: true });
-          await api.windows.update(tab.windowId, { focused: true, state: 'normal' });
+          const tab = await api.tabs.update(p.tabId, { active: true, muted: false });
+          if (api.windows) await api.windows.update(tab.windowId, { focused: true, state: 'normal' });
         } catch {}
-        notify(`fgc-attn-${p.tabId}`, `${STORES[p.task.store].name} needs you`, msg.reason === 'captcha'
-          ? 'Please complete the security check in the opened tab so the game can be claimed.'
-          : msg.reason);
+        notify(
+          `fgc-attn-${p.tabId}`,
+          `${STORES[p.task.store].name} needs you`,
+          msg.reason === 'captcha'
+            ? 'Please complete the security check in the opened tab. The claim continues after that.'
+            : msg.reason
+        );
       }
       return { ok: true };
     }
-    case 'fgc:result': {
-      const p = findPending();
+    case 'fgc:result':
       if (p) p.resolve(msg.result || { status: 'error', message: 'Empty result' });
       return { ok: true };
-    }
 
     // ---- from the popup
     case 'fgc:runNow':
@@ -265,6 +309,9 @@ async function handleMessage(msg, sender) {
       return { ok: true };
     case 'fgc:claim':
       claimOne(msg.key);
+      return { ok: true };
+    case 'fgc:redeemCode':
+      redeemCode(msg.code);
       return { ok: true };
     case 'fgc:saveSettings': {
       const settings = mergeSettings(msg.settings);
@@ -274,10 +321,10 @@ async function handleMessage(msg, sender) {
       return { ok: true };
     }
     case 'fgc:resetHistory':
-      await patch({ claimed: {}, attempts: {}, storeStatus: {}, log: [] });
+      await patch({ claimed: {}, attempts: {}, storeStatus: {}, log: [], seen: {} });
       updateBadge();
       return { ok: true };
-    case 'fgc:permissionsChanged':
+    case 'fgc:refreshBadge':
       updateBadge();
       return { ok: true };
     default:
@@ -288,49 +335,17 @@ async function handleMessage(msg, sender) {
 /* ------------------------------------------------------------ the runner */
 
 let busy = false;
-
-async function setRunning(message) {
-  await patch({ running: { startedAt: runStartedAt, message } });
-}
 let runStartedAt = 0;
+const setRunning = (message) => patch({ running: { startedAt: runStartedAt, message } });
 
-async function runAll(trigger, { force = false } = {}) {
+async function withBusy(fn) {
   await booted;
-  if (busy) return;
+  if (busy) return false;
   busy = true;
   runStartedAt = Date.now();
   keepAlive(true);
-  const newlyClaimed = [];
-
   try {
-    const { settings } = await getAll();
-    if (!(await hasHostPermissions())) {
-      await log('Site access has not been granted yet. Open the popup and click "Grant access".', 'error');
-      return;
-    }
-    await setRunning('Checking stores…');
-    await log(`Check started (${trigger === 'manual' ? 'manual' : 'scheduled'})`);
-
-    for (const store of STORE_ORDER) {
-      if (!settings.stores[store]) continue;
-      try {
-        await processStore(store, settings, { force, newlyClaimed });
-      } catch (e) {
-        await updateStoreStatus(store, 'error', e.message);
-        await log(`[${store}] ${e.message}`, 'error');
-      }
-    }
-
-    await patch({ lastRun: { at: Date.now(), trigger, claimed: newlyClaimed.length } });
-    await log(`Check finished — ${newlyClaimed.length} new game(s) claimed`);
-
-    if (newlyClaimed.length) {
-      notify(
-        'fgc-claimed',
-        `Claimed ${newlyClaimed.length} free game${newlyClaimed.length > 1 ? 's' : ''}`,
-        newlyClaimed.map((i) => `${i.title} (${STORES[i.store].short})`).join('\n')
-      );
-    }
+    await fn();
   } catch (e) {
     await log(`Run failed: ${e.message}`, 'error');
   } finally {
@@ -340,60 +355,138 @@ async function runAll(trigger, { force = false } = {}) {
     busy = false;
     updateBadge();
   }
+  return true;
 }
 
-async function processStore(store, settings, { force, newlyClaimed }) {
+function runAll(trigger, { force = false } = {}) {
+  return withBusy(async () => {
+    const { settings } = await getAll();
+    const ctx = { force, claimed: [], newItems: [], lastEpicClaimAt: 0 };
+    await setRunning('Checking stores…');
+    await log(`Check started (${trigger === 'manual' ? 'manual' : 'scheduled'})`);
+
+    for (const store of STORE_ORDER) {
+      if (!settings.stores[store]) continue;
+      if (!(await hasAccess(store))) {
+        await updateStoreStatus(store, 'noAccess', 'Site access not granted');
+        continue;
+      }
+      try {
+        await processStore(store, settings, ctx);
+      } catch (e) {
+        await updateStoreStatus(store, 'error', e.message);
+        await log(`[${store}] ${e.message}`, 'error');
+      }
+    }
+
+    await patch({ lastRun: { at: Date.now(), trigger, claimed: ctx.claimed.length } });
+    await log(`Check finished: ${ctx.claimed.length} new game(s) claimed`);
+
+    if (ctx.claimed.length && settings.notifyClaimed) {
+      notify(
+        'fgc-claimed',
+        `Claimed ${ctx.claimed.length} free game${ctx.claimed.length > 1 ? 's' : ''}`,
+        ctx.claimed.map((i) => `${i.title} (${STORES[i.store].short})`).join('\n')
+      );
+    }
+    if (ctx.newItems.length && settings.notifyNew) {
+      notify(
+        'fgc-new',
+        `${ctx.newItems.length} new free game${ctx.newItems.length > 1 ? 's' : ''}`,
+        ctx.newItems.slice(0, 6).map((i) => `${i.title} (${STORES[i.store].short})`).join('\n')
+      );
+    }
+  });
+}
+
+function canTryAgain(attempt) {
+  if (!attempt) return true;
+  if (['unavailable', 'external', 'notFree', 'linkRequired'].includes(attempt.status)) return false;
+  if (attempt.count < MAX_ATTEMPTS) return true;
+  return Date.now() - attempt.at > RETRY_AFTER_MS; // a fresh round once a day
+}
+
+async function processStore(store, settings, ctx) {
   const state = await getAll();
   const st = state.storeStatus[store];
-  const loginBackoff =
-    !force && st?.status === 'notLoggedIn' && Date.now() - st.at < LOGIN_BACKOFF_MS;
+  const loginBackoff = !ctx.force && st?.status === 'notLoggedIn' && Date.now() - st.at < LOGIN_BACKOFF_MS;
 
   await setRunning(`Checking ${STORES[store].name}…`);
   const res = await discover[store](settings);
   let items = res.items || [];
   for (const err of res.errors || []) await log(`[${store}] ${err}`, 'error');
 
-  let loggedOutNow = false;
+  let stop = false;
+  const previousScanned = (state.games[store] || []).filter((i) => i.scanned);
   if (res.scan && !loginBackoff) {
     const r = await runTask({ store, mode: 'scan', url: res.scan.url }, { timeout: 90_000 });
+    const scanned = normalizeScanned(store, r.items || []);
     if (r.status === 'ok') {
-      items = items.concat(normalizeScanned(store, r.items || []));
+      items = items.concat(scanned);
     } else if (r.status === 'notLoggedIn') {
-      loggedOutNow = true;
+      stop = true;
       await markLoggedOut(store);
-      items = items.concat(state.games[store]?.filter((i) => i.scanned) || []);
+      items = items.concat(scanned.length ? scanned : previousScanned);
+    } else if (r.status === 'noPrime') {
+      stop = true;
+      await updateStoreStatus(store, 'noPrime', 'This Amazon account has no Prime membership');
+      await log(`[${store}] this Amazon account has no Prime membership`, 'error');
     } else {
       await log(`[${store}] scan: ${r.message || r.status}`, 'error');
-      items = items.concat(state.games[store]?.filter((i) => i.scanned) || []);
+      items = items.concat(previousScanned);
     }
   } else if (res.scan) {
-    items = items.concat(state.games[store]?.filter((i) => i.scanned) || []);
+    items = items.concat(previousScanned);
   }
 
-  const games = (await local.get('games')).games || {};
+  // When each item was first seen, for "New" tags and notifications.
+  const { seen = {} } = await local.get('seen');
+  const firstRun = Object.keys(seen).length === 0;
+  for (const item of items) {
+    if (!seen[item.key]) {
+      seen[item.key] = Date.now();
+      if (!firstRun && ['available', 'manual', 'upcoming'].includes(item.status) && !state.claimed[item.key]) {
+        ctx.newItems.push(item);
+      }
+    }
+    item.firstSeen = seen[item.key];
+  }
+  await patch({ seen });
+
+  const { games = {} } = await local.get('games');
   games[store] = dedupe(items);
   await patch({ games });
 
-  if (loggedOutNow) return;
+  if (stop) return;
   if (loginBackoff) {
-    await log(`[${store}] skipped claiming — waiting for you to log in`);
+    await log(`[${store}] not claiming: waiting for you to log in`);
     return;
   }
   await updateStoreStatus(store, 'ok');
-  if (!settings.autoClaim && !force) return;
+  if (STORES[store].notifyOnly) return;
+  if (!settings.autoClaim && !ctx.force) return;
 
   for (const item of games[store]) {
     const fresh = await getAll();
-    if (item.status !== 'available' || fresh.claimed[item.key]) continue;
-    if ((fresh.attempts[item.key]?.count || 0) >= MAX_ATTEMPTS) continue;
+    if (item.status !== 'available' || fresh.claimed[item.key] || fresh.ignored[item.key]) continue;
+    if (!canTryAgain(fresh.attempts[item.key])) continue;
+    if (store === 'prime' && !fresh.settings.primeDestinations?.[item.destination || 'aga']) continue;
+
+    if (store === 'epic' && settings.epicPace && ctx.lastEpicClaimAt) {
+      const [min, max] = EPIC_PAUSE_MS;
+      const wait = min + Math.floor(Math.random() * (max - min));
+      await setRunning(`Waiting ${Math.round(wait / 1000)} s before the next Epic claim…`);
+      await sleepAwake(wait);
+    }
     const r = await claimItem(item);
-    if (r.status === 'claimed') newlyClaimed.push(item);
+    if (store === 'epic') ctx.lastEpicClaimAt = Date.now();
+    if (r.status === 'claimed') ctx.claimed.push(item);
     if (r.status === 'notLoggedIn') break;
   }
 }
 
 function normalizeScanned(store, list) {
-  return list
+  return (list || [])
     .filter((i) => i && i.title)
     .map((i) => ({
       key: `${store}:${i.id || slugify(i.title)}`,
@@ -404,15 +497,16 @@ function normalizeScanned(store, list) {
       image: i.image || '',
       description: i.description || '',
       endDate: i.endDate || null,
-      status: i.claimed ? 'owned' : i.external ? 'external' : 'available',
-      note: i.external ? i.note || 'Claim code on another store' : i.note || '',
+      status: i.claimed ? 'owned' : i.status || 'available',
+      note: i.note || '',
       mode: i.mode,
+      destination: i.destination,
+      productId: i.productId,
       scanned: true,
     }));
 }
 
-const slugify = (s) =>
-  String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
+const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
 
 function dedupe(items) {
   const seen = new Map();
@@ -426,15 +520,43 @@ async function markLoggedOut(store) {
   notify(
     `fgc-login-${store}`,
     `Log in to ${STORES[store].name}`,
-    `Free Game Claimer uses your existing ${STORES[store].name} login. Click here to sign in.`
+    `Free Game Claimer uses your existing ${STORES[store].name} login. Click to sign in.`
   );
+}
+
+async function addCode(entry) {
+  const { codes = [] } = await local.get('codes');
+  if (codes.some((c) => c.code === entry.code)) return;
+  codes.unshift({ ...entry, at: Date.now(), redeemed: false });
+  await patch({ codes: codes.slice(0, 200) });
 }
 
 async function claimItem(item) {
   await setRunning(`Claiming ${item.title}…`);
   await log(`[${item.store}] claiming "${item.title}"`);
-  const r = await runTask({ store: item.store, mode: 'claim', url: item.url, item }, { timeout: 150_000 });
-  const { claimed, attempts } = await getAll();
+  const r = await runTask(
+    { store: item.store, mode: 'claim', url: item.url, item },
+    { timeout: item.store === 'epic' ? 240_000 : 150_000 }
+  );
+  const { claimed, attempts, settings } = await getAll();
+
+  if (r.code) {
+    const dest = PRIME_DESTINATIONS[item.destination] || 'another store';
+    await addCode({
+      key: item.key,
+      title: r.title || item.title,
+      code: r.code,
+      destination: item.destination || '',
+      destinationName: dest,
+      url: r.redeemUrl || item.url,
+    });
+    await log(`[${item.store}] code for "${item.title}" saved (redeem on ${dest})`);
+    if (item.destination === 'gog' && settings.primeRedeemGog && (await hasAccess('gog'))) {
+      await redeemOnGog(r.code, r.title || item.title);
+    } else if (settings.notifyClaimed) {
+      notify(`fgc-code-${item.key}`, 'Code ready to redeem', `${item.title}: redeem it on ${dest}. The code is in the popup.`);
+    }
+  }
 
   switch (r.status) {
     case 'claimed':
@@ -450,19 +572,26 @@ async function claimItem(item) {
         at: Date.now(),
       };
       delete attempts[item.key];
-      await log(`[${item.store}] ${r.status === 'claimed' ? 'claimed' : 'already owned'}: "${item.title}"`);
+      await log(`[${item.store}] ${r.status === 'claimed' ? 'claimed' : 'already in library'}: "${item.title}"`);
+      if (r.status === 'claimed' && item.store === 'gog' && settings.gogUnsubscribe) await gogUnsubscribe();
       break;
     case 'notLoggedIn':
       await markLoggedOut(item.store);
       break;
+    case 'linkRequired':
+      attempts[item.key] = { count: MAX_ATTEMPTS, at: Date.now(), status: 'linkRequired', message: r.message || 'Link your account' };
+      notify(`fgc-link-${item.key}`, 'Account linking needed', `${item.title}: ${r.message || 'finish linking your account in the opened tab.'}`);
+      break;
     case 'unavailable':
     case 'external':
+    case 'notFree':
       attempts[item.key] = { count: MAX_ATTEMPTS, at: Date.now(), status: r.status, message: r.message || '' };
       await log(`[${item.store}] "${item.title}": ${r.message || r.status}`);
       break;
     default: {
-      const prev = attempts[item.key]?.count || 0;
-      attempts[item.key] = { count: prev + 1, at: Date.now(), status: r.status, message: r.message || '' };
+      const prev = attempts[item.key];
+      const count = prev && Date.now() - prev.at > RETRY_AFTER_MS ? 1 : (prev?.count || 0) + 1;
+      attempts[item.key] = { count, at: Date.now(), status: r.status, message: r.message || '' };
       await log(`[${item.store}] failed "${item.title}": ${r.message || r.status}`, 'error');
     }
   }
@@ -470,56 +599,86 @@ async function claimItem(item) {
   return r;
 }
 
-async function claimOne(key) {
-  await booted;
-  if (busy) return;
-  const { games, attempts } = await getAll();
-  const item = Object.values(games).flat().find((i) => i.key === key);
-  if (!item) return;
-  delete attempts[key];
-  await patch({ attempts });
-
-  busy = true;
-  runStartedAt = Date.now();
-  keepAlive(true);
-  try {
-    if (!(await hasHostPermissions())) return;
+function claimOne(key) {
+  return withBusy(async () => {
+    const { games, attempts } = await getAll();
+    const item = Object.values(games).flat().find((i) => i.key === key);
+    if (!item || !(await hasAccess(item.store))) return;
+    delete attempts[key];
+    await patch({ attempts });
     const r = await claimItem(item);
     if (r.status === 'claimed') notify('fgc-claimed', 'Game claimed', `${item.title} (${STORES[item.store].short})`);
-  } finally {
-    await patch({ running: null });
-    await closeClaimWindow();
-    keepAlive(false);
-    busy = false;
-    updateBadge();
+  });
+}
+
+/* ----------------------------------------------------------- GOG extras */
+
+async function redeemOnGog(code, title) {
+  await setRunning(`Redeeming the GOG code for ${title}…`);
+  const r = await runTask(
+    { store: 'gog', mode: 'redeem', url: 'https://www.gog.com/en/redeem', data: { code, title } },
+    { timeout: 90_000 }
+  );
+  const { codes = [] } = await local.get('codes');
+  const entry = codes.find((c) => c.code === code);
+  if (r.status === 'claimed' || r.status === 'owned') {
+    if (entry) entry.redeemed = true;
+    await log(`[gog] redeemed the code for "${title}"`);
+  } else {
+    await log(`[gog] could not redeem the code for "${title}": ${r.message || r.status}`, 'error');
+    notify(`fgc-code-${code}`, 'Code ready to redeem', `${title}: redeem it on GOG. The code is in the popup.`);
   }
+  await patch({ codes });
+}
+
+function redeemCode(code) {
+  return withBusy(async () => {
+    const { codes = [] } = await local.get('codes');
+    const entry = codes.find((c) => c.code === code);
+    if (entry?.destination === 'gog' && (await hasAccess('gog'))) await redeemOnGog(code, entry.title);
+  });
+}
+
+async function gogUnsubscribe() {
+  const r = await runTask(
+    { store: 'gog', mode: 'unsubscribe', url: 'https://www.gog.com/en/account/settings/subscriptions' },
+    { timeout: 60_000 }
+  );
+  await log(
+    r.status === 'ok'
+      ? '[gog] turned off GOG marketing emails'
+      : `[gog] couldn't turn off marketing emails: ${r.message || r.status}`
+  );
 }
 
 /* ---------------------------------------------------- badge & notices */
 
 async function updateBadge() {
   try {
-    const { settings, games, claimed, attempts, storeStatus } = await getAll();
-    const permsOk = await hasHostPermissions();
-    const loginNeeded = STORE_ORDER.some(
-      (s) => settings.stores[s] && storeStatus[s]?.status === 'notLoggedIn'
-    );
-    const waiting = STORE_ORDER.filter((s) => settings.stores[s])
+    const { settings, games, claimed, attempts, storeStatus, ignored, codes } = await getAll();
+    const enabled = STORE_ORDER.filter((s) => settings.stores[s]);
+    let needsUser = false;
+    for (const s of enabled) {
+      if (!(await hasAccess(s)) || ['notLoggedIn', 'noAccess'].includes(storeStatus[s]?.status)) needsUser = true;
+    }
+    const waiting = enabled
+      .filter((s) => !STORES[s].notifyOnly)
       .flatMap((s) => games[s] || [])
-      .filter(
-        (i) =>
-          i.status === 'available' &&
-          !claimed[i.key] &&
-          (attempts[i.key]?.count || 0) < MAX_ATTEMPTS
-      ).length;
+      .filter((i) => i.status === 'available' && !claimed[i.key] && !ignored[i.key] && canTryAgain(attempts[i.key]))
+      .length;
+    const openCodes = codes.filter((c) => !c.redeemed).length;
 
     let text = '';
-    let color = '#22c55e';
-    if (!permsOk || loginNeeded) {
+    let color = '#3ddc84';
+    if (needsUser) {
       text = '!';
-      color = '#f59e0b';
+      color = '#f5a524';
     } else if (waiting) {
       text = String(waiting);
+      color = '#5aa9ff';
+    } else if (openCodes) {
+      text = String(openCodes);
+      color = '#f5a524';
     }
     await api.action.setBadgeText({ text });
     await api.action.setBadgeBackgroundColor({ color });
@@ -527,8 +686,6 @@ async function updateBadge() {
 }
 
 async function notify(id, title, message) {
-  const { settings } = await getAll();
-  if (!settings.notifications) return;
   try {
     await api.notifications.create(id, {
       type: 'basic',
@@ -539,22 +696,21 @@ async function notify(id, title, message) {
   } catch {}
 }
 
-api.notifications.onClicked.addListener(async (id) => {
+api.notifications?.onClicked.addListener(async (id) => {
   if (id.startsWith('fgc-login-')) {
     const store = id.slice('fgc-login-'.length);
     if (STORES[store]) await api.tabs.create({ url: STORES[store].loginUrl });
   } else if (id.startsWith('fgc-attn-')) {
-    const tabId = Number(id.slice('fgc-attn-'.length));
     try {
-      const tab = await api.tabs.update(tabId, { active: true });
-      await api.windows.update(tab.windowId, { focused: true, state: 'normal' });
+      const tab = await api.tabs.update(Number(id.slice('fgc-attn-'.length)), { active: true });
+      if (api.windows) await api.windows.update(tab.windowId, { focused: true, state: 'normal' });
     } catch {}
   }
   api.notifications.clear(id);
 });
 
 /* ---------------------------------------------------------- worker boot */
-// If the worker was restarted mid-run, the old run is gone: clean up.
+// A restarted worker has lost any run in progress: clean up after it.
 const booted = (async () => {
   await patch({ running: null });
   if (session) {

@@ -92,6 +92,8 @@ main { flex: 1; overflow-y: auto; }
   font-size: 12px;
 }
 .banner span { flex: 1; }
+.banner.info { background: #12202e; border-color: #1f3a55; color: #cfe5ff; }
+.banner.info button { background: var(--info); color: #04182b; }
 .banner button {
   background: var(--warn);
   color: #2a1a00;
@@ -177,6 +179,39 @@ main { flex: 1; overflow-y: auto; }
 .empty-state { text-align: center; color: var(--muted); padding: 36px 20px; }
 .empty-state strong { display: block; color: var(--text); font-size: 14px; margin-bottom: 4px; }
 
+/* ---- sections, tags, codes */
+.group { margin-bottom: 8px; }
+.group h3, .group summary, .codes h3 {
+  font-size: 11px; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--muted); margin: 6px 2px 2px; font-weight: 650;
+}
+.group summary { cursor: pointer; padding: 4px 0; }
+.game.dim { opacity: .6; }
+.title-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.new {
+  flex: none; font-size: 10px; font-weight: 750; text-transform: uppercase; letter-spacing: .05em;
+  background: var(--info); color: #04182b; border-radius: 4px; padding: 0 5px; line-height: 16px;
+}
+.ghosty { background: transparent; color: var(--muted); }
+.codes { background: #13201a; border: 1px solid #234433; border-radius: 10px; padding: 6px 10px 4px; margin-bottom: 10px; }
+.codes h3 { margin: 2px 0 4px; color: var(--accent); }
+.code-row { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid #1f3529; }
+.code-row:first-of-type { border-top: 0; }
+.code-info { flex: 1; min-width: 0; }
+.code-info code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: #c9f5da; user-select: all; word-break: break-all; }
+.code-actions { display: flex; gap: 4px; flex-direction: column; }
+.month { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 650; padding: 10px 2px 2px; }
+.sub { color: var(--muted); font-size: 11.5px; margin: 2px 2px 6px; }
+.sub:empty { display: none; }
+
+/* ---- toolbar */
+.toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.toolbar input[type="search"] {
+  flex: 1; min-width: 0; background: var(--panel-2); color: var(--text);
+  border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font: inherit;
+}
+.toolbar input[type="search"]:focus-visible { outline: 2px solid var(--info); outline-offset: 1px; }
+
 /* ---- history log */
 .log { margin-top: 14px; color: var(--muted); }
 .log summary { cursor: pointer; font-weight: 550; padding: 4px 0; }
@@ -188,7 +223,13 @@ main { flex: 1; overflow-y: auto; }
 /* ---- settings */
 h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 14px 2px 6px; font-weight: 650; }
 h2:first-child { margin-top: 2px; }
-.group { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.group-box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.store-block { border-bottom: 1px solid var(--line); }
+.store-block:last-child { border-bottom: 0; }
+.store-block > .row { border-bottom: 0; }
+.sub-options { margin: 0 0 6px 12px; border-left: 2px solid var(--line); }
+.sub-options .row { min-height: 34px; padding: 5px 12px; border-bottom: 0; font-size: 12.5px; }
+.sub-options .sub { margin: 4px 12px 0; }
 .row {
   display: flex;
   align-items: center;
@@ -262,3 +303,13 @@ input[type="range"] { accent-color: var(--accent); width: 130px; }
 .status .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex: none; }
 .status.busy .dot { background: var(--accent); animation: pulse 1s infinite alternate; }
 @keyframes pulse { to { opacity: .3; } }
+
+/* ---- Firefox for Android opens the popup as a full page */
+@media (pointer: coarse) {
+  body { width: 100%; max-height: none; min-height: 100vh; }
+  .row { min-height: 48px; }
+}
+@media (pointer: coarse) and (max-width: 400px) {
+  .game { grid-template-columns: 88px 1fr; }
+  .thumb { width: 88px; height: 50px; }
+}

@@ -1,106 +1,195 @@
-// Epic Games Store: product page -> "Get" -> checkout iframe -> "Place Order".
+// Epic Games Store: product page -> "Get" -> checkout (iframe) -> "Add to Library".
+// Safety: the checkout is only confirmed when Epic shows a free order. A paid
+// "Place Order" with a non-zero total is never clicked.
 FGC.run(async (task) => {
-  const { waitFor, byText, click, text, sleep, isDisabled } = FGC;
+  const { waitFor, byText, click, text, sleep, isDisabled, visible } = FGC;
   const inFrame = window !== window.top;
-  const body = () => text(document.body);
+  if (task.mode !== 'claim') return inFrame ? null : { status: 'error', message: 'Unsupported mode' };
 
-  // Login pages (store redirects here when the session has expired).
+  const set = (list) => new Set(list.map((s) => s.toLowerCase()));
+  const L = {
+    get: set(['Get', 'Holen', 'Obtener', 'Obtenir', 'Ottieni', 'Zdobądź', 'Obter', 'Получить', 'Al', '获取', '獲取', '入手', '받기']),
+    owned: set([
+      'In Library', 'Owned', 'In der Bibliothek', 'En la biblioteca', 'Dans la bibliothèque', 'Nella libreria',
+      'W bibliotece', 'Na Biblioteca', 'В библиотеке', 'Kütüphanede', '已在库中', '在收藏庫中', 'ライブラリに所有', '라이브러리에 있음',
+    ]),
+    buyNow: set(['Buy Now', 'Jetzt kaufen', 'Comprar ahora', 'Acheter', 'Compra ora', 'Kup teraz', 'Compre agora', 'Купить сейчас']),
+    freeOrder: set([
+      'Add to Library', 'Zur Bibliothek hinzufügen', 'Añadir a la biblioteca', 'Agregar a la biblioteca',
+      'Ajouter à la bibliothèque', 'Aggiungi alla libreria', 'Dodaj do biblioteki', 'Adicionar à Biblioteca',
+      'Добавить в библиотеку', 'Kütüphaneye Ekle', '添加到库', '新增至收藏庫', 'ライブラリに追加', '라이브러리에 추가',
+    ]),
+    paidOrder: set(['Place Order', 'Bestellung aufgeben', 'Realizar pedido', 'Passer la commande', 'Effettua ordine', 'Złóż zamówienie']),
+    accept: set(['I Accept', 'I Agree', 'Accept', 'Continue', 'Yes, continue', 'Got it']),
+  };
+  const label = (el) => text(el).toLowerCase();
+  const done = /thanks for your order|thank you for your order|it[’']s all yours|has been added to your library|order (is )?complete/i;
+  const launcherPrompt =
+    '#launcher-onboard-install-prompt-title, #launcher-onboard-rewards-intro-title, #launcher-onboard-install-retry-title';
+
+  // Login page: the session has expired.
   if (/^(\/[a-z]{2}(-[a-z]{2})?)?\/(id\/)?login(\/|$)/i.test(location.pathname)) {
     return inFrame ? null : { status: 'notLoggedIn' };
   }
 
-  if (task.mode !== 'claim') return { status: 'error', message: 'Unsupported mode' };
+  /* ---------------------------------------------------------- checkout */
+  // The amount next to a "Total" label, if it is a non-zero price; false otherwise.
+  // The value next to a "Total" label: its own row first, then one level up.
+  const totalRow = (el) => {
+    for (let node = el.parentElement, i = 0; node && i < 2; node = node.parentElement, i++) {
+      const rest = text(node).replace(text(el), '').trim();
+      if (rest) return rest.slice(0, 40);
+    }
+    return '';
+  };
+  const totalLabels = () =>
+    [...document.querySelectorAll('body *')].filter((el) => !el.children.length && /^(total|gesamt|totale)$/i.test(text(el)));
+  const paidTotal = () => {
+    for (const el of totalLabels()) {
+      const rest = totalRow(el);
+      if (/^free$/i.test(rest)) continue;
+      if (/[1-9]/.test(rest.replace(/[^\d]/g, ''))) return rest.match(/[^\s\d]*\s?\d[\d.,\s]*\S*/)?.[0].trim() || rest;
+    }
+    return false;
+  };
+  const freeTotal = () => totalLabels().some((el) => /^(free|\D*0+([.,]0+)?\D*)$/i.test(totalRow(el)));
 
-  const thanks = /thanks for your order|thank you for your order|order (is )?complete|you now own|added to your library/i;
-
-  // ---- Checkout (iframe inside the product page, or a full purchase page)
-  if (inFrame || /\/purchase/.test(location.pathname)) {
-    if (!/epicgames\.com$/.test(location.hostname)) return null;
+  async function checkout() {
     const end = Date.now() + 4 * 60_000;
-    let placedAt = 0;
+    let clickedAt = 0;
+    let paidSeenAt = 0;
     while (Date.now() < end) {
       await FGC.handleCaptcha();
-      if (thanks.test(body())) return { status: 'claimed' };
+      if (done.test(text(document.body))) return { status: 'claimed' };
 
-      for (const b of byText('button', /^(i accept|i agree|accept|continue|yes, continue|got it)$/i)) {
-        if (!isDisabled(b)) click(b);
-      }
+      const buttons = [...document.querySelectorAll('button')].filter(visible);
+      for (const b of buttons) if (L.accept.has(label(b)) && !isDisabled(b)) click(b);
 
-      const place = byText('button', /place order|get it free|confirm/i).find(
-        (b) => !isDisabled(b) && !b.querySelector('.payment-loading--loading')
+      const free = buttons.find(
+        (b) => !isDisabled(b) && L.freeOrder.has(label(b)) && !b.querySelector('.payment-loading--loading')
       );
-      if (place && Date.now() - placedAt > 8000) {
-        placedAt = Date.now();
-        FGC.log('placing order');
-        click(place);
+      const paid = buttons.find((b) => L.paidOrder.has(label(b)));
+      const total = paidTotal();
+
+      if (total && (free || paid)) return { status: 'notFree', message: `Not free for you (total ${total})` };
+      if (free && Date.now() - clickedAt > 10_000) {
+        clickedAt = Date.now();
+        FGC.log('confirming the free order');
+        click(free);
+      } else if (paid && !free) {
+        // Older checkout: "Place Order" only with an explicit free total.
+        if (freeTotal() && !isDisabled(paid)) {
+          if (Date.now() - clickedAt > 10_000) {
+            clickedAt = Date.now();
+            FGC.log('placing the free order');
+            click(paid);
+          }
+        } else if (!paidSeenAt) {
+          paidSeenAt = Date.now();
+        } else if (Date.now() - paidSeenAt > 20_000) {
+          return { status: 'notFree', message: 'The checkout asks for payment' };
+        }
       }
 
-      const err = document.querySelector('.payment-alert--ERROR, .payment-alert__content, [role="alert"]');
-      if (err && /error|unable|not available|failed/i.test(text(err)) && Date.now() - placedAt > 5000) {
+      const err = document.querySelector('.payment-alert--ERROR, [class*="payment-alert"][class*="error" i]');
+      if (err && visible(err) && clickedAt && Date.now() - clickedAt > 5000) {
         return { status: 'error', message: text(err).slice(0, 200) };
       }
       await sleep(1000);
     }
-    return inFrame ? null : { status: 'timeout', message: 'Checkout did not finish' };
+    return null;
   }
 
-  // ---- Product page (top frame)
+  if (inFrame) {
+    if (!/epicgames\.com$/.test(location.hostname)) return null;
+    return checkout();
+  }
+  if (/^(\/[a-z]{2}(-[a-z]{2})?)?\/(checkout|purchase)(\/|$)/i.test(location.pathname)) {
+    return (await checkout()) || { status: 'timeout', message: 'The checkout did not finish' };
+  }
+  if (/^\/site\//.test(location.pathname)) {
+    return { status: 'error', message: 'Epic sent the tab to a non-store page' };
+  }
+
+  /* ------------------------------------------------------ product page */
+  const buyButtons = () =>
+    [
+      ...document.querySelectorAll(
+        'button[class*="_sidebarBuyButton_"], [data-testid="purchase-cta-button"], aside button, section[class*="_sidebar_"] button'
+      ),
+    ].filter(visible);
+  const findGet = () => buyButtons().find((b) => L.get.has(label(b)) && !isDisabled(b));
+  const ownedCount = () => buyButtons().filter((b) => L.owned.has(label(b))).length;
+
+  // Wait for the page to settle into a known state.
+  let state = null;
   await waitFor(
-    () => document.querySelector('egs-navigation, [data-testid="purchase-cta-button"]'),
-    { timeout: 40000 }
-  );
-  const nav = document.querySelector('egs-navigation');
-  if (nav && nav.getAttribute('isloggedin') === 'false') return { status: 'notLoggedIn' };
-
-  // Age gate / mature-content warning shown before the page content.
-  await waitFor(() => document.querySelector('[data-testid="purchase-cta-button"]') || byText('button', /^continue$/i)[0], { timeout: 20000 });
-  const gate = byText('button', /^continue$/i).find((b) => /\b(age|mature|date of birth|birthday)\b/i.test(text(b.closest('[role="dialog"], section, div')?.parentElement)));
-  if (gate) {
-    click(gate);
-    await sleep(2000);
-  }
-
-  const cta = await waitFor(
     () => {
-      const b = document.querySelector('[data-testid="purchase-cta-button"]');
-      return b && !/loading/i.test(text(b)) && text(b) ? b : null;
+      if (FGC.detectCaptcha()) return (state = 'captcha');
+      const nav = document.querySelector('egs-navigation');
+      if (nav?.getAttribute('isloggedin') === 'false') return (state = 'signedOut');
+      const gate = document.querySelector('section[data-testid="content-gate"]');
+      if (gate && visible(gate)) return (state = 'gate');
+      if (document.querySelector('[data-testid="content-gate-loading"]')) return null;
+      if (findGet()) return (state = 'get');
+      if (ownedCount()) return (state = 'owned');
+      if (buyButtons().some((b) => L.buyNow.has(label(b)))) return (state = 'priced');
+      return null;
     },
-    { timeout: 30000 }
+    { timeout: 45_000, interval: 700 }
   );
-  if (!cta) return { status: 'error', message: 'Could not find the Get button' };
 
-  const ctaText = () => text(document.querySelector('[data-testid="purchase-cta-button"]'));
-  if (/in library|owned/i.test(ctaText())) return { status: 'owned' };
-  if (/coming soon|unavailable|not available/i.test(ctaText()))
-    return { status: 'unavailable', message: `Store says "${ctaText()}"` };
-  if (!/^get$|^free$|get it|claim/i.test(ctaText())) {
-    return { status: 'unavailable', message: `Not free in your region ("${ctaText()}")` };
+  if (state === 'captcha') {
+    await FGC.handleCaptcha();
+    location.reload(); // the reloaded page runs this script again
+    return null;
+  }
+  if (state === 'signedOut') return { status: 'notLoggedIn' };
+  if (state === 'owned') return { status: 'owned' };
+  if (state === 'priced') return { status: 'notFree', message: 'No longer free (the store shows "Buy Now")' };
+  if (state === 'gate') {
+    const gate = document.querySelector('section[data-testid="content-gate"]');
+    const gateText = `${gate.getAttribute('aria-label') || ''} ${text(gate)}`;
+    if (/unavailable in your (platform or )?region|not available in your region/i.test(gateText)) {
+      return { status: 'unavailable', message: 'Not available in your region' };
+    }
+    // Age check or parental PIN: only the user can answer it.
+    FGC.attention('Epic asks for an age check or a parental PIN. Please answer it in the opened tab.');
+    const passed = await waitFor(() => !document.querySelector('section[data-testid="content-gate"]') && findGet(), {
+      timeout: 10 * 60_000,
+      interval: 1500,
+    });
+    if (!passed) return ownedCount() ? { status: 'owned' } : { status: 'needsAttention', message: 'Epic gate not passed' };
   }
 
-  FGC.log('clicking Get');
-  click(cta);
+  const getBtn = findGet();
+  if (!getBtn) {
+    const labels = buyButtons().map(label).filter(Boolean).slice(0, 3).join(', ');
+    return { status: 'error', message: `No "Get" button (buttons: ${labels || 'none'})` };
+  }
 
-  // Wait for the checkout iframe to finish (it reports its own success),
-  // handling dialogs and captchas shown in the page itself.
+  const ownedAtGet = ownedCount();
+  FGC.log('clicking Get');
+  click(getBtn);
+
   const end = Date.now() + 4 * 60_000;
   let reclicked = false;
   while (Date.now() < end) {
     await FGC.handleCaptcha();
-    if (/in library|owned/i.test(ctaText())) return { status: 'claimed' };
-    if (thanks.test(body())) return { status: 'claimed' };
+    if (done.test(text(document.body)) || document.querySelector(launcherPrompt)) return { status: 'claimed' };
+    if (ownedCount() > ownedAtGet) return { status: 'claimed' };
 
-    // "This game is not supported on your device" / EULA / misc confirmation dialogs.
-    for (const b of byText('[role="dialog"] button, .modal button', /^(continue|accept|i accept|yes|got it)$/i)) {
-      if (!isDisabled(b)) click(b);
+    // "Device not supported", mature-content or EULA dialogs on the page itself.
+    for (const b of byText('[role="dialog"] button, [class*="modal" i] button', /.+/)) {
+      if (L.accept.has(label(b)) && !isDisabled(b)) click(b);
     }
-
-    // No checkout appeared after a while: click Get once more.
+    // No checkout appeared: click Get once more.
     if (!reclicked && Date.now() > end - 3.5 * 60_000 && !document.querySelector('#webPurchaseContainer iframe, iframe[src*="purchase"]')) {
       reclicked = true;
-      const b = document.querySelector('[data-testid="purchase-cta-button"]');
-      if (b && /^get$/i.test(text(b))) click(b);
+      const again = findGet();
+      if (again) click(again);
     }
     await sleep(1500);
   }
-  return { status: 'timeout', message: 'Checkout did not finish' };
+  return { status: 'timeout', message: 'The checkout did not finish' };
 });

@@ -1,6 +1,5 @@
-// Shared helpers for the store content scripts.
-// A content script only does something in a tab that the extension itself
-// opened for a claim task. In every other tab it asks once and then exits.
+// Shared helpers for the store page scripts. The background injects these only into
+// tabs it opened for a task; injecting again into the same document is a no-op.
 (() => {
   if (globalThis.FGC) return;
   const api = globalThis.browser ?? globalThis.chrome;
@@ -10,7 +9,10 @@
   const visible = (el) => {
     if (!el || !el.isConnected) return false;
     const r = el.getBoundingClientRect();
-    if (r.width === 0 || r.height === 0) return false;
+    if (r.width < 2 || r.height < 2) return false;
+    if (typeof el.checkVisibility === 'function') {
+      return el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+    }
     const s = getComputedStyle(el);
     return s.visibility !== 'hidden' && s.display !== 'none' && s.opacity !== '0';
   };
@@ -29,7 +31,7 @@
     return null;
   }
 
-  /** Visible elements matching `selector` whose text matches `re`. */
+  /** Visible elements matching `selector` whose label matches `re`. */
   function byText(selector, re, root = document) {
     return [...root.querySelectorAll(selector)].filter(
       (el) => visible(el) && re.test(text(el) || el.getAttribute('aria-label') || el.value || '')
@@ -37,13 +39,15 @@
   }
 
   const isDisabled = (el) =>
-    el.disabled || el.getAttribute('aria-disabled') === 'true' || el.classList.contains('disabled');
+    !!el.disabled || el.getAttribute('aria-disabled') === 'true' || el.classList.contains('disabled');
 
   function click(el) {
     try {
       el.scrollIntoView({ block: 'center' });
     } catch {}
-    const opts = { bubbles: true, cancelable: true, view: window };
+    const r = el.getBoundingClientRect();
+    const opts = { bubbles: true, cancelable: true, view: window, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
+    el.dispatchEvent(new PointerEvent('pointerover', opts));
     el.dispatchEvent(new PointerEvent('pointerdown', opts));
     el.dispatchEvent(new MouseEvent('mousedown', opts));
     el.dispatchEvent(new PointerEvent('pointerup', opts));
@@ -51,25 +55,34 @@
     el.click();
   }
 
+  /** Sets an input's value so React/Vue forms notice it. */
+  function setValue(input, value) {
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+    if (setter) setter.call(input, value);
+    else input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  // Only a sized, visible challenge counts: Epic keeps a hidden 0×0 hCaptcha frame on every page.
   function detectCaptcha() {
-    const frames = [...document.querySelectorAll('iframe')].filter(visible);
-    if (
-      frames.some((f) =>
-        /hcaptcha|recaptcha|arkoselabs|funcaptcha|challenges\.cloudflare|captcha/i.test(f.src || f.title || '')
-      )
-    )
-      return true;
-    if (document.querySelector('#challenge-form, .cf-turnstile, #cf-challenge-running, #px-captcha'))
-      return true;
-    return /verify (that )?you('| a)re (a )?human|complete the security check|i'm not a robot/i.test(
-      text(document.body).slice(0, 4000)
+    if (/^just a moment/i.test(document.title.trim())) return true; // Cloudflare
+    if (document.querySelector('.cf_challenge_container, #challenge-form, #challenge-running, #px-captcha')) return true;
+    const frames = [...document.querySelectorAll('iframe')].filter((f) =>
+      /hcaptcha\.com|recaptcha|arkoselabs|funcaptcha|challenges\.cloudflare\.com/i.test(f.src || '')
     );
+    return frames.some((f) => {
+      const r = f.getBoundingClientRect();
+      return r.width > 60 && r.height > 60 && visible(f);
+    });
   }
 
   const send = (msg) => api.runtime.sendMessage(msg).catch(() => null);
 
   let currentTask = null;
   let lastAttention = 0;
+  let ran = false;
+  const originalTitle = document.title;
 
   const FGC = {
     api,
@@ -79,8 +92,11 @@
     waitFor,
     byText,
     click,
+    setValue,
     isDisabled,
     detectCaptcha,
+    // Firefox: content.fetch sends the request as the page itself (its origin and cookies).
+    pageFetch: globalThis.content?.fetch ? globalThis.content.fetch.bind(globalThis.content) : fetch.bind(globalThis),
     get task() {
       return currentTask;
     },
@@ -88,6 +104,9 @@
       return send({ type: 'fgc:log', taskId: currentTask?.id, store: currentTask?.store, msg });
     },
     attention(reason = 'captcha') {
+      if (window === window.top && !document.title.startsWith('⚠')) {
+        document.title = `⚠ ${reason === 'captcha' ? 'Security check' : 'Needs you'} · ${originalTitle}`;
+      }
       if (Date.now() - lastAttention < 15000) return;
       lastAttention = Date.now();
       return send({ type: 'fgc:attention', taskId: currentTask?.id, reason });
@@ -95,19 +114,21 @@
     result(result) {
       return send({ type: 'fgc:result', taskId: currentTask?.id, result });
     },
-    /** Waits while a captcha is on screen (asking the user for help). Returns true if one was seen. */
-    async handleCaptcha(timeout = 5 * 60_000) {
+    /** While a captcha is shown, asks the user for help and waits. True if one was seen. */
+    async handleCaptcha(timeout = 10 * 60_000) {
       if (!detectCaptcha()) return false;
       this.attention('captcha');
       await waitFor(() => !detectCaptcha(), { timeout, interval: 1500 });
       return true;
     },
     /**
-     * Registers the store handler. `handler(task)` runs only in claim tabs and
-     * returns a result object ({status, ...}) or null to stay silent (e.g. a
-     * page that is about to navigate, or a helper iframe).
+     * Runs `handler(task)` once per document, only in claim tabs. It returns a
+     * result object ({status, ...}) or null to stay silent (e.g. the page is about
+     * to navigate, or this is a helper frame).
      */
     async run(handler) {
+      if (ran) return;
+      ran = true;
       const task = await send({ type: 'fgc:hello', url: location.href, top: window === window.top });
       if (!task || !task.id) return;
       currentTask = task;

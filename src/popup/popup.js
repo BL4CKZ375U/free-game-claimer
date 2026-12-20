@@ -1,11 +1,23 @@
-import { STORES, STORE_ORDER, INTERVALS, DEFAULT_SETTINGS, MAX_ATTEMPTS } from '../shared/constants.js';
+import {
+  STORES,
+  STORE_ORDER,
+  INTERVALS,
+  DEFAULT_SETTINGS,
+  MAX_ATTEMPTS,
+  RETRY_AFTER_MS,
+  NEW_TAG_MS,
+  OTHER_PLATFORMS,
+  PRIME_DESTINATIONS,
+  originsFor,
+} from '../shared/constants.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
 const $ = (id) => document.getElementById(id);
 
 let state = null;
 let filter = 'all';
-let permsOk = true;
+let access = {}; // store -> has site access
+let historyQuery = '';
 
 /* ------------------------------------------------------------ helpers */
 
@@ -24,20 +36,14 @@ function el(tag, props = {}, ...children) {
 
 const send = (msg) => api.runtime.sendMessage(msg);
 const openTab = (url) => api.tabs.create({ url });
-
-function fmtDate(iso) {
-  if (!iso) return '';
-  return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-}
+const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '');
 
 function ago(ts) {
-  const s = Math.round((Date.now() - ts) / 1000);
-  if (s < 60) return 'just now';
-  const m = Math.round(s / 60);
+  const m = Math.round((Date.now() - ts) / 60000);
+  if (m < 1) return 'just now';
   if (m < 60) return `${m} min ago`;
   const h = Math.round(m / 60);
-  if (h < 48) return `${h} h ago`;
-  return `${Math.round(h / 24)} days ago`;
+  return h < 48 ? `${h} h ago` : `${Math.round(h / 24)} days ago`;
 }
 
 function until(ts) {
@@ -45,30 +51,52 @@ function until(ts) {
   if (m <= 1) return 'in a minute';
   if (m < 60) return `in ${m} min`;
   const h = Math.floor(m / 60);
-  return `in ${h} h${m % 60 ? ` ${m % 60} min` : ''}`;
+  return h < 24 ? `in ${h} h${m % 60 ? ` ${m % 60} min` : ''}` : `on ${new Date(ts).toLocaleString(undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit' })}`;
+}
+
+function mergeSettings(saved = {}) {
+  return {
+    ...DEFAULT_SETTINGS,
+    ...saved,
+    stores: { ...DEFAULT_SETTINGS.stores, ...(saved.stores || {}) },
+    primeDestinations: { ...DEFAULT_SETTINGS.primeDestinations, ...(saved.primeDestinations || {}) },
+    otherPlatforms: { ...DEFAULT_SETTINGS.otherPlatforms, ...(saved.otherPlatforms || {}) },
+  };
 }
 
 async function loadState() {
   const s = await api.storage.local.get(null);
   state = {
-    settings: {
-      ...DEFAULT_SETTINGS,
-      ...(s.settings || {}),
-      stores: { ...DEFAULT_SETTINGS.stores, ...(s.settings?.stores || {}) },
-    },
+    settings: mergeSettings(s.settings),
     games: s.games || {},
     claimed: s.claimed || {},
     attempts: s.attempts || {},
     storeStatus: s.storeStatus || {},
+    ignored: s.ignored || {},
+    codes: s.codes || [],
     lastRun: s.lastRun || null,
     running: s.running || null,
     log: s.log || [],
   };
-  try {
-    permsOk = await api.permissions.contains({ origins: api.runtime.getManifest().host_permissions });
-  } catch {
-    permsOk = true;
+  for (const store of STORE_ORDER) {
+    try {
+      access[store] = await api.permissions.contains({ origins: originsFor(store) });
+    } catch {
+      access[store] = true;
+    }
   }
+}
+
+const save = (intervalChanged = false) =>
+  send({ type: 'fgc:saveSettings', settings: state.settings, intervalChanged });
+
+/** Asks for a store's site access. Must run straight from a click (no await before it). */
+function requestAccess(store) {
+  return api.permissions.request({ origins: originsFor(store) }).then((granted) => {
+    access[store] = granted;
+    send({ type: 'fgc:refreshBadge' });
+    return granted;
+  });
 }
 
 /* ------------------------------------------------------------- status */
@@ -79,13 +107,18 @@ function itemState(item) {
   if (item.status === 'owned') return ['In library', 'ok'];
   if (item.status === 'upcoming') return [`Free from ${fmtDate(item.startDate)}`, 'soon'];
   if (item.status === 'filtered') return ['Skipped', 'off'];
-  if (item.status === 'external') return ['Manual', 'off'];
+  if (item.status === 'manual') return ['Claim on the store', 'soon'];
+  if (state.ignored[item.key]) return ['Ignored', 'off'];
   const a = state.attempts[item.key];
-  if (a?.status === 'unavailable') return ['Unavailable', 'off'];
-  if (a?.status === 'external') return ['Manual', 'off'];
-  if (a && a.count >= MAX_ATTEMPTS) return ['Failed', 'bad'];
+  if (a?.status === 'unavailable') return ['Not available', 'off'];
+  if (a?.status === 'notFree') return ['Not free for you', 'off'];
+  if (a?.status === 'external') return ['Claim on the store', 'soon'];
+  if (a?.status === 'linkRequired') return ['Link account', 'wait'];
+  if (item.store === 'prime' && !state.settings.primeDestinations[item.destination || 'aga']) return ['Not selected', 'off'];
+  if (a && a.count >= MAX_ATTEMPTS && Date.now() - a.at < RETRY_AFTER_MS) return ['Failed', 'bad'];
   if (state.running?.message?.includes(item.title)) return ['Claiming…', 'wait'];
   if (state.storeStatus[item.store]?.status === 'notLoggedIn') return ['Log in needed', 'wait'];
+  if (!state.settings.autoClaim) return ['Not claimed', 'wait'];
   return [a ? `Retrying (${a.count}/${MAX_ATTEMPTS})` : 'Waiting', 'wait'];
 }
 
@@ -93,7 +126,8 @@ function metaLine(item) {
   const parts = [STORES[item.store].name];
   if (item.status === 'upcoming') parts.push(`Free ${fmtDate(item.startDate)} – ${fmtDate(item.endDate)}`);
   else if (item.endDate) parts.push(`Free until ${fmtDate(item.endDate)}`);
-  else parts.push('Free to keep');
+  else if (item.status !== 'manual') parts.push('Free to keep');
+  if (item.destination && PRIME_DESTINATIONS[item.destination]) parts.push(PRIME_DESTINATIONS[item.destination]);
   if (item.reviews?.total) parts.push(`${item.reviews.positive}% positive`);
   return parts.join(' · ');
 }
@@ -107,6 +141,7 @@ function render() {
   $('runBtn').textContent = state.running ? 'Running…' : 'Check now';
   renderBanners();
   renderChips();
+  renderCodes();
   renderGames();
   renderHistory();
   renderStatus();
@@ -115,50 +150,58 @@ function render() {
 function renderBanners() {
   const box = $('banners');
   box.replaceChildren();
-  if (!permsOk) {
+  if (!state.settings.welcomeDone) {
     box.append(
-      el('div', { class: 'banner' },
-        el('span', { text: 'Allow access to the store websites so games can be found and claimed.' }),
-        el('button', { text: 'Grant access', onclick: grantAccess })
+      el('div', { class: 'banner info' },
+        el('span', {},
+          el('strong', { text: 'Welcome! ' }),
+          'Log in to your stores in this browser, then pick them in Settings. The first automatic check runs 10 minutes after install, or click "Check now".'
+        ),
+        el('button', {
+          text: 'Got it',
+          onclick: () => {
+            state.settings.welcomeDone = true;
+            save();
+            renderBanners();
+          },
+        })
       )
     );
   }
   for (const s of STORE_ORDER) {
-    if (!state.settings.stores[s] || state.storeStatus[s]?.status !== 'notLoggedIn') continue;
-    box.append(
-      el('div', { class: 'banner' },
-        el('span', { text: `You're not logged in to ${STORES[s].name}.` }),
-        el('button', { text: 'Log in', onclick: () => openTab(STORES[s].loginUrl) })
-      )
-    );
+    if (!state.settings.stores[s]) continue;
+    const st = state.storeStatus[s]?.status;
+    if (!access[s]) {
+      box.append(
+        el('div', { class: 'banner' },
+          el('span', { text: `${STORES[s].name} needs access to its website.` }),
+          el('button', { text: 'Allow', onclick: () => requestAccess(s).then(render) })
+        )
+      );
+    } else if (st === 'notLoggedIn') {
+      box.append(
+        el('div', { class: 'banner' },
+          el('span', { text: `You're not logged in to ${STORES[s].name}.` }),
+          el('button', { text: 'Log in', onclick: () => openTab(STORES[s].loginUrl) })
+        )
+      );
+    } else if (st === 'noPrime') {
+      box.append(el('div', { class: 'banner' }, el('span', { text: 'Your Amazon account has no Prime membership, so Prime Gaming offers can\'t be claimed.' })));
+    }
   }
 }
 
-function grantAccess() {
-  // Must be called directly from the click handler (no awaits before it).
-  api.permissions
-    .request({ origins: api.runtime.getManifest().host_permissions })
-    .then(async (granted) => {
-      if (granted) {
-        permsOk = true;
-        await send({ type: 'fgc:permissionsChanged' });
-        render();
-      }
-    });
+function enabledStores() {
+  return STORE_ORDER.filter((s) => state.settings.stores[s]);
 }
 
 function visibleGames() {
-  return STORE_ORDER.filter((s) => state.settings.stores[s]).flatMap((s) => state.games[s] || []);
+  return enabledStores().flatMap((s) => state.games[s] || []);
 }
 
 function renderChips() {
-  const games = visibleGames();
-  const chips = [['all', 'All', games.length]].concat(
-    STORE_ORDER.filter((s) => state.settings.stores[s]).map((s) => [
-      s,
-      STORES[s].short,
-      (state.games[s] || []).length,
-    ])
+  const chips = [['all', 'All', visibleGames().length]].concat(
+    enabledStores().map((s) => [s, STORES[s].short, (state.games[s] || []).length])
   );
   if (!chips.some(([k]) => k === filter)) filter = 'all';
   $('chips').replaceChildren(
@@ -176,6 +219,51 @@ function renderChips() {
   );
 }
 
+function renderCodes() {
+  const open = state.codes.filter((c) => !c.redeemed);
+  const box = $('codesBox');
+  if (!open.length) return box.replaceChildren();
+  box.replaceChildren(
+    el('div', { class: 'codes' },
+      el('h3', { text: `Codes to redeem (${open.length})` }),
+      ...open.map((c) =>
+        el('div', { class: 'code-row' },
+          el('div', { class: 'code-info' },
+            el('div', { class: 'title', text: c.title }),
+            el('div', { class: 'meta', text: `Redeem on ${c.destinationName || 'the store'}` }),
+            el('code', { text: c.code })
+          ),
+          el('div', { class: 'code-actions' },
+            el('button', {
+              class: 'mini',
+              text: 'Copy',
+              onclick: async (e) => {
+                await navigator.clipboard.writeText(c.code);
+                e.target.textContent = 'Copied';
+              },
+            }),
+            c.destination === 'gog' && access.gog
+              ? el('button', { class: 'mini', text: 'Redeem', onclick: () => send({ type: 'fgc:redeemCode', code: c.code }) })
+              : el('button', { class: 'mini', text: 'Open', onclick: () => openTab(c.url) }),
+            el('button', {
+              class: 'mini',
+              text: 'Done',
+              title: 'Mark as redeemed',
+              onclick: async () => {
+                const { codes = [] } = await api.storage.local.get('codes');
+                const entry = codes.find((x) => x.code === c.code);
+                if (entry) entry.redeemed = true;
+                await api.storage.local.set({ codes });
+                send({ type: 'fgc:refreshBadge' });
+              },
+            })
+          )
+        )
+      )
+    )
+  );
+}
+
 function thumb(src) {
   if (!src) return el('div', { class: 'thumb empty', text: 'No image' });
   const img = el('img', { class: 'thumb', src, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
@@ -183,75 +271,144 @@ function thumb(src) {
   return img;
 }
 
+async function setIgnored(key, on) {
+  const { ignored = {} } = await api.storage.local.get('ignored');
+  if (on) ignored[key] = Date.now();
+  else delete ignored[key];
+  await api.storage.local.set({ ignored });
+  send({ type: 'fgc:refreshBadge' });
+}
+
+function gameCard(g) {
+  const [label, kind] = itemState(g);
+  const a = state.attempts[g.key];
+  const isIgnored = !!state.ignored[g.key];
+  const note = g.note || (['bad', 'off', 'wait'].includes(kind) && a?.message ? a.message : '');
+  const canClaim =
+    !state.running && !state.claimed[g.key] && !isIgnored && g.status === 'available' && !STORES[g.store].notifyOnly;
+  const isNew = g.firstSeen && Date.now() - g.firstSeen < NEW_TAG_MS && !state.claimed[g.key] && kind !== 'ok';
+
+  return el('li', { class: `game${isIgnored ? ' dim' : ''}`, title: g.url, onclick: () => openTab(g.url) },
+    thumb(g.image),
+    el('div', { class: 'info' },
+      el('div', { class: 'title-row' },
+        el('div', { class: 'title', text: g.title }),
+        isNew ? el('span', { class: 'new', text: 'New' }) : null
+      ),
+      el('div', { class: 'meta', text: metaLine(g) }),
+      g.description ? el('div', { class: 'desc', text: g.description }) : null,
+      el('div', { class: 'row-actions' },
+        el('span', { class: `badge ${kind}`, text: label }),
+        canClaim
+          ? el('button', {
+              class: 'mini',
+              text: kind === 'bad' ? 'Retry' : 'Claim now',
+              onclick: (e) => {
+                e.stopPropagation();
+                send({ type: 'fgc:claim', key: g.key });
+              },
+            })
+          : null,
+        g.status === 'available' && !state.claimed[g.key]
+          ? el('button', {
+              class: 'mini ghosty',
+              text: isIgnored ? 'Unignore' : 'Ignore',
+              title: isIgnored ? 'Claim this game again' : 'Never claim this game',
+              onclick: (e) => {
+                e.stopPropagation();
+                setIgnored(g.key, !isIgnored);
+              },
+            })
+          : null,
+        note ? el('span', { class: 'note', text: note }) : null
+      )
+    )
+  );
+}
+
 function renderGames() {
-  const list = $('gameList');
-  const order = { wait: 0, bad: 1, soon: 2, ok: 3, off: 4 };
-  const games = visibleGames()
-    .filter((g) => filter === 'all' || g.store === filter)
-    .map((g) => ({ g, st: itemState(g) }))
-    .sort((a, b) => order[a.st[1]] - order[b.st[1]]);
+  const box = $('gameSections');
+  const games = visibleGames().filter((g) => filter === 'all' || g.store === filter);
 
   if (!games.length) {
     const never = !state.lastRun;
-    list.replaceChildren(
-      el('li', { class: 'empty-state' },
+    box.replaceChildren(
+      el('div', { class: 'empty-state' },
         el('strong', { text: never ? 'No checks yet' : 'No giveaways right now' }),
-        never ? 'Click "Check now" to look for free games.' : 'Free games will show up here when a store runs a giveaway.'
+        never ? 'Click "Check now" to look for free games.' : 'Free games show up here when a store runs a giveaway.'
       )
     );
     return;
   }
 
-  list.replaceChildren(
-    ...games.map(({ g, st: [label, kind] }) => {
-      const a = state.attempts[g.key];
-      const note = g.note || (kind === 'bad' || kind === 'off' ? a?.message : '') || '';
-      const canClaim =
-        !state.running && !state.claimed[g.key] && g.status === 'available' && (kind === 'bad' || kind === 'wait' || label === 'Unavailable');
-      return el('li', { class: 'game', title: g.url, onclick: () => openTab(g.url) },
-        thumb(g.image),
-        el('div', { class: 'info' },
-          el('div', { class: 'title', text: g.title }),
-          el('div', { class: 'meta', text: metaLine(g) }),
-          g.description ? el('div', { class: 'desc', text: g.description }) : null,
-          el('div', { class: 'row-actions' },
-            el('span', { class: `badge ${kind}`, text: label }),
-            canClaim
-              ? el('button', {
-                  class: 'mini',
-                  text: kind === 'bad' ? 'Retry' : 'Claim now',
-                  onclick: (e) => {
-                    e.stopPropagation();
-                    send({ type: 'fgc:claim', key: g.key });
-                  },
-                })
-              : null,
-            note ? el('span', { class: 'note', text: note }) : null
-          )
-        )
-      );
-    })
+  const groups = { now: [], upcoming: [], other: [], ignored: [] };
+  for (const g of games) {
+    const [, kind] = itemState(g);
+    if (state.ignored[g.key] && !state.claimed[g.key]) groups.ignored.push(g);
+    else if (g.status === 'upcoming') groups.upcoming.push(g);
+    else if (g.status === 'manual') groups.other.push(g);
+    else groups.now.push([g, kind]);
+  }
+  const order = { wait: 0, bad: 1, soon: 2, ok: 3, off: 4 };
+  groups.now = groups.now.sort((a, b) => order[a[1]] - order[b[1]]).map(([g]) => g);
+
+  const section = (title, list, { collapsed = false } = {}) => {
+    if (!list.length) return null;
+    const ul = el('ul', { class: 'list' }, ...list.map(gameCard));
+    if (collapsed) return el('details', { class: 'group' }, el('summary', { text: `${title} (${list.length})` }), ul);
+    return el('div', { class: 'group' }, el('h3', { text: `${title} (${list.length})` }), ul);
+  };
+  box.replaceChildren(
+    ...[
+      section('Free now', groups.now),
+      section('Upcoming', groups.upcoming),
+      section('On other stores', groups.other),
+      section('Ignored', groups.ignored, { collapsed: true }),
+    ].filter(Boolean)
   );
 }
 
+function claimedList() {
+  const q = historyQuery.trim().toLowerCase();
+  return Object.values(state.claimed)
+    .filter((c) => !q || c.title.toLowerCase().includes(q) || (STORES[c.store]?.name || '').toLowerCase().includes(q))
+    .sort((a, b) => b.at - a.at);
+}
+
 function renderHistory() {
-  const items = Object.values(state.claimed).sort((a, b) => b.at - a.at);
+  const items = claimedList();
+  const all = Object.values(state.claimed);
+  const byStore = STORE_ORDER.map((s) => [s, all.filter((c) => c.store === s && c.how === 'claimed').length]).filter(([, n]) => n);
+  $('historySummary').textContent = byStore.length
+    ? byStore.map(([s, n]) => `${STORES[s].short} ${n}`).join(' · ')
+    : '';
+
+  // Grouped by month.
+  const months = new Map();
+  for (const c of items) {
+    const m = new Date(c.at).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    if (!months.has(m)) months.set(m, []);
+    months.get(m).push(c);
+  }
   $('historyList').replaceChildren(
     ...(items.length
-      ? items.map((c) =>
-          el('li', { class: 'game', onclick: () => openTab(c.url) },
-            thumb(c.image),
-            el('div', { class: 'info' },
-              el('div', { class: 'title', text: c.title }),
-              el('div', { class: 'meta', text: `${STORES[c.store]?.name || c.store} · ${new Date(c.at).toLocaleDateString()}` }),
-              el('div', { class: 'row-actions' },
-                el('span', { class: 'badge ok', text: c.how === 'owned' ? 'Already owned' : 'Claimed' }),
-                c.note ? el('span', { class: 'note', text: c.note }) : null
+      ? [...months].flatMap(([month, list]) => [
+          el('li', { class: 'month', text: month }),
+          ...list.map((c) =>
+            el('li', { class: 'game', onclick: () => openTab(c.url) },
+              thumb(c.image),
+              el('div', { class: 'info' },
+                el('div', { class: 'title', text: c.title }),
+                el('div', { class: 'meta', text: `${STORES[c.store]?.name || c.store} · ${new Date(c.at).toLocaleDateString()}` }),
+                el('div', { class: 'row-actions' },
+                  el('span', { class: 'badge ok', text: c.how === 'owned' ? 'Already owned' : 'Claimed' }),
+                  c.note ? el('span', { class: 'note', text: c.note }) : null
+                )
               )
             )
-          )
-        )
-      : [el('li', { class: 'empty-state' }, el('strong', { text: 'Nothing claimed yet' }), 'Games appear here once they are added to your libraries.')])
+          ),
+        ])
+      : [el('li', { class: 'empty-state' }, el('strong', { text: historyQuery ? 'No matches' : 'Nothing claimed yet' }), historyQuery ? '' : 'Games appear here once they are added to your libraries.')])
   );
 
   $('logList').replaceChildren(
@@ -274,11 +431,12 @@ async function renderStatus() {
   if (state.running) {
     msg = state.running.message || 'Working…';
   } else {
-    const parts = [];
-    parts.push(state.lastRun ? `Last check ${ago(state.lastRun.at)}` : 'Not checked yet');
-    const alarm = await api.alarms.get('fgc-check');
-    if (alarm) parts.push(`next ${until(alarm.scheduledTime)}`);
+    const parts = [state.lastRun ? `Last check ${ago(state.lastRun.at)}` : 'Not checked yet'];
+    const alarms = await api.alarms.getAll();
+    const next = alarms.filter((a) => a.name.startsWith('fgc-')).sort((a, b) => a.scheduledTime - b.scheduledTime)[0];
+    if (next) parts.push(`next ${until(next.scheduledTime)}`);
     else if (state.settings.interval === 'startup') parts.push('next at browser start');
+    else if (state.settings.interval === 'manual') parts.push('automatic checks off');
     msg = parts.join(' · ');
   }
   box.replaceChildren(el('span', { class: 'dot' }), el('span', { text: msg }));
@@ -286,93 +444,197 @@ async function renderStatus() {
 
 /* ----------------------------------------------------------- settings */
 
+function toggle(labelText, hint, checked, onChange) {
+  const input = el('input', { type: 'checkbox', class: 'switch', checked: !!checked });
+  input.addEventListener('change', () => onChange(input.checked, input));
+  return el('label', { class: 'row' }, el('span', {}, labelText, hint ? el('small', { text: hint }) : null), input);
+}
+
+function subGroup(...rows) {
+  return el('div', { class: 'sub-options' }, ...rows);
+}
+
+function storeOptions(key) {
+  const s = state.settings;
+  const flag = (k, label, hint) => toggle(label, hint, s[k], (v) => { s[k] = v; save(); });
+  switch (key) {
+    case 'epic':
+      return subGroup(
+        flag('epicSales', 'Also claim 100%-off sales', 'Paid games a publisher made free for a while'),
+        flag('epicMobileAndroid', 'Weekly Android game', 'Added to your Epic account for the mobile store'),
+        flag('epicMobileIos', 'Weekly iOS game', 'EU only'),
+        flag('epicPace', 'Pause 30–90 s between Epic claims', 'Fewer security checks')
+      );
+    case 'steam': {
+      const range = el('input', { type: 'range', min: '0', max: '95', step: '5', value: s.steamMinPositive });
+      const lab = el('small', { text: s.steamMinPositive ? `At least ${s.steamMinPositive}% positive` : 'Off' });
+      range.addEventListener('input', () => (lab.textContent = Number(range.value) ? `At least ${range.value}% positive` : 'Off'));
+      range.addEventListener('change', () => { s.steamMinPositive = Number(range.value); save(); });
+      const num = el('input', { type: 'number', min: '0', step: '10', class: 'num', value: s.steamMinReviews });
+      num.addEventListener('change', () => { s.steamMinReviews = Math.max(0, Number(num.value) || 0); save(); });
+      return subGroup(
+        el('label', { class: 'row' }, el('span', {}, 'Minimum positive reviews', lab), range),
+        el('label', { class: 'row' }, el('span', {}, 'Minimum number of reviews'), num),
+        flag('steamSkipMature', 'Skip games with nudity or sexual content'),
+        flag('steamSkipAi', 'Skip games that use generative AI', "Based on the developer's disclosure"),
+        flag('steamIncludeDlc', 'Include DLC & soundtracks')
+      );
+    }
+    case 'gog':
+      return subGroup(flag('gogUnsubscribe', 'Turn off GOG marketing emails after a claim', 'Claiming a giveaway subscribes you to them'));
+    case 'prime':
+      return subGroup(
+        el('p', { class: 'sub', text: 'Claim offers that go to:' }),
+        ...Object.entries(PRIME_DESTINATIONS).map(([k, name]) =>
+          toggle(name, k === 'aga' ? 'Claimed in place' : k === 'epic' ? 'Needs your Epic account linked on Amazon' : 'Gives a code to redeem', s.primeDestinations[k], (v) => {
+            s.primeDestinations[k] = v;
+            save();
+          })
+        ),
+        flag('primeRedeemGog', 'Redeem GOG codes automatically', 'Needs the GOG store switched on')
+      );
+    case 'other':
+      return subGroup(
+        ...Object.entries(OTHER_PLATFORMS).map(([k, name]) =>
+          toggle(name, null, s.otherPlatforms[k], (v) => {
+            s.otherPlatforms[k] = v;
+            save();
+          })
+        )
+      );
+    default:
+      return null;
+  }
+}
+
 function renderSettings() {
   const s = state.settings;
-  $('storeToggles').replaceChildren(
-    ...STORE_ORDER.map((key) => {
-      const st = state.storeStatus[key];
-      const status =
-        st?.status === 'notLoggedIn'
-          ? el('span', { class: 'store-state bad', text: 'Not logged in' })
-          : st?.status === 'error'
-            ? el('span', { class: 'store-state bad', text: 'Last check had errors' })
-            : st?.status === 'ok'
-              ? el('span', { class: 'store-state ok', text: 'Working' })
-              : null;
-      const input = el('input', { type: 'checkbox', class: 'switch', checked: !!s.stores[key] });
-      input.addEventListener('change', () => {
-        s.stores[key] = input.checked;
-        save();
-      });
-      return el('label', { class: 'row' },
-        el('span', {},
-          STORES[key].name,
-          el('small', {},
-            status,
-            status ? ' · ' : null,
-            el('a', {
-              href: STORES[key].loginUrl,
-              text: 'Open site',
-              onclick: (e) => {
-                e.preventDefault();
-                openTab(STORES[key].loginUrl);
-              },
-            }),
-            key === 'prime' ? ' · needs Amazon Prime' : null
-          )
-        ),
-        input
-      );
-    })
-  );
+  const statusText = (key) => {
+    const st = state.storeStatus[key];
+    if (!s.stores[key]) return null;
+    if (!access[key]) return el('span', { class: 'store-state bad', text: 'Needs site access' });
+    if (st?.status === 'notLoggedIn') return el('span', { class: 'store-state bad', text: 'Not logged in' });
+    if (st?.status === 'noPrime') return el('span', { class: 'store-state bad', text: 'No Prime membership' });
+    if (st?.status === 'error') return el('span', { class: 'store-state bad', text: 'Last check had errors' });
+    if (st?.status === 'ok') return el('span', { class: 'store-state ok', text: 'Working' });
+    return null;
+  };
 
-  const interval = $('interval');
-  interval.replaceChildren(
+  const storeRows = STORE_ORDER.map((key) => {
+    const input = el('input', { type: 'checkbox', class: 'switch', checked: !!s.stores[key] });
+    input.addEventListener('change', () => {
+      if (input.checked && !access[key]) {
+        // Ask for the site first, straight from the click.
+        requestAccess(key).then((granted) => {
+          s.stores[key] = granted;
+          input.checked = granted;
+          save().then(renderSettings);
+        });
+        return;
+      }
+      s.stores[key] = input.checked;
+      save().then(renderSettings);
+    });
+    const st = statusText(key);
+    const row = el('label', { class: 'row' },
+      el('span', {},
+        STORES[key].name,
+        el('small', {},
+          st,
+          st ? ' · ' : null,
+          el('a', { href: STORES[key].loginUrl, text: 'Open site', onclick: (e) => { e.preventDefault(); openTab(STORES[key].loginUrl); } }),
+          STORES[key].note ? ` · ${STORES[key].note}` : null
+        )
+      ),
+      input
+    );
+    return el('div', { class: 'store-block' }, row, s.stores[key] ? storeOptions(key) : null);
+  });
+
+  const interval = el('select', { id: 'interval' },
     ...Object.entries(INTERVALS).map(([k, v]) => el('option', { value: k, text: v.label, selected: k === s.interval }))
   );
-  for (const id of ['runOnStartup', 'autoClaim', 'notifications', 'steamIncludeDlc']) $(id).checked = !!s[id];
-  $('tabMode').value = s.tabMode;
-  $('steamMinPositive').value = s.steamMinPositive;
-  $('steamMinReviews').value = s.steamMinReviews;
-  updateMinPosLabel();
+  interval.addEventListener('change', () => { s.interval = interval.value; save(true).then(renderSettings); });
+  const hour = el('select', {},
+    ...Array.from({ length: 24 }, (_, h) =>
+      el('option', { value: String(h), selected: h === Number(s.dailyHour), text: new Date(2000, 0, 1, h).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) })
+    )
+  );
+  hour.addEventListener('change', () => { s.dailyHour = Number(hour.value); save(true); });
+  const tabMode = el('select', {},
+    el('option', { value: 'tab', text: 'a background tab', selected: s.tabMode === 'tab' }),
+    el('option', { value: 'window', text: 'a minimized window', selected: s.tabMode === 'window' })
+  );
+  tabMode.addEventListener('change', () => { s.tabMode = tabMode.value; save(); });
+
+  $('settingsRoot').replaceChildren(
+    el('h2', { text: 'Stores' }),
+    el('div', { class: 'group-box' }, ...storeRows),
+
+    el('h2', { text: 'Schedule' }),
+    el('div', { class: 'group-box' },
+      el('label', { class: 'row' }, el('span', {}, 'Check for giveaways'), interval),
+      s.interval === 'daily' ? el('label', { class: 'row' }, el('span', {}, 'At'), hour) : null,
+      s.interval !== 'manual' && s.interval !== 'startup'
+        ? toggle('Also check when the browser starts', null, s.runOnStartup, (v) => { s.runOnStartup = v; save(); })
+        : null,
+      toggle('Only list games', "Don't claim automatically; use the Claim button on a game", !s.autoClaim, (v) => { s.autoClaim = !v; save(); }),
+      el('label', { class: 'row' }, el('span', {}, 'Open claim pages in'), tabMode)
+    ),
+
+    el('h2', { text: 'Notifications' }),
+    el('div', { class: 'group-box' },
+      toggle('When games are claimed', 'Also for codes to redeem', s.notifyClaimed, (v) => { s.notifyClaimed = v; save(); }),
+      toggle('When new free games appear', 'Handy with "Only list games" and Other stores', s.notifyNew, (v) => { s.notifyNew = v; save(); })
+    ),
+
+    el('h2', { text: 'Data' }),
+    el('div', { class: 'group-box' },
+      el('div', { class: 'row' },
+        el('span', {}, 'Forget claimed games, codes and errors', el('small', { text: 'Nothing is removed from your store libraries' })),
+        el('button', {
+          class: 'ghost danger',
+          text: 'Reset',
+          onclick: async () => {
+            if (confirm('Forget all claimed games, retries and the activity log?')) await send({ type: 'fgc:resetHistory' });
+          },
+        })
+      )
+    ),
+    el('p', { class: 'fine', text: 'Uses the logins already in this browser. It never sees your passwords, and talks only to the store websites (plus gamerpower.com for "Other stores"). Store pages are only scripted in tabs it opens itself.' })
+  );
 }
 
-function updateMinPosLabel() {
-  const v = Number($('steamMinPositive').value);
-  $('minPosLabel').textContent = v ? `At least ${v}% positive` : 'Off';
-}
+/* --------------------------------------------------- export & diagnostics */
 
-async function save(intervalChanged = false) {
-  await send({ type: 'fgc:saveSettings', settings: state.settings, intervalChanged });
-}
-
-function bindSettings() {
-  $('interval').addEventListener('change', (e) => {
-    state.settings.interval = e.target.value;
-    save(true);
-  });
-  for (const id of ['runOnStartup', 'autoClaim', 'notifications', 'steamIncludeDlc']) {
-    $(id).addEventListener('change', (e) => {
-      state.settings[id] = e.target.checked;
-      save();
-    });
+function exportCsv() {
+  const rows = [['Title', 'Store', 'Status', 'Date', 'URL', 'Note']];
+  for (const c of claimedList()) {
+    rows.push([c.title, STORES[c.store]?.name || c.store, c.how === 'owned' ? 'Already owned' : 'Claimed', new Date(c.at).toISOString(), c.url, c.note || '']);
   }
-  $('tabMode').addEventListener('change', (e) => {
-    state.settings.tabMode = e.target.value;
-    save();
-  });
-  $('steamMinPositive').addEventListener('input', updateMinPosLabel);
-  $('steamMinPositive').addEventListener('change', (e) => {
-    state.settings.steamMinPositive = Number(e.target.value);
-    save();
-  });
-  $('steamMinReviews').addEventListener('change', (e) => {
-    state.settings.steamMinReviews = Math.max(0, Number(e.target.value) || 0);
-    save();
-  });
-  $('resetBtn').addEventListener('click', async () => {
-    if (confirm('Forget all claimed games, retries and the activity log?')) await send({ type: 'fgc:resetHistory' });
-  });
+  const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' }));
+  const a = el('a', { href: url, download: `free-game-claimer-${new Date().toISOString().slice(0, 10)}.csv` });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+async function copyDiagnostics() {
+  const m = api.runtime.getManifest();
+  const settings = state.settings;
+  const lines = [
+    `Free Game Claimer ${m.version}`,
+    `Browser: ${navigator.userAgent}`,
+    `Settings: ${JSON.stringify(settings)}`,
+    `Site access: ${JSON.stringify(access)}`,
+    `Store status: ${JSON.stringify(state.storeStatus)}`,
+    'Recent log:',
+    ...state.log.slice(-60).map((l) => `${new Date(l.at).toISOString()} ${l.level === 'error' ? 'ERR ' : ''}${l.msg}`),
+  ];
+  await navigator.clipboard.writeText(lines.join('\n'));
+  $('copyDiagNote').textContent = 'Copied. No passwords, cookies or codes are included.';
 }
 
 /* --------------------------------------------------------------- boot */
@@ -387,23 +649,36 @@ function bindTabs() {
 }
 
 $('runBtn').addEventListener('click', async () => {
-  if (!permsOk) return grantAccess();
   $('runBtn').disabled = true;
   await send({ type: 'fgc:runNow' });
 });
+$('historySearch').addEventListener('input', (e) => {
+  historyQuery = e.target.value;
+  renderHistory();
+});
+$('exportBtn').addEventListener('click', exportCsv);
+$('copyDiagBtn').addEventListener('click', copyDiagnostics);
 
 (async () => {
   bindTabs();
-  bindSettings();
   await loadState();
   render();
   renderSettings();
 
-  api.storage.onChanged.addListener(async (changes, area) => {
+  let pendingRender = null;
+  api.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
+    clearTimeout(pendingRender);
+    pendingRender = setTimeout(async () => {
+      await loadState();
+      render();
+      if (changes.storeStatus || changes.settings) renderSettings();
+    }, 150);
+  });
+  api.permissions.onAdded?.addListener(async () => {
     await loadState();
     render();
-    if (changes.storeStatus) renderSettings();
+    renderSettings();
   });
   setInterval(renderStatus, 30_000);
 })();

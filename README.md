@@ -1,23 +1,58 @@
 # Free Game Claimer
 
-A browser extension for **Chrome** and **Firefox** that finds free game giveaways and adds them to your libraries automatically.
+A browser extension for **Chrome** and **Firefox** (desktop and Android) that finds free games and adds them to your libraries automatically, using the logins already in your browser.
 
-| Store | How giveaways are found | How they're claimed |
+![The popup: free games, claim history and settings](popup-preview.png)
+
+| Store | What it finds | How it claims |
 |---|---|---|
-| Epic Games Store | Epic's public free-games feed (current + upcoming) | Opens the store page → **Get** → **Place Order** |
-| Steam | Steam search for 100%-off ("free to keep") games | Adds the free license on the game's store page |
-| GOG | GOG catalog (100%-off) + the homepage giveaway banner | Clicks **Add to library** / the giveaway button |
-| IndieGala | freebies.indiegala.com | Clicks **Add to library** on each freebie |
-| Prime Gaming | gaming.amazon.com (Games tab) | Clicks **Claim** (codes for other stores are saved in History) |
+| **Epic Games Store** | The weekly free games (current and upcoming), **100%-off sales** outside the weekly giveaway, and optionally the weekly **Android / iOS** game | Store page → **Get** → **Add to Library**. A checkout that asks for money is never confirmed |
+| **Steam** | Paid games that are 100% off ("free to keep") | Adds the free license on the game's page (also handles the age check) |
+| **GOG** | The homepage giveaway and 100%-off catalog games | GOG's own giveaway request, or **Add to library** on the game page |
+| **IndieGala** | freebies.indiegala.com | IndieGala's own "add to library" request, with the page's button as a fallback |
+| **Prime Gaming** (Luna) | Games on the claims page, including regional sites (UK, DE, FR, IT, ES, CA, NL, BE, PL, SE) | Claims games for the Amazon Games app in place. Games that come as a **GOG / Microsoft / Legacy Games code** are claimed and the code is saved; GOG codes can be redeemed automatically |
+| **Fab** (Unreal assets) — *experimental* | fab.com limited-time free assets | Picks the free personal licence and adds it to your library |
+| **Other stores** — *list only* | Free games on Ubisoft, itch.io, Battle.net, EA and DRM-free sites, from the GamerPower giveaway feed | Lists them with a link. Claim them on the store yourself |
 
-* Choose how often it checks: every hour, 6 h, 12 h, once a day, or only when the browser starts.
-* Steam quality filter: skip games under a minimum % of positive reviews or number of reviews.
-* Popup with a **Free Games** list (filter by store), claim **History** with an activity log, and **Settings**.
-* Uses the logins already in your browser. No passwords are read or stored, and there's no tracking or server: the extension only talks to the store websites.
+## Features
+
+**Scheduling**
+* Check every 1, 3, 6 or 12 hours, **once a day at a time you pick**, only when the browser starts, or only when you click **Check now**.
+* The first automatic check runs 10 minutes after install, which gives you time to log in.
+* **Only list games** mode: find and show games without claiming them, then claim with one click.
+
+**Filters**
+* Steam: minimum % of positive reviews, minimum number of reviews, skip games with nudity or sexual content, skip games whose developer disclosed **generative AI** use, and include or exclude DLC and soundtracks.
+* **Ignore** any game so it's never claimed (and unignore it later).
+* Prime Gaming: choose which destinations to claim (Amazon Games app, Epic, GOG, Microsoft, Legacy Games).
+* Other stores: choose the platforms.
+
+**The popup**
+* **Free Games**: grouped into *Free now*, *Upcoming* and *On other stores*, with a **NEW** tag for games found in the last day. Each game has **Claim now / Retry / Ignore** buttons and can be filtered by store.
+* **Codes to redeem**: Prime codes with **Copy**, **Redeem** (GOG, done for you) or **Open** (the store's redeem page), and **Done**.
+* **Claimed**: your claim history grouped by month, with **search** and **CSV export**, plus an activity log and **Copy diagnostics** for bug reports (no passwords, cookies or codes are included).
+* Toolbar badge: a count of games waiting to be claimed, codes to redeem, or **!** when a store needs you to log in or allow access.
+
+**Notifications**
+* When games are claimed or a code is ready, and optionally when new free games appear.
+* When a store needs a login, or a page needs you (a captcha, an age or parental-PIN gate, or Amazon account linking).
+
+**Reliability**
+* Epic claims are spaced 30–90 s apart (optional), which avoids most security checks.
+* When a captcha or Cloudflare check appears, the tab comes to the front, its title starts with **⚠**, and you get a notification. Solve it within 10 minutes and the claim carries on.
+* Failed claims are retried up to 3 times, then again a day later. Region-locked, not-free and "link your account" items aren't retried.
+* After a store reports you're logged out, automatic claims for it pause for 12 hours (or until you click **Check now**).
+* GOG: you can optionally switch off the marketing emails that claiming a giveaway signs you up for.
+
+**Privacy**
+* No passwords are read or stored. There's no tracking and no server.
+* The extension only talks to the store websites, plus gamerpower.com if *Other stores* is on.
+* Store pages are scripted only in tabs the extension opens itself, never in your own browsing.
+* Epic and Steam access is asked for at install. Every other store asks for its own site only when you switch it on.
 
 ## Install
 
-Build the two packages (Node 18+ and `zip` required). Prebuilt zips are in `dist/`.
+Build the two packages (Node 18+ and `zip` required):
 
 ```sh
 npm run build
@@ -30,17 +65,17 @@ npm run build
 3. Click **Load unpacked** and select the unzipped folder.
 4. Pin the extension and open it.
 
-### Firefox (140 or newer)
+### Firefox (140 or newer; Firefox for Android 142 or newer)
 * **Quick test:** open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → select the zip. It's removed again when Firefox restarts.
-* **Permanent install:** Firefox only installs signed add-ons for good. Signing is free: create an account on addons.mozilla.org, change `gecko.id` in `tools/build.mjs` to something unique (e.g. `free-game-claimer@yourname`), rebuild, and upload the zip as **"On your own"** (unlisted). Mozilla returns a signed `.xpi` that installs normally.
-* Firefox Developer Edition / Nightly can also install the unsigned zip after setting `xpinstall.signatures.required` to `false` in `about:config`.
+* **Permanent install:** Firefox only installs signed add-ons for good. Signing is free. Create an account on addons.mozilla.org, change `gecko.id` in `tools/build.mjs` to something unique (e.g. `free-game-claimer@yourname`), rebuild, and upload the zip as **"On your own"** (unlisted). Mozilla returns a signed `.xpi` that installs normally.
+* Firefox Developer Edition and Nightly can also install the unsigned zip after setting `xpinstall.signatures.required` to `false` in `about:config`.
 
-If Firefox shows **"Allow access to the store websites"** in the popup, click **Grant access**. Without it the extension can't see the stores.
+If the popup says a store **needs access to its website**, click **Allow**.
 
 ## First run
 
-1. Log in to each store you use, in the same browser (Epic, Steam, GOG, IndieGala, Amazon).
-2. Open the popup → **Settings**: turn stores on or off (Prime Gaming is off by default because it needs a Prime membership) and pick a schedule.
+1. Log in to each store you use, in the same browser.
+2. Open the popup → **Settings**. Turn on the stores you want (only Epic and Steam are on by default), then pick a schedule and filters.
 3. Click **Check now**.
 
 While claiming, store pages open in a background tab (or a minimized window, see Settings) and close again by themselves.
@@ -48,24 +83,30 @@ While claiming, store pages open in a background tab (or a minimized window, see
 ## Good to know
 
 * **The browser has to be open** for scheduled checks to run.
-* **Security checks:** stores sometimes show a captcha. When that happens the tab comes to the front and you get a notification. Solve it and the claim carries on (you have 5 minutes).
-* **Not logged in:** you'll see a banner and a notification. After that, automatic claims for that store pause for 12 hours (or until you click **Check now**).
-* An item that fails is retried up to 3 times. After that it's marked **Failed** with a **Retry** button.
-* Prime Gaming games that come as a code for another store (GOG, Epic, Legacy Games…) are claimed on Amazon, and the code shows up in **History** for you to redeem.
-* Store websites change their layouts. If a store stops working, the activity log (History → Activity log) shows where it stopped. The per-store logic lives in `src/content/<store>.js`.
+* **Epic** sometimes demands a captcha, especially for many claims in a row. Solve it when the notification appears.
+  If your Epic account has parental controls, you'll be asked for the PIN.
+* **Prime Gaming** needs an active Prime membership.
+  Epic-destined Prime games need your Epic account linked on Amazon. If linking is needed, the tab stays open for you.
+* **Fab** support is new and may need updates as the site changes.
+* Store websites change their layouts. If a store stops working, **Claimed → Activity log** shows where it stopped, and **Copy diagnostics** gives you a report to paste into an issue. The per-store logic lives in `src/content/<store>.js`.
 * Automated claiming may go against a store's terms of service. Use it at your own discretion.
 
 ## Project layout
 
 ```
 src/
-  background.js        scheduler, claim-tab runner, notifications, badge
-  stores.js            finds free games for each store
-  shared/constants.js  store list, intervals, default settings
-  content/common.js    helpers shared by the page scripts (wait, click, captcha detection)
-  content/*.js         one script per store; only acts in tabs the extension opened
+  background.js        scheduler, task tabs, script injection, notifications, badge
+  stores.js            finds free games for each store (feeds, APIs, page data)
+  shared/constants.js  stores, site access, intervals, default settings
+  content/common.js    helpers for the page scripts (wait, click, captcha detection, handshake)
+  content/*.js         one script per store, injected only into tabs the extension opened
   popup/               the popup UI
   icons/
 tools/build.mjs        writes the Chrome and Firefox manifests and zips
 tools/make_icons.py    regenerates the icons
+docs/RESEARCH.md       what similar projects do, their open issues, and what was adopted here
 ```
+
+## Credits
+
+The feature set and many store quirks come from studying similar open-source projects and their issue trackers. See [docs/RESEARCH.md](docs/RESEARCH.md). No code was copied from them.
