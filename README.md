@@ -94,6 +94,17 @@ While claiming, store pages open in a background tab (or a minimized window, see
 * Store websites change their layouts. If a store stops working, **Claimed → Activity log** shows where it stopped, and **Copy diagnostics** gives you a report to paste into an issue. The per-store logic lives in `src/content/<store>.js`.
 * Automated claiming may go against a store's terms of service. Use it at your own discretion.
 
+## Versioning
+
+Versions follow [Semantic Versioning](https://semver.org/): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
+* **Release candidates** are numbered `2.0.0-rc.1`, `2.0.0-rc.2`, … until a candidate passes [docs/TESTING.md](docs/TESTING.md). It is then released as `2.0.0`.
+* **The single source of truth** is `version` in `package.json`.
+  * Browsers only accept numbers in a manifest's `version`, so the build writes the numeric part (`2.0.0`) there.
+  * Chrome also gets the full name (`2.0.0-rc.4`), which shows on `chrome://extensions`.
+  * The popup's Settings tab and **Copy diagnostics** show the version too.
+* **Every change is logged** in [CHANGELOG.md](CHANGELOG.md), under *Unreleased* first. Before a build is handed out, those notes move into a new version entry and `package.json` is bumped to match.
+  * `npm run build` fails if the changelog has no entry for the current version.
+
 ## Project layout
 
 ```

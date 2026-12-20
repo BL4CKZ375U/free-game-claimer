@@ -615,6 +615,7 @@ function renderSettings() {
         })
       )
     ),
+    el('p', { class: 'fine', text: `Version ${api.runtime.getManifest().version_name || api.runtime.getManifest().version}` }),
     el('p', { class: 'fine', text: 'Private by design: everything stays in this browser. No data is ever sent to the developer or anyone else (no analytics, no server). It has no cookie permission and cannot see your passwords or login cookies. It talks only to the store websites (plus gamerpower.com for "Other stores"), and scripts store pages only in tabs it opens itself.' })
   );
 }
@@ -653,7 +654,7 @@ async function copyDiagnostics() {
   const m = api.runtime.getManifest();
   const settings = state.settings;
   const lines = [
-    `Free Game Claimer ${m.version}`,
+    `Free Game Claimer ${m.version_name || m.version}`,
     `Browser: ${navigator.userAgent}`,
     `Settings: ${JSON.stringify(settings)}`,
     `Site access: ${JSON.stringify(access)}`,

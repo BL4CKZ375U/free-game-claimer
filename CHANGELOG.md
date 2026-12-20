@@ -1,16 +1,42 @@
 # Changelog
 
-All notable changes to Free Game Claimer. Dates are added on release.
+All notable changes to Free Game Claimer are recorded here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). See *Versioning* in the README.
 
-## [2.0.0] — Unreleased
+Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
-> **Release candidate. Not released yet.**
->
-> **Tested:**
-> - Live against the real store sites while signed out, in Chromium and in Firefox 162: discovery for every store, plus every store's claim path up to the sign-in check.
-> - The full mocked claim suite and the security suite.
->
-> **Still to do before release:** the logged-in checklist in [docs/TESTING.md](docs/TESTING.md).
+## [Unreleased]
+
+## [2.0.0-rc.4] — 2026-12-20
+### Added
+- Proper versioning:
+  - SemVer in `package.json`, with release candidates numbered `-rc.N`.
+  - Chrome shows the full version (e.g. `2.0.0-rc.4`) on `chrome://extensions`. Firefox shows the numeric `2.0.0`.
+  - The popup's Settings tab and **Copy diagnostics** show the version.
+- The build checks that `CHANGELOG.md` has an entry for the version being built.
+
+## [2.0.0-rc.3] — 2026-12-20
+### Fixed
+- Chrome no longer shows "'externally_connectable' specifies neither 'matches' nor 'ids'" when the extension is loaded.
+
+### Changed
+- Removed the empty `externally_connectable` key. Websites and other extensions still can't message the extension, because it has no external message listener. The security tests check this.
+
+## [2.0.0-rc.2] — 2026-12-20
+### Fixed
+- **Fab:**
+  - The licence is now picked through Fab's current licence button, as checked on the fully rendered page.
+  - A missing "Add to My Library" button is now a visible, retryable failure, not a silent "not available".
+
+## [2.0.0-rc.1] — 2026-12-20
+
+First release candidate of 2.0.0. Everything new since 1.0.0 is listed here.
+
+> **Status:**
+> - **Tested:**
+>   - Live against the real store sites while signed out, in Chromium and Firefox 162: discovery for every store, plus every store's claim path up to the sign-in check.
+>   - The full mocked claim suite and the security suite.
+> - **Still to do before 2.0.0:** the logged-in checklist in [docs/TESTING.md](docs/TESTING.md).
 
 ### Stores
 - **Epic Games Store:** weekly free games (current and upcoming), plus **100%-off sales** outside the weekly giveaway, plus the weekly **Android** and **iOS** games (optional).
@@ -59,7 +85,6 @@ All notable changes to Free Game Claimer. Dates are added on release.
   - "No Prime" is only reported for signed-in accounts.
   - Fails fast when Luna's page can't load.
 - **Fab:**
-  - The licence is picked through Fab's current licence button. A missing "Add to My Library" button is now a visible, retryable failure, not a silent "not available".
   - Titles no longer carry "by <seller>".
   - Images and end dates are now filled in.
   - The free check uses Fab's own price data.
@@ -107,6 +132,6 @@ All notable changes to Free Game Claimer. Dates are added on release.
 - Only Epic and Steam access at install. Other stores ask for their own site when switched on. No `cookies`, `tabs` or `webRequest` permission.
 - See [PRIVACY.md](PRIVACY.md).
 
-## [1.0.0] — Unreleased
+## [1.0.0] — never published
 
 First version (never published): Epic, Steam, GOG, IndieGala and Prime Gaming claiming, a schedule, a Steam review filter, and a popup with history and settings.
