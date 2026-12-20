@@ -9,6 +9,8 @@ import {
   OTHER_PLATFORMS,
   PRIME_DESTINATIONS,
   originsFor,
+  safeLink,
+  safeImage,
 } from '../shared/constants.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
@@ -35,7 +37,11 @@ function el(tag, props = {}, ...children) {
 }
 
 const send = (msg) => api.runtime.sendMessage(msg);
-const openTab = (url) => api.tabs.create({ url });
+// Only plain https links are opened (never javascript:, data: or file: URLs from a feed).
+const openTab = (url) => {
+  const safe = safeLink(url);
+  if (safe) api.tabs.create({ url: safe });
+};
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '');
 
 function ago(ts) {
@@ -264,7 +270,8 @@ function renderCodes() {
   );
 }
 
-function thumb(src) {
+function thumb(url) {
+  const src = safeImage(url);
   if (!src) return el('div', { class: 'thumb empty', text: 'No image' });
   const img = el('img', { class: 'thumb', src, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
   img.addEventListener('error', () => img.replaceWith(el('div', { class: 'thumb empty', text: 'No image' })));
@@ -601,7 +608,7 @@ function renderSettings() {
         })
       )
     ),
-    el('p', { class: 'fine', text: 'Uses the logins already in this browser. It never sees your passwords, and talks only to the store websites (plus gamerpower.com for "Other stores"). Store pages are only scripted in tabs it opens itself.' })
+    el('p', { class: 'fine', text: 'Private by design: everything stays in this browser. No data is ever sent to the developer or anyone else (no analytics, no server). It has no cookie permission and cannot see your passwords or login cookies. It talks only to the store websites (plus gamerpower.com for "Other stores"), and scripts store pages only in tabs it opens itself.' })
   );
 }
 
@@ -612,7 +619,14 @@ function exportCsv() {
   for (const c of claimedList()) {
     rows.push([c.title, STORES[c.store]?.name || c.store, c.how === 'owned' ? 'Already owned' : 'Claimed', new Date(c.at).toISOString(), c.url, c.note || '']);
   }
-  const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  // Quote every cell, and defuse cells a spreadsheet would run as a formula
+  // (a game title from a feed could start with =, +, - or @).
+  const cell = (v) => {
+    let t = String(v ?? '');
+    if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`;
+    return `"${t.replace(/"/g, '""')}"`;
+  };
+  const csv = rows.map((r) => r.map(cell).join(',')).join('\r\n');
   const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' }));
   const a = el('a', { href: url, download: `free-game-claimer-${new Date().toISOString().slice(0, 10)}.csv` });
   document.body.append(a);
@@ -620,6 +634,13 @@ function exportCsv() {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
+
+// Diagnostics only ever go to your clipboard: nothing is sent anywhere, and you
+// decide whether to paste them into a bug report.
+const scrub = (line) =>
+  String(line)
+    .replace(/\b[A-Z0-9]{4,6}(?:-[A-Z0-9]{4,6}){2,5}\b/g, '[code removed]') // game keys
+    .replace(/([?&][^=\s&]+=)[^\s&]+/g, '$1…'); // query strings in URLs
 
 async function copyDiagnostics() {
   const m = api.runtime.getManifest();
@@ -629,12 +650,12 @@ async function copyDiagnostics() {
     `Browser: ${navigator.userAgent}`,
     `Settings: ${JSON.stringify(settings)}`,
     `Site access: ${JSON.stringify(access)}`,
-    `Store status: ${JSON.stringify(state.storeStatus)}`,
+    `Store status: ${scrub(JSON.stringify(state.storeStatus))}`,
     'Recent log:',
-    ...state.log.slice(-60).map((l) => `${new Date(l.at).toISOString()} ${l.level === 'error' ? 'ERR ' : ''}${l.msg}`),
+    ...state.log.slice(-60).map((l) => `${new Date(l.at).toISOString()} ${l.level === 'error' ? 'ERR ' : ''}${scrub(l.msg)}`),
   ];
   await navigator.clipboard.writeText(lines.join('\n'));
-  $('copyDiagNote').textContent = 'Copied. No passwords, cookies or codes are included.';
+  $('copyDiagNote').textContent = 'Copied to your clipboard only. No cookies, logins, account details or codes are included.';
 }
 
 /* --------------------------------------------------------------- boot */

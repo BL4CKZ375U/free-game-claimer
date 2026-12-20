@@ -30,7 +30,7 @@ A browser extension for **Chrome** and **Firefox** (desktop and Android) that fi
 **The popup**
 * **Free Games**: grouped into *Free now*, *Upcoming* and *On other stores*, with a **NEW** tag for games found in the last day. Each game has **Claim now / Retry / Ignore** buttons and can be filtered by store.
 * **Codes to redeem**: Prime codes with **Copy**, **Redeem** (GOG, done for you) or **Open** (the store's redeem page), and **Done**.
-* **Claimed**: your claim history grouped by month, with **search** and **CSV export**, plus an activity log and **Copy diagnostics** for bug reports (no passwords, cookies or codes are included).
+* **Claimed**: your claim history grouped by month, with **search** and **CSV export**, plus an activity log and **Copy diagnostics** for bug reports. It copies to your clipboard only and leaves out cookies, account details and codes.
 * Toolbar badge: a count of games waiting to be claimed, codes to redeem, or **!** when a store needs you to log in or allow access.
 
 **Notifications**
@@ -44,10 +44,13 @@ A browser extension for **Chrome** and **Firefox** (desktop and Android) that fi
 * After a store reports you're logged out, automatic claims for it pause for 12 hours (or until you click **Check now**).
 * GOG: you can optionally switch off the marketing emails that claiming a giveaway signs you up for.
 
-**Privacy**
-* No passwords are read or stored. There's no tracking and no server.
-* The extension only talks to the store websites, plus gamerpower.com if *Other stores* is on.
+**Privacy and security** (details in [PRIVACY.md](PRIVACY.md))
+* Local only: no server, no account, no analytics or telemetry. Nothing is ever sent to the developer or anyone else.
+* No `cookies` permission: it can't read your login cookies or passwords, and your sessions never leave the stores they belong to.
+* A Content-Security-Policy lets the extension connect to the store sites only, so the browser itself blocks every other destination.
 * Store pages are scripted only in tabs the extension opens itself, never in your own browsing.
+* Websites and other extensions can't talk to it. Links from feeds and pages are checked before anything opens.
+* An Epic checkout that would charge money is never confirmed.
 * Epic and Steam access is asked for at install. Every other store asks for its own site only when you switch it on.
 
 ## Install
@@ -105,6 +108,8 @@ src/
 tools/build.mjs        writes the Chrome and Firefox manifests and zips
 tools/make_icons.py    regenerates the icons
 docs/RESEARCH.md       what similar projects do, their open issues, and what was adopted here
+CHANGELOG.md           changes and the full feature list per version
+PRIVACY.md             what data stays where, and how that's enforced
 ```
 
 ## Credits

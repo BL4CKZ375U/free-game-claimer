@@ -1,7 +1,9 @@
 // Shared helpers for the store page scripts. The background injects these only into
 // tabs it opened for a task; injecting again into the same document is a no-op.
 (() => {
-  if (globalThis.FGC) return;
+  // hasOwn, not a truthy check: a page element with id="FGC" shows up as a named
+  // property of window and must not be able to stop (or stand in for) these helpers.
+  if (Object.hasOwn(globalThis, 'FGC')) return;
   const api = globalThis.browser ?? globalThis.chrome;
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -77,6 +79,18 @@
     });
   }
 
+  // Requests from a store page go to that same store page's origin only, so the
+  // page's cookies can never travel anywhere else. (Firefox: content.fetch sends
+  // the request as the page itself.)
+  const rawFetch = globalThis.content?.fetch ? globalThis.content.fetch.bind(globalThis.content) : fetch.bind(globalThis);
+  function pageFetch(url, init) {
+    const target = new URL(String(url), location.href);
+    if (target.origin !== location.origin) {
+      return Promise.reject(new Error(`Blocked a cross-site request to ${target.host}`));
+    }
+    return rawFetch(target.href, { referrerPolicy: 'same-origin', ...init, credentials: 'same-origin' });
+  }
+
   const send = (msg) => api.runtime.sendMessage(msg).catch(() => null);
 
   let currentTask = null;
@@ -95,8 +109,7 @@
     setValue,
     isDisabled,
     detectCaptcha,
-    // Firefox: content.fetch sends the request as the page itself (its origin and cookies).
-    pageFetch: globalThis.content?.fetch ? globalThis.content.fetch.bind(globalThis.content) : fetch.bind(globalThis),
+    pageFetch,
     get task() {
       return currentTask;
     },
@@ -129,7 +142,7 @@
     async run(handler) {
       if (ran) return;
       ran = true;
-      const task = await send({ type: 'fgc:hello', url: location.href, top: window === window.top });
+      const task = await send({ type: 'fgc:hello' });
       if (!task || !task.id) return;
       currentTask = task;
       const beat = setInterval(() => send({ type: 'fgc:heartbeat', taskId: task.id }), 10000);

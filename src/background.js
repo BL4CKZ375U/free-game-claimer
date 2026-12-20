@@ -10,6 +10,11 @@ import {
   EPIC_PAUSE_MS,
   PRIME_DESTINATIONS,
   originsFor,
+  isStoreUrl,
+  safeRedeemUrl,
+  safeImage,
+  safeLink,
+  sanitizeSettings,
 } from './shared/constants.js';
 import { discover } from './stores.js';
 
@@ -21,15 +26,7 @@ const session = api.storage.session ?? null;
 
 /* --------------------------------------------------------------- storage */
 
-function mergeSettings(saved = {}) {
-  return {
-    ...DEFAULT_SETTINGS,
-    ...saved,
-    stores: { ...DEFAULT_SETTINGS.stores, ...(saved.stores || {}) },
-    primeDestinations: { ...DEFAULT_SETTINGS.primeDestinations, ...(saved.primeDestinations || {}) },
-    otherPlatforms: { ...DEFAULT_SETTINGS.otherPlatforms, ...(saved.otherPlatforms || {}) },
-  };
-}
+const mergeSettings = (saved) => sanitizeSettings(saved);
 
 async function getAll() {
   const s = await local.get(null);
@@ -209,6 +206,10 @@ async function closeClaimWindow() {
 
 /** Opens task.url in a background tab and waits for the page script's result. */
 async function runTask(task, { timeout = 120_000 } = {}) {
+  // Only the store's own https pages are ever opened and scripted, whatever a feed or page said.
+  if (!isStoreUrl(task.url, task.store)) {
+    return { status: 'error', message: `Refused to open a page outside ${STORES[task.store]?.name || 'the store'}` };
+  }
   const { settings } = await getAll();
   const tab = await openTaskTab(settings);
   const fullTask = { ...task, id: crypto.randomUUID(), tabId: tab.id };
@@ -258,33 +259,61 @@ api.tabs.onRemoved.addListener((tabId) => {
 
 /* -------------------------------------------------------------- messages */
 
+// Messages come from two places only: the popup (an extension page) and the page
+// scripts this extension injected into its own claim tabs. Other extensions and
+// web pages can't reach onMessage at all; the checks below also keep a page script
+// from using popup commands, or from speaking for a different tab or store.
+const EXTENSION_ORIGIN = api.runtime.getURL('');
+
+const fromPopup = (sender) =>
+  sender?.id === api.runtime.id && typeof sender.url === 'string' && sender.url.startsWith(EXTENSION_ORIGIN);
+
+async function taskForSender(sender) {
+  if (sender?.id !== api.runtime.id || !sender.tab || typeof sender.url !== 'string') return null;
+  const task = await lookupTask(sender.tab.id);
+  // The frame must be on the task's own store (not, say, an embedded third-party frame).
+  return task && isStoreUrl(sender.url, task.store) ? task : null;
+}
+
+function pendingForSender(msg, sender) {
+  const p = typeof msg?.taskId === 'string' ? pending.get(msg.taskId) : null;
+  return p && sender?.tab && p.tabId === sender.tab.id && isStoreUrl(sender.url, p.task.store) ? p : null;
+}
+
+const clip = (v, n = 300) => String(v ?? '').slice(0, n);
+
 api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   handleMessage(msg, sender).then(sendResponse).catch((e) => sendResponse({ error: e.message }));
   return true;
 });
 
 async function handleMessage(msg, sender) {
-  const p = msg?.taskId ? pending.get(msg.taskId) : null;
-  switch (msg?.type) {
-    // ---- from page scripts
+  if (!msg || typeof msg.type !== 'string') return null;
+  if (fromPopup(sender)) return handlePopupMessage(msg);
+
+  switch (msg.type) {
+    // ---- from page scripts in claim tabs
     case 'fgc:hello': {
-      if (!sender.tab) return null;
-      const task = await lookupTask(sender.tab.id);
+      const task = await taskForSender(sender);
       if (!task) return null;
-      const { settings } = await getAll();
-      return { id: task.id, store: task.store, mode: task.mode, item: task.item || null, data: task.data || null, settings };
+      // Only what the page script needs: no settings, other games, codes or history.
+      return { id: task.id, store: task.store, mode: task.mode, item: task.item || null, data: task.data || null };
     }
     case 'fgc:heartbeat':
-      return { ok: true };
-    case 'fgc:log':
-      await log(`[${msg.store}] ${msg.msg}`);
-      return { ok: true };
+      return { ok: !!pendingForSender(msg, sender) };
+    case 'fgc:log': {
+      const p = pendingForSender(msg, sender);
+      if (p) await log(`[${p.task.store}] ${clip(msg.msg)}`);
+      return { ok: !!p };
+    }
     case 'fgc:attention': {
+      const p = pendingForSender(msg, sender);
       if (!p) return { ok: false };
+      const reason = msg.reason === 'captcha' ? 'captcha' : clip(msg.reason, 160);
       p.deadline = Math.max(p.deadline, Date.now() + 10 * 60_000);
       if (!p.attention) {
         p.attention = true;
-        await log(`[${p.task.store}] needs you: ${msg.reason}`);
+        await log(`[${p.task.store}] needs you: ${reason}`);
         try {
           const tab = await api.tabs.update(p.tabId, { active: true, muted: false });
           if (api.windows) await api.windows.update(tab.windowId, { focused: true, state: 'normal' });
@@ -292,26 +321,33 @@ async function handleMessage(msg, sender) {
         notify(
           `fgc-attn-${p.tabId}`,
           `${STORES[p.task.store].name} needs you`,
-          msg.reason === 'captcha'
+          reason === 'captcha'
             ? 'Please complete the security check in the opened tab. The claim continues after that.'
-            : msg.reason
+            : reason
         );
       }
       return { ok: true };
     }
-    case 'fgc:result':
-      if (p) p.resolve(msg.result || { status: 'error', message: 'Empty result' });
-      return { ok: true };
+    case 'fgc:result': {
+      const p = pendingForSender(msg, sender);
+      if (p) p.resolve(cleanResult(msg.result, p.task.store));
+      return { ok: !!p };
+    }
+    default:
+      return null;
+  }
+}
 
-    // ---- from the popup
+async function handlePopupMessage(msg) {
+  switch (msg.type) {
     case 'fgc:runNow':
       runAll('manual', { force: true });
       return { ok: true };
     case 'fgc:claim':
-      claimOne(msg.key);
+      if (typeof msg.key === 'string') claimOne(msg.key);
       return { ok: true };
     case 'fgc:redeemCode':
-      redeemCode(msg.code);
+      if (typeof msg.code === 'string') redeemCode(msg.code);
       return { ok: true };
     case 'fgc:saveSettings': {
       const settings = mergeSettings(msg.settings);
@@ -330,6 +366,42 @@ async function handleMessage(msg, sender) {
     default:
       return null;
   }
+}
+
+const RESULT_STATUSES = new Set([
+  'ok', 'claimed', 'owned', 'notLoggedIn', 'noPrime', 'linkRequired', 'unavailable', 'external', 'notFree',
+  'needsAttention', 'timeout', 'cancelled', 'error',
+]);
+
+/** A page script's result, reduced to known fields and plain values. */
+function cleanResult(r, store) {
+  if (!r || typeof r !== 'object') return { status: 'error', message: 'Empty result' };
+  const out = {
+    status: RESULT_STATUSES.has(r.status) ? r.status : 'error',
+    message: clip(r.message),
+    keepOpen: r.keepOpen === true,
+  };
+  if (typeof r.title === 'string' && r.title.trim()) out.title = clip(r.title, 200);
+  if (typeof r.code === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(r.code)) out.code = r.code;
+  if (typeof r.redeemUrl === 'string') out.redeemUrl = r.redeemUrl;
+  if (Array.isArray(r.items)) {
+    out.items = r.items.slice(0, 200).filter((i) => i && typeof i === 'object' && typeof i.title === 'string').map((i) => ({
+      id: typeof i.id === 'string' ? clip(i.id, 120) : undefined,
+      title: clip(i.title, 200),
+      // Links to anywhere but the store itself are dropped: they'd be opened and scripted.
+      url: isStoreUrl(i.url, store) ? i.url : undefined,
+      image: safeImage(i.image),
+      description: clip(i.description, 300),
+      endDate: typeof i.endDate === 'string' ? clip(i.endDate, 40) : null,
+      status: ['available', 'owned', 'upcoming'].includes(i.status) ? i.status : undefined,
+      claimed: i.claimed === true,
+      note: clip(i.note, 120),
+      mode: ['internal', 'external', 'giveaway', 'product'].includes(i.mode) ? i.mode : undefined,
+      destination: PRIME_DESTINATIONS[i.destination] ? i.destination : undefined,
+      productId: typeof i.productId === 'string' ? clip(i.productId, 80) : undefined,
+    }));
+  }
+  return out;
 }
 
 /* ------------------------------------------------------------ the runner */
@@ -453,8 +525,13 @@ async function processStore(store, settings, ctx) {
   }
   await patch({ seen });
 
+  // Links and images from feeds and pages: https only, nothing else is kept.
+  for (const item of items) {
+    item.url = safeLink(item.url);
+    item.image = safeImage(item.image);
+  }
   const { games = {} } = await local.get('games');
-  games[store] = dedupe(items);
+  games[store] = dedupe(items.filter((i) => i.url));
   await patch({ games });
 
   if (stop) return;
@@ -487,7 +564,7 @@ async function processStore(store, settings, ctx) {
 
 function normalizeScanned(store, list) {
   return (list || [])
-    .filter((i) => i && i.title)
+    .filter((i) => i && i.title && i.url)
     .map((i) => ({
       key: `${store}:${i.id || slugify(i.title)}`,
       store,
@@ -548,7 +625,7 @@ async function claimItem(item) {
       code: r.code,
       destination: item.destination || '',
       destinationName: dest,
-      url: r.redeemUrl || item.url,
+      url: safeRedeemUrl(r.redeemUrl, item.destination),
     });
     await log(`[${item.store}] code for "${item.title}" saved (redeem on ${dest})`);
     if (item.destination === 'gog' && settings.primeRedeemGog && (await hasAccess('gog'))) {
@@ -603,7 +680,7 @@ function claimOne(key) {
   return withBusy(async () => {
     const { games, attempts } = await getAll();
     const item = Object.values(games).flat().find((i) => i.key === key);
-    if (!item || !(await hasAccess(item.store))) return;
+    if (!item || STORES[item.store]?.notifyOnly || !(await hasAccess(item.store))) return;
     delete attempts[key];
     await patch({ attempts });
     const r = await claimItem(item);

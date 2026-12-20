@@ -162,3 +162,75 @@ export const EPIC_PAUSE_MS = [30_000, 90_000];
 export const NEW_TAG_MS = 24 * 60 * 60 * 1000;
 
 export const originsFor = (store) => STORES[store]?.origins || [];
+
+/* ------------------------------------------------------------ URL safety */
+// Every request the extension makes and every tab it scripts must stay on these
+// hosts. Anything taken from a page or a feed is checked before it's used.
+
+const hostOf = (origin) => origin.replace(/^https:\/\//, '').replace(/\/.*$/, '');
+export const STORE_HOSTS = Object.fromEntries(
+  Object.entries(STORES).map(([k, s]) => [k, new Set(s.origins.map(hostOf))])
+);
+export const ALL_HOSTS = new Set(Object.values(STORE_HOSTS).flatMap((set) => [...set]));
+
+function parseHttps(url) {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && !u.username && !u.password ? u : null;
+  } catch {
+    return null;
+  }
+}
+
+/** True for an https URL on one of `store`'s hosts (any store's when `store` is omitted). */
+export function isStoreUrl(url, store) {
+  const u = parseHttps(url);
+  if (!u) return false;
+  return store ? !!STORE_HOSTS[store]?.has(u.hostname) : ALL_HOSTS.has(u.hostname);
+}
+
+// Pages that redeem Prime Gaming codes, by destination.
+export const REDEEM_URLS = {
+  gog: 'https://www.gog.com/en/redeem',
+  microsoft: 'https://account.microsoft.com/billing/redeem',
+  legacy: 'https://www.legacygames.com/',
+};
+const REDEEM_HOSTS = new Set(['www.gog.com', 'account.microsoft.com', 'redeem.microsoft.com', 'promo.legacygames.com', 'www.legacygames.com']);
+
+/** A safe redeem page for a code: the given URL only if it's on a known redeem host. */
+export function safeRedeemUrl(url, destination) {
+  const u = parseHttps(url);
+  if (u && (REDEEM_HOSTS.has(u.hostname) || ALL_HOSTS.has(u.hostname))) return u.href;
+  return REDEEM_URLS[destination] || STORES.prime.homeUrl;
+}
+
+/** An https link that is safe to open in a normal tab for the user (no javascript:, data:, file: …). */
+export const safeLink = (url) => parseHttps(url)?.href || null;
+
+/** Cover images are shown only from https URLs. */
+export const safeImage = (url) => parseHttps(url)?.href || '';
+
+/** Settings with only known keys and values of the right type; anything else falls back to the default. */
+export function sanitizeSettings(saved) {
+  const src = saved && typeof saved === 'object' ? saved : {};
+  const out = {};
+  for (const [key, def] of Object.entries(DEFAULT_SETTINGS)) {
+    const v = src[key];
+    if (def && typeof def === 'object') {
+      out[key] = {};
+      for (const [k, d] of Object.entries(def)) out[key][k] = typeof v?.[k] === 'boolean' ? v[k] : d;
+    } else if (typeof def === 'boolean') {
+      out[key] = typeof v === 'boolean' ? v : def;
+    } else if (typeof def === 'number') {
+      out[key] = Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : def;
+    } else {
+      out[key] = typeof v === 'string' ? v : def;
+    }
+  }
+  if (!INTERVALS[out.interval]) out.interval = DEFAULT_SETTINGS.interval;
+  if (!['tab', 'window'].includes(out.tabMode)) out.tabMode = DEFAULT_SETTINGS.tabMode;
+  out.dailyHour = Math.min(23, Math.max(0, Math.trunc(out.dailyHour)));
+  out.steamMinPositive = Math.min(100, Math.max(0, out.steamMinPositive));
+  out.steamMinReviews = Math.max(0, Math.trunc(out.steamMinReviews));
+  return out;
+}

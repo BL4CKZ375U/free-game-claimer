@@ -16,6 +16,30 @@ const optional = [];
 for (const store of Object.values(STORES)) (store.required ? required : optional).push(...store.origins);
 const uniq = (list) => [...new Set(list)];
 
+// Content-Security-Policy for the popup and background: a hard, browser-enforced
+// limit on where the extension's own pages can connect. Only the store sites are
+// allowed; there is no analytics, update or reporting endpoint, and adding one
+// would need a change here. Cover images may load from the stores' image CDNs.
+const storeOrigins = uniq([...required, ...optional].map((o) => o.replace(/\/\*$/, '')));
+const imageHosts = [
+  'https://*.steamstatic.com', 'https://*.akamaihd.net', 'https://*.epicgames.com', 'https://*.gog-statics.com',
+  'https://*.gog.com', 'https://*.indiegalacdn.com', 'https://*.indiegala.com', 'https://*.media-amazon.com',
+  'https://*.ssl-images-amazon.com', 'https://*.fab.com', 'https://www.gamerpower.com',
+];
+const csp = [
+  "default-src 'none'",
+  "script-src 'self'",
+  "worker-src 'self'",
+  "style-src 'self'",
+  `img-src 'self' data: ${imageHosts.join(' ')}`,
+  `connect-src ${storeOrigins.join(' ')}`,
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "frame-src 'none'",
+  "frame-ancestors 'none'",
+].join('; ');
+
 // Store pages are scripted only in tabs the extension opens itself, injected with
 // the scripting API, so there are no static content scripts. Epic and Steam are
 // granted at install; the other stores ask for their site when switched on.
@@ -34,12 +58,15 @@ const base = {
   permissions: ['alarms', 'storage', 'notifications', 'scripting'],
   host_permissions: uniq(required),
   optional_host_permissions: uniq(optional).filter((o) => !required.includes(o)),
+  content_security_policy: { extension_pages: csp },
 };
 
 const targets = {
   chrome: {
     ...base,
     minimum_chrome_version: '116',
+    // No other extension and no website may message this one.
+    externally_connectable: { ids: [] },
     background: { service_worker: 'background.js', type: 'module' },
   },
   firefox: {

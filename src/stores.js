@@ -2,7 +2,7 @@
 // Wherever a store has a public endpoint (or embeds its data in a page), it's read
 // directly so no tab has to open. Stores that render offers only client-side are
 // scanned in a claim tab instead (returned as `scan`).
-import { OTHER_PLATFORMS } from './shared/constants.js';
+import { OTHER_PLATFORMS, isStoreUrl, safeLink, safeImage } from './shared/constants.js';
 
 const TIMEOUT_MS = 30_000;
 
@@ -19,11 +19,15 @@ const decode = (s = '') =>
     .replace(/\s+/g, ' ')
     .trim();
 
-async function request(url, init = {}) {
+// Every request goes to a store host over https, and carries no cookies unless the
+// caller asks for them (only to read the signed-in user's own library on that store).
+async function request(url, { withCookies = false, ...init } = {}) {
+  if (!isStoreUrl(url)) throw new Error(`Blocked a request outside the store sites: ${String(url).slice(0, 80)}`);
   const res = await fetch(url, {
-    credentials: 'include',
     signal: AbortSignal.timeout(TIMEOUT_MS),
+    referrerPolicy: 'no-referrer',
     ...init,
+    credentials: withCookies ? 'include' : 'omit',
   });
   if (!res.ok) {
     const err = new Error(`${new URL(url).host} answered HTTP ${res.status}`);
@@ -77,7 +81,7 @@ function epicItem(el, slug, extra) {
 async function epicWeekly() {
   const url =
     'https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions?locale=en-US&country=US&allowCountries=US';
-  const json = await fetchJson(url, { credentials: 'omit' });
+  const json = await fetchJson(url);
   const elements = json?.data?.Catalog?.searchStore?.elements || [];
   const now = Date.now();
   const items = [];
@@ -164,8 +168,7 @@ async function epicSales() {
 async function epicMobile(platform) {
   const params = new URLSearchParams({ count: '10', country: 'US', locale: 'en', platform, start: '0', store: 'EGS' });
   const json = await fetchJson(
-    `https://egs-platform-service.store.epicgames.com/api/v2/public/discover/home?${params}`,
-    { credentials: 'omit' }
+    `https://egs-platform-service.store.epicgames.com/api/v2/public/discover/home?${params}`
   );
   const shelf = (json?.data || []).find((m) => m?.type === 'freeGame');
   if (!shelf) return [];
@@ -225,8 +228,7 @@ const STEAM_ADULT_DESCRIPTORS = [1, 3, 4];
 async function steamReviews(appid) {
   try {
     const json = await fetchJson(
-      `https://store.steampowered.com/appreviews/${appid}?json=1&language=all&purchase_type=all&num_per_page=0`,
-      { credentials: 'omit' }
+      `https://store.steampowered.com/appreviews/${appid}?json=1&language=all&purchase_type=all&num_per_page=0`
     );
     const s = json?.query_summary;
     if (!s) return null;
@@ -248,7 +250,7 @@ async function steamDetails(appid) {
 
 async function steamOwnedApps() {
   try {
-    const json = await fetchJson(`https://store.steampowered.com/dynamicstore/userdata/?t=${Date.now()}`);
+    const json = await fetchJson(`https://store.steampowered.com/dynamicstore/userdata/?t=${Date.now()}`, { withCookies: true });
     return Array.isArray(json?.rgOwnedApps) && json.rgOwnedApps.length ? new Set(json.rgOwnedApps) : null;
   } catch {
     return null;
@@ -263,8 +265,7 @@ async function steamAiDisclosures(appids) {
     data_request: { include_extra_details: true },
   };
   const json = await fetchJson(
-    `https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(input))}`,
-    { credentials: 'omit' }
+    `https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(input))}`
   );
   const map = new Map();
   for (const item of json?.response?.store_items || []) {
@@ -427,11 +428,11 @@ async function discoverGog() {
     } else if (giveaway) {
       // /giveaway/status: 200 {isClaimed}, 404 = none running, 401 = signed out (or no cookies here).
       try {
-        const res = await fetch('https://www.gog.com/giveaway/status', {
-          credentials: 'include',
+        const res = await request('https://www.gog.com/giveaway/status', {
+          withCookies: true,
           headers: { Accept: 'application/json' },
         });
-        if (res.ok && (await res.json().catch(() => ({})))?.isClaimed === true) giveaway.status = 'owned';
+        if ((await res.json().catch(() => ({})))?.isClaimed === true) giveaway.status = 'owned';
       } catch {}
       items.push(giveaway);
     }
@@ -445,7 +446,7 @@ async function discoverGog() {
       limit: '48', order: 'desc:trending', discounted: 'eq:true', price: 'between:0,0',
       productType: 'in:game,pack', page: '1', countryCode: 'US', locale: 'en-US', currencyCode: 'USD',
     });
-    const json = await fetchJson(`https://catalog.gog.com/v1/catalog?${params}`, { credentials: 'omit' });
+    const json = await fetchJson(`https://catalog.gog.com/v1/catalog?${params}`);
     for (const p of json?.products || []) {
       const final = parseFloat(p.price?.finalMoney?.amount ?? 'NaN');
       const base = parseFloat(p.price?.baseMoney?.amount ?? '0');
@@ -457,7 +458,7 @@ async function discoverGog() {
         id: String(p.id),
         productId: String(p.id),
         title: p.title,
-        url: p.storeLink || `https://www.gog.com/en/game/${p.slug}`,
+        url: isStoreUrl(p.storeLink, 'gog') ? p.storeLink : `https://www.gog.com/en/game/${encodeURIComponent(p.slug || '')}`,
         image: p.coverHorizontal || p.coverVertical || '',
         description: (p.genres || []).map((g) => g.name).join(', '),
         endDate: null,
@@ -534,8 +535,7 @@ async function discoverOther(settings) {
   const platforms = Object.keys(OTHER_PLATFORMS).filter((p) => settings.otherPlatforms?.[p]);
   if (!platforms.length) return { items: [] };
   const list = await fetchJson(
-    `https://www.gamerpower.com/api/filter?platform=${platforms.join('.')}&type=game&sort-by=date`,
-    { credentials: 'omit' }
+    `https://www.gamerpower.com/api/filter?platform=${platforms.join('.')}&type=game&sort-by=date`
   );
   if (!Array.isArray(list)) return { items: [] };
   const items = list
@@ -550,8 +550,9 @@ async function discoverOther(settings) {
         store: 'other',
         id: String(g.id),
         title: decode(g.title).replace(/\s*\([^)]*\)\s*giveaway$/i, '').replace(/\s*giveaway$/i, ''),
-        url: g.open_giveaway_url || g.gamerpower_url,
-        image: g.image || g.thumbnail || '',
+        // A third-party link: only ever opened by your click, never scripted.
+        url: safeLink(g.open_giveaway_url) || safeLink(g.gamerpower_url) || 'https://www.gamerpower.com/giveaways',
+        image: safeImage(g.image || g.thumbnail),
         description: decode(g.description || '').slice(0, 220),
         endDate: end && !Number.isNaN(end.getTime()) ? end.toISOString() : null,
         status: 'manual',

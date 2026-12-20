@@ -160,6 +160,7 @@ FGC.run(async (task) => {
     title,
     code: code || undefined,
     redeemUrl,
-    message: code ? `Code: ${code}` : 'Claimed; open the offer page to see the code',
+    // The code itself goes only into the codes list, never into notes or the log.
+    message: code ? 'Code saved' : 'Claimed; open the offer page to see the code',
   };
 });
