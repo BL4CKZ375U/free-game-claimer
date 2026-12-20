@@ -7,6 +7,13 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.0.0-rc.7] — 2026-12-21
+### Fixed
+- Fab: **Accept Fab's licence agreement for me** didn't work on the real site. The tab was flagged "Needs you" instead.
+  - The agreement checkbox is now found through its `<label for>`, aria labels or nearby text.
+  - **Accept** is now found inside any kind of dialog, including a `<dialog>` element with no role, and an Accept button disabled with `aria-disabled`.
+  - If accepting still fails, the log says why, with a summary of the dialog's checkboxes and buttons and no page text. You then get asked to accept it yourself as before.
+
 ## [2.0.0-rc.6] — 2026-12-21
 ### Added
 - Fab: a setting, **Accept Fab's licence agreement for me** (off by default). Fab shows its End User License Agreement once per account, before the first checkout.

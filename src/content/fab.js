@@ -245,18 +245,81 @@ FGC.run(async (task) => {
   if (free === null && orderIs(add.closest('section, aside, form') || add.parentElement || add) === 'paid') {
     return { status: 'notFree', message: 'The listing shows a price' };
   }
-  const eulaDialog = () =>
-    [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], dialog[open]')].find(
-      (d) => visible(d) && /end user license agreement/i.test(text(d)) && d.querySelector('input[type="checkbox"]')
+  // Fab's one-time licence agreement dialog. Matched loosely: a dialog (role or <dialog>,
+  // or a modal-looking container) that names the agreement and holds a checkbox.
+  const BOXES = 'input[type="checkbox"], [role="checkbox"]';
+  const EULA = /licen[cs]e agreement|\beula\b/i;
+  const eulaDialog = () => {
+    const candidates = document.querySelectorAll(
+      '[role="dialog"], [role="alertdialog"], dialog[open], [aria-modal="true"], [class*="modal" i], [class*="dialog" i]'
     );
-  // Ready once the user has ticked the agreement box (the box whose label names the EULA).
+    for (const d of candidates) {
+      if (!d.querySelector(BOXES) || !EULA.test(text(d))) continue;
+      // The innermost container that still holds the boxes and the buttons.
+      const inner = [...d.querySelectorAll('[role="dialog"], [role="alertdialog"], dialog, [aria-modal="true"]')].find(
+        (x) => x.querySelector(BOXES) && x.querySelector('button')
+      );
+      const box = inner || d;
+      if (visible(box) || [...box.querySelectorAll('button')].some(visible)) return box;
+    }
+    return null;
+  };
+  // The words that describe a checkbox: its <label>s, aria labels, or the nearest
+  // ancestor (inside the dialog) that holds this checkbox and no other.
+  const boxLabel = (c, dialog) => {
+    const parts = [];
+    if (c.labels) for (const l of c.labels) parts.push(text(l));
+    const by = c.getAttribute('aria-labelledby');
+    if (by) for (const id of by.split(/\s+/)) parts.push(text(document.getElementById(id)));
+    parts.push(c.getAttribute('aria-label') || '');
+    for (let n = c.parentElement; n && n !== dialog; n = n.parentElement) {
+      if (n.querySelectorAll(BOXES).length > 1) break;
+      const t = text(n);
+      if (t) {
+        parts.push(t);
+        break;
+      }
+    }
+    return parts.join(' ');
+  };
+  const isChecked = (c) => (c.matches('input') ? c.checked : c.getAttribute('aria-checked') === 'true');
+  const eulaBox = (d) =>
+    [...d.querySelectorAll(BOXES)].find((c) => {
+      const words = boxLabel(c, d);
+      return EULA.test(words) && !/news|offers|surveys|newsletter|marketing/i.test(words);
+    });
+  const eulaAccept = (d) =>
+    [...d.querySelectorAll('button, [role="button"]')].find(
+      (b) => /^(accept|i accept|agree|i agree|accept and continue|continue)$/i.test(text(b)) && !isDisabled(b) && b.getAttribute('aria-disabled') !== 'true'
+    );
+  // Ready once the user has ticked the agreement box.
   const eulaReady = () => {
     const d = eulaDialog();
     if (!d) return true;
-    return [...d.querySelectorAll('input[type="checkbox"]')].some(
-      (c) => c.checked && /license agreement/i.test(text(c.closest('label') || c.parentElement))
-    );
+    const c = eulaBox(d);
+    return c ? isChecked(c) : !!eulaAccept(d);
   };
+  // What the dialog looks like, for the log when ticking fails (structure only, no page text).
+  const describeEula = (d) => {
+    const boxes = [...d.querySelectorAll(BOXES)].map((c) => `${c.tagName.toLowerCase()}${isChecked(c) ? '(ticked)' : ''}`);
+    const buttons = [...d.querySelectorAll('button')].map((b) => `${text(b).slice(0, 20)}${isDisabled(b) ? '(disabled)' : ''}`);
+    return `dialog <${d.tagName.toLowerCase()} role=${d.getAttribute('role') || '-'}>, boxes: ${boxes.join(', ') || 'none'}, buttons: ${buttons.join(', ') || 'none'}`;
+  };
+  async function acceptEula(d) {
+    const c = eulaBox(d);
+    if (!c) return `no agreement checkbox recognised (${describeEula(d)})`;
+    for (let i = 0; i < 3 && !isChecked(c); i++) {
+      // The box itself, then its label (custom checkboxes often hide the real input).
+      click(i === 1 && c.labels?.[0] ? c.labels[0] : c);
+      await sleep(600);
+    }
+    if (!isChecked(c)) return `the agreement box did not stay ticked (${describeEula(d)})`;
+    const accept = await waitFor(() => eulaAccept(d), { timeout: 5000, interval: 300 });
+    if (!accept) return `no enabled Accept button (${describeEula(d)})`;
+    click(accept);
+    await sleep(1500);
+    return eulaDialog() ? `the dialog stayed open after Accept (${describeEula(d)})` : '';
+  }
   FGC.log(viaCheckout ? 'clicking Buy now (free checkout)' : 'adding to library');
   click(add);
 
@@ -274,13 +337,8 @@ FGC.run(async (task) => {
       // optional boxes (news, surveys, offers) are left alone.
       eulaTried = true;
       FGC.log("accepting Fab's licence agreement (your setting)");
-      for (const c of eula.querySelectorAll('input[type="checkbox"]')) {
-        if (!c.checked && /license agreement/i.test(text(c.closest('label') || c.parentElement))) click(c);
-      }
-      await sleep(800);
-      const accept = byText('[role="dialog"] button, [role="alertdialog"] button', /^accept$/i).find((b) => !isDisabled(b));
-      if (accept) click(accept);
-      await sleep(1500);
+      const problem = await acceptEula(eula);
+      if (problem) FGC.log(`could not accept the licence agreement automatically: ${problem}`);
       continue;
     }
     if (eula) {
@@ -288,7 +346,8 @@ FGC.run(async (task) => {
       FGC.attention('Fab asks you to accept its End User License Agreement once. Please read it and tick the box in the opened tab.');
       const answered = await waitFor(() => !eulaDialog() || eulaReady(), { timeout: 10 * 60_000, interval: 1500 });
       if (!answered) return { status: 'needsAttention', message: "Fab's licence agreement was not accepted" };
-      const accept = eulaDialog() && byText('[role="dialog"] button, [role="alertdialog"] button', /^accept$/i).find((b) => !isDisabled(b));
+      const d = eulaDialog();
+      const accept = d && eulaAccept(d);
       if (accept) click(accept);
       await sleep(1500);
       continue;
