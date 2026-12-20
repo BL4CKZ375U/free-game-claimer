@@ -490,6 +490,14 @@ function storeOptions(key) {
     }
     case 'gog':
       return subGroup(flag('gogUnsubscribe', 'Turn off GOG marketing emails after a claim', 'Claiming a giveaway subscribes you to them'));
+    case 'fab':
+      return subGroup(
+        flag(
+          'fabAcceptEula',
+          "Accept Fab's licence agreement for me",
+          'Fab asks once per account. When on, the extension ticks the box and accepts it; when off, it waits for you to do it.'
+        )
+      );
     case 'prime':
       return subGroup(
         el('p', { class: 'sub', text: 'Claim offers that go to:' }),

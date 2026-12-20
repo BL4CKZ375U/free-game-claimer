@@ -90,7 +90,7 @@ While claiming, store pages open in a background tab (or a minimized window, see
   If your Epic account has parental controls, you'll be asked for the PIN.
 * **Prime Gaming** needs an active Prime membership.
   Epic-destined Prime games need your Epic account linked on Amazon. If linking is needed, the tab stays open for you.
-* **Fab** support is new and may need updates as the site changes. Fab uses your Epic account, but you have to sign in on fab.com itself; being logged in to the Epic store isn't enough.
+* **Fab** support is new and may need updates as the site changes. Fab uses your Epic account, but you have to sign in on fab.com itself; being logged in to the Epic store isn't enough. The first Fab claim shows Fab's licence agreement once: accept it yourself, or turn on *Accept Fab's licence agreement for me* under Fab in Settings.
 * Store websites change their layouts. If a store stops working, **Claimed → Activity log** shows where it stopped, and **Copy diagnostics** gives you a report to paste into an issue. The per-store logic lives in `src/content/<store>.js`.
 * Automated claiming may go against a store's terms of service. Use it at your own discretion.
 

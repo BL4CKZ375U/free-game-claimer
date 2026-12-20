@@ -7,6 +7,15 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.0.0-rc.6] — 2026-12-21
+### Added
+- Fab: a setting, **Accept Fab's licence agreement for me** (off by default). Fab shows its End User License Agreement once per account, before the first checkout.
+  - When it's on, the extension ticks only the required agreement box and clicks **Accept**. Optional boxes such as news and offers are left alone.
+  - When it's off, the extension brings the tab to the front, asks you to accept, and continues once you have.
+
+### Changed
+- Fab: other pop-ups are only dismissed with a plain **Continue**. The extension never clicks "Accept" or "I agree" on anything else for you.
+
 ## [2.0.0-rc.5] — 2026-12-21
 ### Fixed
 - Fab: limited-time free assets are claimed again. Fab now sells them as a -100% sale, with **Buy now** instead of **Add to My Library**.

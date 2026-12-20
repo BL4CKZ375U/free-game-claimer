@@ -144,6 +144,8 @@ export const DEFAULT_SETTINGS = {
   steamSkipAi: false,
   // GOG
   gogUnsubscribe: false,
+  // Fab: accept Fab's one-time End User License Agreement for the user (their choice; off by default)
+  fabAcceptEula: false,
   // Prime Gaming: which destinations to claim codes / games for
   primeDestinations: { aga: true, epic: false, gog: false, microsoft: false, legacy: false },
   primeRedeemGog: true, // redeem GOG codes on gog.com automatically (needs GOG access)

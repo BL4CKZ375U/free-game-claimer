@@ -655,8 +655,10 @@ async function addCode(entry) {
 async function claimItem(item) {
   await setRunning(`Claiming ${item.title}…`);
   await log(`[${item.store}] claiming "${item.title}"`);
+  // The page script never sees the settings; Fab only gets the one choice it acts on.
+  const data = item.store === 'fab' ? { acceptEula: (await getAll()).settings.fabAcceptEula === true } : undefined;
   const r = await runTask(
-    { store: item.store, mode: 'claim', url: item.url, item },
+    { store: item.store, mode: 'claim', url: item.url, item, data },
     { timeout: item.store === 'epic' ? 240_000 : 150_000 }
   );
   const { claimed, attempts, settings } = await getAll();

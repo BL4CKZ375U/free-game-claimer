@@ -245,14 +245,58 @@ FGC.run(async (task) => {
   if (free === null && orderIs(add.closest('section, aside, form') || add.parentElement || add) === 'paid') {
     return { status: 'notFree', message: 'The listing shows a price' };
   }
+  const eulaDialog = () =>
+    [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], dialog[open]')].find(
+      (d) => visible(d) && /end user license agreement/i.test(text(d)) && d.querySelector('input[type="checkbox"]')
+    );
+  // Ready once the user has ticked the agreement box (the box whose label names the EULA).
+  const eulaReady = () => {
+    const d = eulaDialog();
+    if (!d) return true;
+    return [...d.querySelectorAll('input[type="checkbox"]')].some(
+      (c) => c.checked && /license agreement/i.test(text(c.closest('label') || c.parentElement))
+    );
+  };
   FGC.log(viaCheckout ? 'clicking Buy now (free checkout)' : 'adding to library');
   click(add);
 
   const until = Date.now() + 4 * 60_000;
+  let eulaTried = false; // tick it at most once; if that fails, hand over to the user
   while (Date.now() < until) {
     await FGC.handleCaptcha();
     if (byText('button, a', ownedRe).length || DONE.test(text(document.body))) return { status: 'claimed' };
-    for (const b of byText('[role="dialog"] button', /^(accept|i agree|continue)$/i)) click(b);
+    // Fab's one-time licence agreement (live, Dec 2026): a required "I have read and agree to
+    // the Fab End User License Agreement" checkbox, with Accept disabled until it is ticked.
+    // Agreeing to terms is the user's decision: the box is never ticked for them.
+    const eula = eulaDialog();
+    if (eula && task.data?.acceptEula === true && !eulaTried) {
+      // The user chose this in Settings. Only the required agreement box is ticked;
+      // optional boxes (news, surveys, offers) are left alone.
+      eulaTried = true;
+      FGC.log("accepting Fab's licence agreement (your setting)");
+      for (const c of eula.querySelectorAll('input[type="checkbox"]')) {
+        if (!c.checked && /license agreement/i.test(text(c.closest('label') || c.parentElement))) click(c);
+      }
+      await sleep(800);
+      const accept = byText('[role="dialog"] button, [role="alertdialog"] button', /^accept$/i).find((b) => !isDisabled(b));
+      if (accept) click(accept);
+      await sleep(1500);
+      continue;
+    }
+    if (eula) {
+      FGC.log('Fab asks you to accept its licence agreement (once per account)');
+      FGC.attention('Fab asks you to accept its End User License Agreement once. Please read it and tick the box in the opened tab.');
+      const answered = await waitFor(() => !eulaDialog() || eulaReady(), { timeout: 10 * 60_000, interval: 1500 });
+      if (!answered) return { status: 'needsAttention', message: "Fab's licence agreement was not accepted" };
+      const accept = eulaDialog() && byText('[role="dialog"] button, [role="alertdialog"] button', /^accept$/i).find((b) => !isDisabled(b));
+      if (accept) click(accept);
+      await sleep(1500);
+      continue;
+    }
+    // Other dialogs: only a plain "Continue". Agreeing to anything is the EULA step above.
+    for (const b of byText('[role="dialog"] button', /^continue$/i)) {
+      if (!b.closest('[role="dialog"]').querySelector('input[type="checkbox"]')) click(b);
+    }
     // A checkout drawn in the page itself; one in Epic's frame answers on its own.
     if (byText('button', /^add to (my )?library$/i).some((b) => b !== add && visible(b))) {
       const r = await checkout(document.body, until);
