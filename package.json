@@ -1,0 +1,12 @@
+{
+  "name": "free-game-claimer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser extension (Chrome + Firefox) that automatically claims free game giveaways.",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "icons": "python3 tools/make_icons.py src/icons",
+    "lint:firefox": "web-ext lint --source-dir dist/firefox"
+  }
+}
