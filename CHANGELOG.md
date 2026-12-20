@@ -59,6 +59,7 @@ All notable changes to Free Game Claimer. Dates are added on release.
   - "No Prime" is only reported for signed-in accounts.
   - Fails fast when Luna's page can't load.
 - **Fab:**
+  - The licence is picked through Fab's current licence button. A missing "Add to My Library" button is now a visible, retryable failure, not a silent "not available".
   - Titles no longer carry "by <seller>".
   - Images and end dates are now filled in.
   - The free check uses Fab's own price data.

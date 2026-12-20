@@ -144,11 +144,25 @@ FGC.run(async (task) => {
   }
   if (free === false) return { status: 'notFree', message: 'Fab lists no free licence for this listing now' };
 
-  // Free licences sometimes need choosing first (e.g. "Personal").
-  const personal = byText('label, [role="radio"], [role="option"]', /^personal\b/i)[0];
-  if (personal) {
-    click(personal);
+  // The licence picker (live markup: button#license-select, "Personal · Free*" preselected).
+  // If it shows a licence that isn't free, open it and pick a free Personal one.
+  const licenseBtn = document.querySelector('#license-select, button[aria-haspopup][id*="license" i]');
+  if (licenseBtn && !/\bfree\b/i.test(text(licenseBtn))) {
+    click(licenseBtn);
     await sleep(800);
+    const options = byText('[role="option"], [role="menuitem"], [role="menuitemradio"], [role="radio"], li', /personal/i);
+    const pick = options.find((o) => /\bfree\b/i.test(text(o))) || options[0];
+    if (pick) {
+      click(pick);
+      await sleep(800);
+    }
+  } else if (!licenseBtn) {
+    // Older layout: licences as labels / radios.
+    const personal = byText('label, [role="radio"], [role="option"]', /^personal\b/i)[0];
+    if (personal) {
+      click(personal);
+      await sleep(800);
+    }
   }
 
   const add = await waitFor(
@@ -157,7 +171,8 @@ FGC.run(async (task) => {
   );
   if (!add) {
     if (login === null && (await signedIn()) === false) return { status: 'notLoggedIn', message: NOT_LOGGED_IN };
-    return { status: 'unavailable', message: 'No free "Add to My Library" button' };
+    // Kept retryable and visible: Fab may label the signed-in button differently.
+    return { status: 'error', message: 'No free "Add to My Library" button found on the page' };
   }
   // Without Fab's price data, never confirm a button whose own area shows a price
   // (struck-through prices excluded).
