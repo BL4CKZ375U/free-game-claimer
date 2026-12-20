@@ -7,6 +7,9 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+### Fixed
+- Steam: when Steam itself refuses a free licence (its "Something went wrong" page, as with the World of Warships Starter Pack), the game is marked unavailable with Steam's message instead of being retried three times.
+
 ## [2.0.0-rc.4] — 2026-12-20
 ### Added
 - Proper versioning:

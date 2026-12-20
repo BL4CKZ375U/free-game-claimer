@@ -82,11 +82,22 @@ FGC.run(async (task) => {
     try {
       const r = await pageFetch(url, { method: 'POST', credentials: 'include', body, signal: AbortSignal.timeout(30000) });
       if (r.redirected && /\/login/.test(new URL(r.url).pathname)) return 'signedOut';
-      return r.ok ? 'sent' : 'failed';
+      if (!r.ok) return 'failed';
+      // Steam answers a refused licence with its own error page ("Something went wrong",
+      // "There was a problem adding this product…"). Parsed off-screen, never shown.
+      const html = await r.text().catch(() => '');
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const shown = text(doc.querySelector('#error_box, .error, .error_ctn, .page_content h2, h2')) || '';
+      if (/something went wrong|problem adding|an error (has )?occurred|not available|unable to/i.test(shown)) {
+        steamError = shown.slice(0, 160);
+        return 'refused';
+      }
+      return 'sent';
     } catch {
       return 'failed';
     }
   };
+  let steamError = '';
 
   for (const form of forms) {
     FGC.log(`adding the free license (${form.getAttribute('name')})`);
@@ -95,6 +106,7 @@ FGC.run(async (task) => {
     if (!body.get('sessionid') && sessionid) body.set('sessionid', sessionid);
     const r = await post(new URL(form.getAttribute('action'), location.href).href, body);
     if (r === 'signedOut') return { status: 'notLoggedIn' };
+    if (r === 'refused') continue;
     if (await waitFor(isOwned, { timeout: 15000, interval: 2500 })) return { status: 'claimed' };
   }
 
@@ -103,8 +115,11 @@ FGC.run(async (task) => {
       FGC.log(`adding free license ${subid}`);
       const r = await post(`/freelicense/addfreelicense/${subid}`, new URLSearchParams({ ajax: 'true', sessionid }));
       if (r === 'signedOut') return { status: 'notLoggedIn' };
+      if (r === 'refused') continue;
       if (await waitFor(isOwned, { timeout: 15000, interval: 2500 })) return { status: 'claimed' };
     }
   }
+  // Steam itself refused (the same happens when adding it by hand): don't retry it.
+  if (steamError) return { status: 'unavailable', message: `Steam refused the licence: ${steamError}` };
   return { status: 'error', message: 'Steam did not add the game to your library' };
 });
