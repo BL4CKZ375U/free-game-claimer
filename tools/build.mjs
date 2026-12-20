@@ -67,8 +67,6 @@ const targets = {
   chrome: {
     ...base,
     minimum_chrome_version: '116',
-    // No other extension and no website may message this one.
-    externally_connectable: { ids: [] },
     background: { service_worker: 'background.js', type: 'module' },
   },
   firefox: {
