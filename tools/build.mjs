@@ -1,13 +1,15 @@
 // Builds dist/chrome and dist/firefox from src/, plus a zip for each.
-// Usage: node tools/build.mjs
+// Usage: node tools/build.mjs [--out <dir>]   (default: dist/)
 import { cpSync, rmSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'src');
-const dist = join(root, 'dist');
+const outArg = process.argv.indexOf('--out');
+// Absolute, because zip runs with its cwd inside the output folder.
+const dist = outArg > 0 && process.argv[outArg + 1] ? resolve(process.argv[outArg + 1]) : join(root, 'dist');
 const pkg = JSON.parse((await import('node:fs')).readFileSync(join(root, 'package.json'), 'utf8'));
 
 const { STORES } = await import(pathToFileURL(join(src, 'shared', 'constants.js')).href);

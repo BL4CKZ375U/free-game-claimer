@@ -1,6 +1,6 @@
 // Prime Gaming, now on Amazon Luna (luna.amazon.com/claims, or a regional Luna site).
 FGC.run(async (task) => {
-  const { waitFor, byText, click, text, sleep, isDisabled } = FGC;
+  const { waitFor, byText, click, text, sleep, isDisabled, visible } = FGC;
   if (window !== window.top) return null;
 
   if (location.hostname.startsWith('www.amazon.')) {
@@ -13,12 +13,95 @@ FGC.run(async (task) => {
     'recolhido', 'hämtat', 'toplandı', 'تم الحصول عليها', '入手済み',
   ]);
   const DESTINATIONS = [['-epic', 'epic'], ['-gog', 'gog'], ['-microsoft', 'microsoft'], ['-aga', 'aga'], ['-legacy', 'legacy']];
-  const destinationOf = (href) => {
-    const slug = (href || '').split('/claims/')[1]?.split('/dp/')[0]?.split('?')[0] || '';
-    return DESTINATIONS.find(([suffix]) => slug.endsWith(suffix))?.[1] || null;
-  };
+  const destinationOfSlug = (slug) => DESTINATIONS.find(([suffix]) => slug.endsWith(suffix))?.[1] || null;
+  const destinationOf = (href) =>
+    destinationOfSlug((href || '').split('/claims/')[1]?.split('/dp/')[0]?.split('?')[0] || '');
   const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const NOT_LOGGED_IN = 'Not signed in to Amazon';
 
+  /* ------------------------------------------------- Luna's own lookup */
+  // The claims page loads its offers and the account state from one GraphQL query on
+  // its own origin, with the csrf token from the page's HTML. Asking it directly works
+  // even when the page's app can't render, and tells signed out from "no Prime"
+  // without guessing from buttons. Only the three account flags are requested.
+  const QUERY = `query FgcFreeGames($pageSize: Int) {
+  currentUser { isSignedIn isAmazonPrime isTwitchPrime }
+  games: items(collectionType: FREE_GAMES, pageSize: $pageSize) {
+    items {
+      id isDirectEntitlement
+      assets { title externalClaimLink cardMedia { defaultMedia { src1x } } }
+      offers { startTime endTime offerSelfConnection { eligibility { offerState isClaimed canClaim } } }
+    }
+  }
+}`;
+
+  function offerFromApi(raw) {
+    const assets = raw?.assets || {};
+    const title = typeof assets.title === 'string' ? assets.title.trim() : '';
+    if (!title) return null;
+    // externalClaimLink is gaming.amazon.com/<slug>/dp/<item>?ref_=…; its page on Luna is /claims/<slug>/dp/<item>.
+    let slug = '';
+    let path = '';
+    try {
+      const m = new URL(assets.externalClaimLink).pathname.replace(/^\/claims/, '').match(/^\/([^/]+)\/dp\/([^/]+)\/?$/);
+      if (m) {
+        slug = m[1];
+        path = `/claims/${m[1]}/dp/${m[2]}`;
+      }
+    } catch {}
+    const internal = raw.isDirectEntitlement === true;
+    const destination = internal ? 'aga' : destinationOfSlug(slug);
+    if (!destination || (!internal && !path)) return null;
+    const offers = Array.isArray(raw.offers) ? raw.offers : [];
+    const known = offers.map((o) => o?.offerSelfConnection?.eligibility).filter((e) => e && typeof e.isClaimed === 'boolean');
+    const live = known.filter((e) => e.offerState === 'LIVE');
+    const now = Date.now();
+    const current = offers.find((o) => !o?.endTime || Date.parse(o.endTime) > now) || offers[0] || {};
+    const start = Date.parse(current.startTime || '');
+    const image = assets.cardMedia?.defaultMedia?.src1x;
+    return {
+      id: `${destination}:${slugify(title)}`,
+      title,
+      url: location.origin + (internal ? '/claims/home' : path),
+      image: typeof image === 'string' ? image : '',
+      endDate: typeof current.endTime === 'string' ? current.endTime : null,
+      status: start > now ? 'upcoming' : 'available',
+      mode: internal ? 'internal' : 'external',
+      destination,
+      claimed: (live.length ? live : known).some((e) => e.isClaimed),
+      canClaim: known.some((e) => e.canClaim === true),
+    };
+  }
+
+  async function lunaLookup() {
+    const csrf = (await waitFor(() => document.querySelector('input[name="csrf-key"]')?.value, { timeout: 8000, interval: 250 })) || '';
+    if (!csrf) return null;
+    try {
+      const r = await FGC.pageFetch('/graphql', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'csrf-token': csrf, 'client-id': 'CarboniteApp' },
+        body: JSON.stringify({ operationName: 'FgcFreeGames', variables: { pageSize: 200 }, query: QUERY }),
+      });
+      if (!r.ok) {
+        FGC.log(`Luna's offer lookup answered ${r.status}; reading the page instead`);
+        return null;
+      }
+      const body = await r.json();
+      const user = body?.data?.currentUser;
+      const list = body?.data?.games?.items;
+      if (!user || typeof user.isSignedIn !== 'boolean' || !Array.isArray(list)) {
+        FGC.log("Luna's offer lookup had an unexpected answer; reading the page instead");
+        return null;
+      }
+      return { user, offers: list.map(offerFromApi).filter(Boolean) };
+    } catch (e) {
+      FGC.log(`Luna's offer lookup failed (${e.message}); reading the page instead`);
+      return null;
+    }
+  }
+  const publicItem = ({ canClaim, ...rest }) => rest;
+
+  /* ------------------------------------------------------ page state */
   // Login: the user menu renders only when signed in, "Sign in" only when signed out.
   const loginState = () => {
     if (document.querySelector('[data-a-target="user-dropdown-first-name-text"]')) return true;
@@ -29,17 +112,61 @@ FGC.run(async (task) => {
   const hasPrime = () =>
     !document.querySelector('[data-a-target="try-prime-button"]') &&
     ![...document.querySelectorAll('button')].some((b) => text(b).toLowerCase() === 'try prime');
+  // Luna is a single-page app: #root stays empty until its scripts (from Amazon's CDN) run.
+  const rendered = () => (document.getElementById('root')?.childElementCount || 0) > 0;
+  const fallbackError = () => {
+    const el = document.querySelector('.fallback-error');
+    return el && visible(el) ? text(el.querySelector('h1')) || 'Luna reports technical difficulties' : null;
+  };
+  async function waitForApp() {
+    const ok = await waitFor(() => rendered() || !!fallbackError(), { timeout: 20000, interval: 300 });
+    const err = fallbackError();
+    if (err) return { status: 'error', message: `Luna: ${err}` };
+    if (!ok) return { status: 'error', message: "Luna's page did not render (its app scripts did not load)" };
+    return null;
+  }
 
-  const signedIn = await waitFor(() => (loginState() === null ? null : String(loginState())), { timeout: 30000 });
-  if (signedIn === 'false') return { status: 'notLoggedIn' };
-  await sleep(800);
-  if (!hasPrime()) return { status: 'noPrime' };
+  /* ---------------------------------------------- account state first */
+  const api = await lunaLookup();
+  if (api?.user.isSignedIn === false) {
+    // A rendered page gets a moment to contradict the lookup with a signed-in menu.
+    const dom = await waitFor(() => (loginState() === null ? null : String(loginState())), { timeout: 6000, interval: 300 });
+    if (dom !== 'true') {
+      // Offers are public: a scan still lists them, without claim state.
+      return task.mode === 'scan'
+        ? { status: 'notLoggedIn', message: NOT_LOGGED_IN, items: api.offers.map(publicItem) }
+        : { status: 'notLoggedIn', message: NOT_LOGGED_IN };
+    }
+    FGC.log("Luna's lookup said signed out, but the page shows a signed-in user; going by the page");
+  } else if (
+    api?.user.isSignedIn === true &&
+    api.user.isAmazonPrime === false &&
+    api.user.isTwitchPrime === false &&
+    !api.offers.some((o) => o.canClaim)
+  ) {
+    return { status: 'noPrime', message: 'This Amazon account has no Prime membership' };
+  }
+
+  if (task.mode === 'scan' && api?.user.isSignedIn === true && api.offers.length) {
+    return { status: 'ok', items: api.offers.map(publicItem) };
+  }
+  if (task.mode !== 'scan' && task.mode !== 'claim') return { status: 'error', message: 'Unsupported mode' };
+
+  /* ------------------------------------------ the page itself from here */
+  const notRendered = await waitForApp();
+  if (notRendered) return notRendered;
+  if (!api) {
+    const signedIn = await waitFor(() => (loginState() === null ? null : String(loginState())), { timeout: 20000 });
+    if (signedIn === 'false') return { status: 'notLoggedIn', message: NOT_LOGGED_IN };
+    await sleep(800);
+    if (!hasPrime()) return { status: 'noPrime', message: 'This Amazon account has no Prime membership' };
+  }
 
   const isDetailsPage = /\/claims\/[^/]+\/dp\//.test(location.pathname);
 
   /* --------------------------------------------- claims page: offer list */
   async function offerList() {
-    const gamesTab = await waitFor(() => document.querySelector('button[data-type="Game"]'), { timeout: 15000 });
+    const gamesTab = await waitFor(() => document.querySelector('button[data-type="Game"]'), { timeout: 10000 });
     if (gamesTab) click(gamesTab);
     const list = await waitFor(() => document.querySelector('div[data-a-target="offer-list-FGWP_FULL"]'), { timeout: 20000 });
     if (!list) return null;
@@ -51,7 +178,8 @@ FGC.run(async (task) => {
     window.scrollTo(0, 0);
     return list;
   }
-  const cardTitle = (card) => text(card.querySelector('.item-card-details__body__primary'));
+  // textContent: titles as written, whatever CSS text-transform shows.
+  const cardTitle = (card) => (card.querySelector('.item-card-details__body__primary')?.textContent || '').replace(/\s+/g, ' ').trim();
   const isCollected = (card) => [...card.querySelectorAll('p')].some((p) => COLLECTED.has(text(p).toLowerCase()));
 
   if (task.mode === 'scan') {
@@ -80,7 +208,6 @@ FGC.run(async (task) => {
     return { status: 'ok', items };
   }
 
-  if (task.mode !== 'claim') return { status: 'error', message: 'Unsupported mode' };
   const item = task.item || {};
 
   /* ---------------------------------------- in-place (Amazon Games) claim */

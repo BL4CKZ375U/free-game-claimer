@@ -29,9 +29,17 @@ async function request(url, { withCookies = false, ...init } = {}) {
     ...init,
     credentials: withCookies ? 'include' : 'omit',
   });
+  // A redirect off the store sites is refused too (the extension's CSP also blocks it).
+  if (res.redirected && !isStoreUrl(res.url)) throw new Error(`${new URL(url).host} redirected outside the store sites`);
   if (!res.ok) {
-    const err = new Error(`${new URL(url).host} answered HTTP ${res.status}`);
+    const host = new URL(url).host;
+    // Cloudflare's bot check: only a real page in a tab can pass it, so this lookup is skipped.
+    const challenged = res.status === 403 && res.headers.get('cf-mitigated') === 'challenge';
+    const err = new Error(
+      challenged ? `${host} asked for a browser security check (Cloudflare); skipped this time` : `${host} answered HTTP ${res.status}`
+    );
     err.status = res.status;
+    err.challenged = challenged;
     throw err;
   }
   return res;
@@ -210,13 +218,13 @@ async function discoverEpic(settings) {
   if (settings.epicSales) optional.push(['100%-off sales', epicSales()]);
   if (settings.epicMobileAndroid) optional.push(['Android giveaway', epicMobile('android')]);
   if (settings.epicMobileIos) optional.push(['iOS giveaway', epicMobile('ios')]);
-  for (const [label, promise] of optional) {
-    try {
-      items.push(...(await promise));
-    } catch (e) {
-      errors.push(`${label}: ${e.message}`);
-    }
-  }
+  // allSettled: the lookups run in parallel, and one failing early must not become an
+  // unhandled rejection while another is still being awaited.
+  const settled = await Promise.allSettled(optional.map(([, promise]) => promise));
+  settled.forEach((r, i) => {
+    if (r.status === 'fulfilled') items.push(...r.value);
+    else errors.push(`${optional[i][0]}: ${r.reason?.message || r.reason}`);
+  });
   return { items, errors };
 }
 
@@ -225,12 +233,48 @@ async function discoverEpic(settings) {
 // Content descriptor ids for nudity / sexual content.
 const STEAM_ADULT_DESCRIPTORS = [1, 3, 4];
 
+// Store item types (EStoreAppType) as the names appdetails uses.
+const STEAM_APP_TYPES = { 0: 'game', 1: 'demo', 2: 'mod', 3: 'movie', 4: 'dlc', 5: 'guide', 6: 'software', 7: 'video', 11: 'music', 13: 'tool' };
+const STEAM_ITEMS_BATCH = 50;
+
+/**
+ * Details, reviews, content descriptors, the AI disclosure and the free-to-keep offer for
+ * many apps in one call (IStoreBrowseService). Keyed by appid.
+ * (store.steampowered.com/appreviews now redirects to the store front, so reviews come from here.)
+ */
+async function steamStoreItems(appids, { aiNotes }) {
+  const map = new Map();
+  for (let i = 0; i < appids.length; i += STEAM_ITEMS_BATCH) {
+    const input = {
+      ids: appids.slice(i, i + STEAM_ITEMS_BATCH).map((appid) => ({ appid: Number(appid) })),
+      context: { language: 'english', country_code: 'US' },
+      data_request: { include_basic_info: true, include_assets: true, include_reviews: true, include_extra_details: !!aiNotes },
+    };
+    const json = await fetchJson(
+      `https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(input))}`
+    );
+    const list = json?.response?.store_items;
+    if (!Array.isArray(list)) throw new Error('unexpected answer');
+    for (const it of list) if (it?.success === 1 && it.appid) map.set(String(it.appid), it);
+  }
+  return map;
+}
+
+function steamHeaderImage(assets) {
+  const file = assets?.header;
+  const format = assets?.asset_url_format;
+  if (typeof file !== 'string' || typeof format !== 'string' || !format.includes('${FILENAME}')) return '';
+  return `https://shared.akamai.steamstatic.com/store_item_assets/${format.replace('${FILENAME}', file)}`;
+}
+
+// Fallbacks for when the batch call fails.
 async function steamReviews(appid) {
   try {
-    const json = await fetchJson(
+    const res = await request(
       `https://store.steampowered.com/appreviews/${appid}?json=1&language=all&purchase_type=all&num_per_page=0`
     );
-    const s = json?.query_summary;
+    if (res.redirected) return null; // sent to the store front: endpoint unavailable
+    const s = (await res.json())?.query_summary;
     if (!s) return null;
     const total = s.total_reviews || 0;
     return { total, positive: total ? Math.round((s.total_positive / total) * 100) : 0, desc: s.review_score_desc || '' };
@@ -257,25 +301,6 @@ async function steamOwnedApps() {
   }
 }
 
-async function steamAiDisclosures(appids) {
-  if (!appids.length) return new Map();
-  const input = {
-    ids: appids.map((appid) => ({ appid: Number(appid) })),
-    context: { language: 'english', country_code: 'US' },
-    data_request: { include_extra_details: true },
-  };
-  const json = await fetchJson(
-    `https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(input))}`
-  );
-  const map = new Map();
-  for (const item of json?.response?.store_items || []) {
-    if (item?.success !== 1 || !item.extra_details) continue;
-    const notes = item.extra_details.content_survey_ai_notes;
-    map.set(String(item.appid), typeof notes === 'string' && notes.trim() !== '');
-  }
-  return map;
-}
-
 const parseIdList = (s) => {
   try {
     const v = JSON.parse(decode(s || ''));
@@ -284,6 +309,28 @@ const parseIdList = (s) => {
     return null;
   }
 };
+
+/** Fills in an item from its IStoreBrowseService entry. */
+function applySteamStoreItem(item, it) {
+  // Prices here are US ones, while the search used the visitor's region, so a paid US price
+  // doesn't drop the game (its claim page checks the price anyway); it only gives the end date.
+  const offer = it.best_purchase_option;
+  if (offer?.is_free_to_keep && offer.free_to_keep_ends > 0) item.endDate = new Date(offer.free_to_keep_ends * 1000).toISOString();
+  item.image = steamHeaderImage(it.assets) || item.image;
+  item.description = decode(it.basic_info?.short_description || '');
+  if (STEAM_APP_TYPES[it.type]) item.type = STEAM_APP_TYPES[it.type];
+  if (Array.isArray(it.content_descriptorids)) {
+    item.descIds = [...new Set([...item.descIds, ...it.content_descriptorids.map(Number)])];
+  }
+  const s = it.reviews?.summary_filtered;
+  item.reviews = s
+    ? { total: s.review_count || 0, positive: s.percent_positive || 0, desc: s.review_score_label || '' }
+    : { total: 0, positive: 0, desc: '' }; // no reviews yet
+  if (it.extra_details) {
+    const notes = it.extra_details.content_survey_ai_notes;
+    item.usesAi = typeof notes === 'string' && notes.trim() !== '';
+  }
+}
 
 async function discoverSteam(settings) {
   const params = new URLSearchParams({
@@ -300,7 +347,7 @@ async function discoverSteam(settings) {
     const tag = '<a ' + row.slice(0, row.indexOf('>') + 1);
     const appid = attr(tag, 'data-ds-appid');
     const href = attr(tag, 'href') || '';
-    if (!appid || /,/.test(appid) || !/\/app\//.test(href)) continue; // skip bundles / packages
+    if (!appid || !/^\d+$/.test(appid) || !/\/app\//.test(href)) continue; // skip bundles / packages
     // A free package can list a game that is itself still paid (e.g. a bundle containing it).
     const price = row.match(/data-price-final="(\d+)"/)?.[1];
     if (price && price !== '0') continue;
@@ -310,7 +357,7 @@ async function discoverSteam(settings) {
     const tagIds = parseIdList(attr(tag, 'data-ds-tagids'));
     const descIds = parseIdList(attr(tag, 'data-ds-descids')) || [];
 
-    const item = {
+    items.push({
       key: `steam:${appid}`,
       store: 'steam',
       id: appid,
@@ -323,13 +370,25 @@ async function discoverSteam(settings) {
       status: owned?.has(Number(appid)) ? 'owned' : 'available',
       tagIds,
       descIds,
-    };
-    items.push(item);
+    });
   }
 
-  // Details and reviews only for what we may still claim.
+  let storeItems = null;
+  if (items.length) {
+    try {
+      storeItems = await steamStoreItems(items.map((i) => i.appid), { aiNotes: settings.steamSkipAi });
+    } catch (e) {
+      errors.push(`game details lookup: ${e.message}${settings.steamSkipAi ? ' (AI filter not applied)' : ''}`);
+    }
+  }
   await Promise.all(
     items.map(async (item) => {
+      const it = storeItems?.get(item.appid);
+      if (it) {
+        applySteamStoreItem(item, it);
+        return;
+      }
+      // Fallback, one app at a time.
       const [details, reviews] = await Promise.all([steamDetails(item.appid), steamReviews(item.appid)]);
       if (details) {
         item.image = details.header_image || item.image;
@@ -343,19 +402,9 @@ async function discoverSteam(settings) {
     })
   );
 
-  let ai = new Map();
-  if (settings.steamSkipAi) {
-    try {
-      ai = await steamAiDisclosures(items.filter((i) => i.status === 'available').map((i) => i.appid));
-    } catch (e) {
-      errors.push(`AI disclosure lookup: ${e.message}`);
-    }
-  }
-
   const minPos = Number(settings.steamMinPositive) || 0;
   const minCount = Number(settings.steamMinReviews) || 0;
   for (const item of items) {
-    if (item.type && item.type !== 'game' && !settings.steamIncludeDlc) item.status = 'filtered';
     if (item.status !== 'available') continue;
     const r = item.reviews;
     const skip = (note) => {
@@ -363,11 +412,12 @@ async function discoverSteam(settings) {
       item.note = note;
     };
     if (settings.steamSkipMature && item.descIds.some((d) => STEAM_ADULT_DESCRIPTORS.includes(d))) skip('Adult content');
-    else if (settings.steamSkipAi && ai.get(String(item.appid)) === true) skip('Uses generative AI');
+    else if (settings.steamSkipAi && item.usesAi === true) skip('Uses generative AI');
     else if ((minPos || minCount) && !r) skip('Review score unavailable');
     else if (minCount && r.total < minCount) skip(`Only ${r.total} reviews`);
     else if (minPos && r.positive < minPos) skip(`${r.positive}% positive`);
   }
+  for (const item of items) delete item.usesAi;
   return { items: items.filter((i) => !(i.type && i.type !== 'game' && !settings.steamIncludeDlc)), errors };
 }
 
@@ -377,7 +427,12 @@ async function discoverSteam(settings) {
 export function parseGogGiveaway(html) {
   const raw = html.match(/<script id="gogcom-store-state" type="application\/json">([\s\S]*?)<\/script>/)?.[1];
   if (!raw) return { found: false };
-  const state = JSON.parse(raw);
+  let state;
+  try {
+    state = JSON.parse(raw);
+  } catch {
+    return { found: false };
+  }
   const path = (k) => k.split('?')[0];
   let sections = null;
   for (const [k, v] of Object.entries(state)) {
@@ -390,7 +445,9 @@ export function parseGogGiveaway(html) {
   const sectionId = sections.find((s) => s?.sectionType === 'GIVEAWAY_SECTION')?.sectionId;
   if (!sectionId) return { found: true, giveaway: null };
   const key = Object.keys(state).find((k) => path(k).endsWith(`/sections/${sectionId}`));
-  const props = key ? state[key]?.body?.properties : null;
+  // Listed but not preloaded into the page: only the rendered page can tell.
+  if (!key) return { found: false };
+  const props = state[key]?.body?.properties;
   const product = props?.product;
   if (!product) return { found: true, giveaway: null };
   const end = props.endDate && !Number.isNaN(Date.parse(props.endDate)) ? new Date(props.endDate).toISOString() : null;
@@ -531,6 +588,10 @@ function discoverFab() {
 /* --------------------------------------------- Other stores (GamerPower) */
 // List-only: giveaways on stores this extension can't claim on by itself.
 
+// IndieGala freebies show up on GamerPower too (as "<title> (IndieGala) Giveaway", tagged
+// DRM-free); while the IndieGala store is on, they're listed there and not repeated here.
+const coveredByOwnStore = (g, settings) => !!settings.stores?.indiegala && /\(indiegala\)/i.test(g.title || '');
+
 async function discoverOther(settings) {
   const platforms = Object.keys(OTHER_PLATFORMS).filter((p) => settings.otherPlatforms?.[p]);
   if (!platforms.length) return { items: [] };
@@ -540,6 +601,7 @@ async function discoverOther(settings) {
   if (!Array.isArray(list)) return { items: [] };
   const items = list
     .filter((g) => g?.title && (!g.status || /active/i.test(g.status)))
+    .filter((g) => !coveredByOwnStore(g, settings))
     .map((g) => {
       const end = g.end_date && g.end_date !== 'N/A' ? new Date(g.end_date.replace(' ', 'T') + 'Z') : null;
       const where = Object.entries(OTHER_PLATFORMS)

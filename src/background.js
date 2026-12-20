@@ -22,6 +22,7 @@ const api = globalThis.browser ?? globalThis.chrome;
 const ALARM_PERIODIC = 'fgc-check';
 const ALARM_SOON = 'fgc-soon';
 const local = api.storage.local;
+const IS_FIREFOX = typeof api.runtime.getBrowserInfo === 'function';
 const session = api.storage.session ?? null;
 
 /* --------------------------------------------------------------- storage */
@@ -102,8 +103,16 @@ api.runtime.onStartup.addListener(async () => {
   if (settings.interval !== 'manual' && (settings.runOnStartup || settings.interval === 'startup')) await runSoon(1);
 });
 
-api.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === ALARM_PERIODIC || alarm.name === ALARM_SOON) runAll(alarm.name);
+// At browser start an overdue periodic alarm and the startup run ('fgc-soon', 1 min)
+// both fire; a quick first run would finish before the second starts, so a failing
+// item would use two of its three attempts within a minute.
+const MIN_GAP_MS = 10 * 60_000;
+api.alarms.onAlarm.addListener(async (alarm) => {
+  if (alarm.name !== ALARM_PERIODIC && alarm.name !== ALARM_SOON) return;
+  const { lastRun } = await local.get('lastRun');
+  const sinceLast = Date.now() - (lastRun?.at || 0);
+  if (sinceLast >= 0 && sinceLast < MIN_GAP_MS) return;
+  runAll(alarm.name);
 });
 
 /* ----------------------------------------------------------- permissions */
@@ -188,12 +197,28 @@ async function openTaskTab(settings) {
       }
     }
     try {
-      const win = await api.windows.create({ url: 'about:blank', focused: false, state: 'minimized' });
+      // Firefox doesn't support `focused: false` (it logs "Opening inactive windows is not
+      // supported" and ignores it); a minimized window isn't focused there anyway.
+      const win = await api.windows.create({
+        url: 'about:blank',
+        state: 'minimized',
+        ...(IS_FIREFOX ? {} : { focused: false }),
+      });
       claimWindowId = win.id;
       return win.tabs?.[0] ?? (await api.tabs.query({ windowId: win.id }))[0];
     } catch {}
   }
   return api.tabs.create({ url: 'about:blank', active: false });
+}
+
+/** Brings a tab to the front. Only a minimized window is restored: 'normal' would also
+ *  un-maximize the user's own window or take it out of fullscreen. */
+async function focusTab(tabId, extra = {}) {
+  const tab = await api.tabs.update(tabId, { active: true, ...extra });
+  if (!api.windows) return tab;
+  const win = await api.windows.get(tab.windowId);
+  await api.windows.update(tab.windowId, win.state === 'minimized' ? { focused: true, state: 'normal' } : { focused: true });
+  return tab;
 }
 
 async function closeClaimWindow() {
@@ -230,8 +255,10 @@ async function runTask(task, { timeout = 120_000 } = {}) {
   if (result.keepOpen) {
     // e.g. Prime's account linking: only the user can finish it.
     try {
-      const t = await api.tabs.update(tab.id, { active: true, muted: false });
-      if (api.windows) await api.windows.update(t.windowId, { focused: true, state: 'normal' });
+      const t = await focusTab(tab.id, { muted: false });
+      // The user needs this tab after the run: the claim window now belongs to them,
+      // so the end of the run must not close it (later tasks open a new one).
+      if (t.windowId === claimWindowId) claimWindowId = null;
     } catch {}
   } else {
     try {
@@ -299,8 +326,13 @@ async function handleMessage(msg, sender) {
       // Only what the page script needs: no settings, other games, codes or history.
       return { id: task.id, store: task.store, mode: task.mode, item: task.item || null, data: task.data || null };
     }
-    case 'fgc:heartbeat':
-      return { ok: !!pendingForSender(msg, sender) };
+    case 'fgc:heartbeat': {
+      const p = pendingForSender(msg, sender);
+      // After a security check, keep a short grace period so a check solved near the
+      // end of its 10 minutes can still finish the claim (capped at 15 minutes).
+      if (p?.attention) p.deadline = Math.max(p.deadline, Math.min(Date.now() + 90_000, p.attentionAt + 15 * 60_000));
+      return { ok: !!p };
+    }
     case 'fgc:log': {
       const p = pendingForSender(msg, sender);
       if (p) await log(`[${p.task.store}] ${clip(msg.msg)}`);
@@ -313,10 +345,10 @@ async function handleMessage(msg, sender) {
       p.deadline = Math.max(p.deadline, Date.now() + 10 * 60_000);
       if (!p.attention) {
         p.attention = true;
+        p.attentionAt = Date.now();
         await log(`[${p.task.store}] needs you: ${reason}`);
         try {
-          const tab = await api.tabs.update(p.tabId, { active: true, muted: false });
-          if (api.windows) await api.windows.update(tab.windowId, { focused: true, state: 'normal' });
+          await focusTab(p.tabId, { muted: false });
         } catch {}
         notify(
           `fgc-attn-${p.tabId}`,
@@ -489,6 +521,7 @@ async function processStore(store, settings, ctx) {
   for (const err of res.errors || []) await log(`[${store}] ${err}`, 'error');
 
   let stop = false;
+  let scanError = '';
   const previousScanned = (state.games[store] || []).filter((i) => i.scanned);
   if (res.scan && !loginBackoff) {
     const r = await runTask({ store, mode: 'scan', url: res.scan.url }, { timeout: 90_000 });
@@ -504,7 +537,8 @@ async function processStore(store, settings, ctx) {
       await updateStoreStatus(store, 'noPrime', 'This Amazon account has no Prime membership');
       await log(`[${store}] this Amazon account has no Prime membership`, 'error');
     } else {
-      await log(`[${store}] scan: ${r.message || r.status}`, 'error');
+      scanError = r.message || r.status;
+      await log(`[${store}] scan: ${scanError}`, 'error');
       items = items.concat(previousScanned);
     }
   } else if (res.scan) {
@@ -523,6 +557,11 @@ async function processStore(store, settings, ctx) {
     }
     item.firstSeen = seen[item.key];
   }
+  // Forget this store's keys that left its list long ago, so `seen` doesn't grow forever.
+  const current = new Set(items.map((i) => i.key));
+  for (const [key, at] of Object.entries(seen)) {
+    if (key.startsWith(`${store}:`) && !current.has(key) && Date.now() - at > SEEN_KEEP_MS) delete seen[key];
+  }
   await patch({ seen });
 
   // Links and images from feeds and pages: https only, nothing else is kept.
@@ -539,9 +578,12 @@ async function processStore(store, settings, ctx) {
     await log(`[${store}] not claiming: waiting for you to log in`);
     return;
   }
-  await updateStoreStatus(store, 'ok');
+  // A failed page scan shows as an error in the popup, not as a healthy store.
+  await updateStoreStatus(store, scanError ? 'error' : 'ok', scanError ? `Page scan failed: ${scanError}` : '');
   if (STORES[store].notifyOnly) return;
-  if (!settings.autoClaim && !ctx.force) return;
+  // "Only list games": nothing is claimed by a check, scheduled or manual; the
+  // Claim button on a game (claimOne) is the only way to claim then.
+  if (!settings.autoClaim) return;
 
   for (const item of games[store]) {
     const fresh = await getAll();
@@ -561,6 +603,8 @@ async function processStore(store, settings, ctx) {
     if (r.status === 'notLoggedIn') break;
   }
 }
+
+const SEEN_KEEP_MS = 90 * 24 * 60 * 60 * 1000;
 
 function normalizeScanned(store, list) {
   return (list || [])
@@ -736,12 +780,16 @@ async function updateBadge() {
     const enabled = STORE_ORDER.filter((s) => settings.stores[s]);
     let needsUser = false;
     for (const s of enabled) {
-      if (!(await hasAccess(s)) || ['notLoggedIn', 'noAccess'].includes(storeStatus[s]?.status)) needsUser = true;
+      // Site access is checked live: a stored 'noAccess' stays until the next run,
+      // even after the user clicked Allow.
+      if (!(await hasAccess(s)) || storeStatus[s]?.status === 'notLoggedIn') needsUser = true;
     }
     const waiting = enabled
       .filter((s) => !STORES[s].notifyOnly)
       .flatMap((s) => games[s] || [])
       .filter((i) => i.status === 'available' && !claimed[i.key] && !ignored[i.key] && canTryAgain(attempts[i.key]))
+      // Same rule as the claim loop: Prime offers for a destination that's switched off are never claimed.
+      .filter((i) => i.store !== 'prime' || settings.primeDestinations[i.destination || 'aga'])
       .length;
     const openCodes = codes.filter((c) => !c.redeemed).length;
 
@@ -779,8 +827,7 @@ api.notifications?.onClicked.addListener(async (id) => {
     if (STORES[store]) await api.tabs.create({ url: STORES[store].loginUrl });
   } else if (id.startsWith('fgc-attn-')) {
     try {
-      const tab = await api.tabs.update(Number(id.slice('fgc-attn-'.length)), { active: true });
-      if (api.windows) await api.windows.update(tab.windowId, { focused: true, state: 'normal' });
+      await focusTab(Number(id.slice('fgc-attn-'.length)));
     } catch {}
   }
   api.notifications.clear(id);

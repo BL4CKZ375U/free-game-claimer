@@ -80,9 +80,11 @@
   }
 
   // Requests from a store page go to that same store page's origin only, so the
-  // page's cookies can never travel anywhere else. (Firefox: content.fetch sends
-  // the request as the page itself.)
-  const rawFetch = globalThis.content?.fetch ? globalThis.content.fetch.bind(globalThis.content) : fetch.bind(globalThis);
+  // page's cookies can never travel anywhere else. Only Firefox has `content`. In Chrome a page frame named "content" appears as
+  // window.content, and reading .fetch on a cross-origin one throws, which would stop
+  // these helpers from loading at all.
+  const inFirefox = api.runtime.getURL('').startsWith('moz-extension:');
+  const rawFetch = inFirefox && globalThis.content?.fetch ? globalThis.content.fetch.bind(globalThis.content) : fetch.bind(globalThis);
   function pageFetch(url, init) {
     const target = new URL(String(url), location.href);
     if (target.origin !== location.origin) {
@@ -130,6 +132,9 @@
     /** While a captcha is shown, asks the user for help and waits. True if one was seen. */
     async handleCaptcha(timeout = 10 * 60_000) {
       if (!detectCaptcha()) return false;
+      // Cloudflare's "Just a moment…" check usually passes by itself within seconds: give it
+      // that time before bringing the tab to the front and notifying the user.
+      if (await waitFor(() => !detectCaptcha(), { timeout: 15000, interval: 1000 })) return true;
       this.attention('captcha');
       await waitFor(() => !detectCaptcha(), { timeout, interval: 1500 });
       return true;

@@ -4,7 +4,13 @@ All notable changes to Free Game Claimer. Dates are added on release.
 
 ## [2.0.0] — Unreleased
 
-> **Not released yet.** It's been tested against simulated store pages only, not with real accounts on the live stores.
+> **Release candidate. Not released yet.**
+>
+> **Tested:**
+> - Live against the real store sites while signed out, in Chromium and in Firefox 162: discovery for every store, plus every store's claim path up to the sign-in check.
+> - The full mocked claim suite and the security suite.
+>
+> **Still to do before release:** the logged-in checklist in [docs/TESTING.md](docs/TESTING.md).
 
 ### Stores
 - **Epic Games Store:** weekly free games (current and upcoming), plus **100%-off sales** outside the weekly giveaway, plus the weekly **Android** and **iOS** games (optional).
@@ -42,6 +48,45 @@ All notable changes to Free Game Claimer. Dates are added on release.
 - Steam: a free package that contains a paid game is skipped, and the age check is handled.
 - Retry rules per failure type: up to 3 attempts, then a new round after 24 h. Unavailable, not-free and account-linking items aren't retried.
 - After a store reports you logged out, automatic claims for it pause for 12 hours.
+
+### Fixed during live testing
+- **Steam:**
+  - Steam's per-game review lookup now redirects to the store front. Reviews, AI disclosures, descriptions and "free until" dates now come from one batch lookup.
+  - The age gate is passed automatically.
+  - A missing app no longer hangs.
+- **Prime Gaming:**
+  - Signed out is detected in about 7 s; it used to take about 67 s and still report "ok".
+  - "No Prime" is only reported for signed-in accounts.
+  - Fails fast when Luna's page can't load.
+- **Fab:**
+  - Titles no longer carry "by <seller>".
+  - Images and end dates are now filled in.
+  - The free check uses Fab's own price data.
+  - A missing listing answers in 1 s.
+- **IndieGala:**
+  - The correct product id is used.
+  - A CSRF rejection no longer reads as "logged out".
+  - A gone freebie is reported.
+  - A failed scan no longer wipes the list.
+- **GOG:** handles a giveaway that isn't preloaded into the page. IndieGala freebies are no longer listed twice under "Other stores".
+- **Epic:** a Cloudflare check on a background lookup is logged and skipped. A "Just a moment" page gets 15 s to pass on its own before the tab asks for you.
+- **Scheduling and claiming:**
+  - "Check now" respects **Only list games**.
+  - No double check at browser start.
+  - A failed page scan shows as an error.
+- **Windows and tabs:**
+  - Bringing a tab forward no longer un-maximizes your window.
+  - In minimized-window mode, the Prime account-linking tab stays open.
+  - A solved captcha gets time to finish.
+- **Popup and badge:**
+  - The badge no longer counts Prime offers you switched off, and "!" clears after **Allow**.
+  - The popup's Settings tab updates store status reliably.
+  - Switching a store on sticks even if the popup closes during the permission prompt.
+- **Housekeeping:**
+  - Old "first seen" records are pruned.
+  - A page frame named `content` can no longer break the page scripts in Chrome.
+  - Firefox no longer warns about inactive windows.
+- The Reset button says it keeps codes, which it does.
 
 ### Security and privacy
 - **Never pays:** an Epic checkout with a non-zero total is refused (*Not free for you*).

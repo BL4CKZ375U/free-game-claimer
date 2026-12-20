@@ -6,8 +6,11 @@ FGC.run(async (task) => {
 
   if (/^\/login/.test(location.pathname)) return { status: 'notLoggedIn' };
 
-  // freebies.indiegala.com shows .header-top-notlogged inside .header-top-user when signed out.
+  // freebies.indiegala.com shows .header-top-notlogged inside .header-top-user when signed
+  // out, and a product page's "ADD TO LIBRARY" is then a login link
+  // (.developer-product-download-button-login).
   const loginState = () => {
+    if (document.querySelector('.developer-product-download-button-login')) return false;
     const user = document.querySelector('.header-top-user');
     if (user) return !user.querySelector('.header-top-notlogged');
     return document.querySelector('#main-menu-user > .logged') ? true : null;
@@ -15,8 +18,9 @@ FGC.run(async (task) => {
 
   /* --------------------------------------------------- scan (fallback) */
   if (task.mode === 'scan') {
-    await waitFor(() => document.querySelector('.products-col-inner, a[href] img'), { timeout: 30000 });
-    await FGC.handleCaptcha();
+    const cards = () => document.querySelector('.products-col-inner');
+    await waitFor(() => cards() || FGC.detectCaptcha(), { timeout: 30000 });
+    if (await FGC.handleCaptcha()) await waitFor(cards, { timeout: 30000 });
     const items = [];
     for (const card of document.querySelectorAll('.products-col-inner')) {
       const a = card.querySelector('a.fit-click, a[href]');
@@ -28,7 +32,8 @@ FGC.run(async (task) => {
           return '';
         }
       })();
-      const title = text(card.querySelector('.product-title')) || a?.getAttribute('title') || '';
+      // textContent, not innerText: the listing shows titles in CSS uppercase.
+      const title = (card.querySelector('.product-title')?.textContent || '').replace(/\s+/g, ' ').trim();
       const img = card.querySelector('img');
       const src = img?.getAttribute('data-img-src') || img?.getAttribute('src') || '';
       if (!slug || slug.includes('/') || !title) continue;
@@ -40,6 +45,8 @@ FGC.run(async (task) => {
         productId: src.match(/\/products\/([0-9a-f-]{36})\//i)?.[1] || '',
       });
     }
+    // None at all means the page didn't load or changed: an error keeps the last list.
+    if (!items.length) return { status: 'error', message: 'No freebies found on the freebies page' };
     return { status: 'ok', items, loggedIn: loginState() };
   }
 
@@ -47,12 +54,22 @@ FGC.run(async (task) => {
 
   await waitFor(() => document.querySelector('.header-top-user, #main-menu-user, h1'), { timeout: 30000 });
   if (await FGC.handleCaptcha()) await sleep(2000);
-  if (loginState() === false) return { status: 'notLoggedIn' };
+  if (loginState() === false) return { status: 'notLoggedIn', message: 'Not logged in to IndieGala' };
+  // An ended or unknown freebie answers with IndieGala's 404 page, but so does the site
+  // during outages: an error (retried), not a permanent "unavailable".
+  if (/^404\b/.test(document.title.trim())) {
+    return { status: 'error', message: 'IndieGala answered 404 (the freebie ended, or the site is down)' };
+  }
 
   const slug = location.pathname.replace(/^\/+|\/+$/g, '');
-  const html = document.documentElement.innerHTML;
+  // The product's id is in its main image path; the page's og:image is that image
+  // (other products' images appear further down the page).
+  const PRODUCT = /\/imgs\/devs\/freebies\/products\/([0-9a-f-]{36})\//i;
   const productId =
-    task.item?.productId || html.match(/\/imgs\/devs\/freebies\/products\/([0-9a-f-]{36})\//i)?.[1] || '';
+    task.item?.productId ||
+    document.querySelector('meta[property="og:image"]')?.content?.match(PRODUCT)?.[1] ||
+    document.querySelector('.developer-product-main-img img')?.getAttribute('data-img-src')?.match(PRODUCT)?.[1] ||
+    '';
   const csrf =
     document.querySelector('input[name="csrfmiddlewaretoken"]')?.value ||
     document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/)?.[1] ||
@@ -63,7 +80,6 @@ FGC.run(async (task) => {
     try {
       const r = await pageFetch(`/developers/ajax/add-to-library/${productId}/${slug}/freebies`, {
         method: 'POST',
-        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           'X-CSRFToken': csrf,
@@ -71,12 +87,14 @@ FGC.run(async (task) => {
           'X-Requested-With': 'XMLHttpRequest',
         },
       });
-      if (r.status === 401 || r.status === 403) return { status: 'notLoggedIn' };
+      // Signed out it answers 200 {"status":"login","code":"e100"}; a 403 is Django's
+      // CSRF rejection (an HTML page), which says nothing about the login.
+      if (r.status === 401) return { status: 'notLoggedIn', message: 'Not logged in to IndieGala' };
       const body = await r.json().catch(() => null);
       if (body?.status === 'ok') return { status: 'claimed' };
       if (body?.status === 'added') return { status: 'owned' };
-      if (body?.status === 'login') return { status: 'notLoggedIn' };
-      FGC.log(`unexpected answer ${r.status} ${JSON.stringify(body).slice(0, 120)}; trying the button`);
+      if (body?.status === 'login') return { status: 'notLoggedIn', message: 'Not logged in to IndieGala' };
+      FGC.log(`unexpected answer ${r.status} ${body ? JSON.stringify(body).slice(0, 120) : '(not JSON)'}; trying the button`);
     } catch (e) {
       FGC.log(`request failed (${e.message}); trying the button`);
     }
@@ -86,7 +104,10 @@ FGC.run(async (task) => {
   const ownedRe = /in your library|already (in your library|owned|claimed)|you own this/i;
   if (ownedRe.test(text(document.body).slice(0, 20000))) return { status: 'owned' };
   const btn = await waitFor(
-    () => byText('a, button', /add to (your )?library|claim( it)?( now)?|get (it )?(for )?free/i).find((b) => !isDisabled(b)),
+    () =>
+      byText('a, button', /add to (your )?library|claim( it)?( now)?|get (it )?(for )?free/i).find(
+        (b) => !isDisabled(b) && !b.matches('.developer-product-download-button-login')
+      ),
     { timeout: 15000 }
   );
   if (!btn) return { status: 'unavailable', message: 'No claim button (the freebie may have ended)' };

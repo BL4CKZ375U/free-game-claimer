@@ -145,6 +145,7 @@ function render() {
   $('claimedCount').textContent = `${claimedCount} game${claimedCount === 1 ? '' : 's'} claimed`;
   $('runBtn').disabled = !!state.running;
   $('runBtn').textContent = state.running ? 'Running…' : 'Check now';
+  $('runBtn').title = state.settings.autoClaim ? "Check all stores now and claim what's free" : 'Check all stores now (games are only listed)';
   renderBanners();
   renderChips();
   renderCodes();
@@ -531,10 +532,16 @@ function renderSettings() {
     const input = el('input', { type: 'checkbox', class: 'switch', checked: !!s.stores[key] });
     input.addEventListener('change', () => {
       if (input.checked && !access[key]) {
-        // Ask for the site first, straight from the click.
+        // Save the choice first: if the popup closes when the prompt opens, the store
+        // is still on (with an "Allow" banner if access was refused). No await before
+        // the request, so it still runs straight from the click.
+        s.stores[key] = true;
+        save();
         requestAccess(key).then((granted) => {
-          s.stores[key] = granted;
-          input.checked = granted;
+          if (!granted) {
+            s.stores[key] = false;
+            input.checked = false;
+          }
           save().then(renderSettings);
         });
         return;
@@ -598,7 +605,7 @@ function renderSettings() {
     el('h2', { text: 'Data' }),
     el('div', { class: 'group-box' },
       el('div', { class: 'row' },
-        el('span', {}, 'Forget claimed games, codes and errors', el('small', { text: 'Nothing is removed from your store libraries' })),
+        el('span', {}, 'Forget claimed games, retries and the activity log', el('small', { text: 'Codes to redeem are kept. Nothing is removed from your store libraries' })),
         el('button', {
           class: 'ghost danger',
           text: 'Reset',
@@ -687,13 +694,18 @@ $('copyDiagBtn').addEventListener('click', copyDiagnostics);
   renderSettings();
 
   let pendingRender = null;
+  let settingsDirty = false; // remembered across the debounce: a later 'log' write must not drop it
   api.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
+    if (changes.storeStatus || changes.settings) settingsDirty = true;
     clearTimeout(pendingRender);
     pendingRender = setTimeout(async () => {
       await loadState();
       render();
-      if (changes.storeStatus || changes.settings) renderSettings();
+      if (settingsDirty) {
+        settingsDirty = false;
+        renderSettings();
+      }
     }, 150);
   });
   api.permissions.onAdded?.addListener(async () => {
