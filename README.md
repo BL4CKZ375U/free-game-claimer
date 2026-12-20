@@ -11,7 +11,7 @@ A browser extension for **Chrome** and **Firefox** (desktop and Android) that fi
 | **GOG** | The homepage giveaway and 100%-off catalog games | GOG's own giveaway request, or **Add to library** on the game page |
 | **IndieGala** | freebies.indiegala.com | IndieGala's own "add to library" request, with the page's button as a fallback |
 | **Prime Gaming** (Luna) | Games on the claims page, including regional sites (UK, DE, FR, IT, ES, CA, NL, BE, PL, SE) | Claims games for the Amazon Games app in place. Games that come as a **GOG / Microsoft / Legacy Games code** are claimed and the code is saved; GOG codes can be redeemed automatically |
-| **Fab** (Unreal assets) — *experimental* | fab.com limited-time free assets | Picks the free personal licence and adds it to your library |
+| **Fab** (Unreal assets) — *experimental* | fab.com limited-time free assets | Picks the free personal licence and completes Fab's $0 checkout (never a priced one) |
 | **Other stores** — *list only* | Free games on Ubisoft, itch.io, Battle.net, EA and DRM-free sites, from the GamerPower giveaway feed | Lists them with a link. Claim them on the store yourself |
 
 ## Features

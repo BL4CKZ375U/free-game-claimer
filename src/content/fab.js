@@ -3,8 +3,69 @@
 // the account state (/i/users/me) and, on /limited-time-free, the free listings.
 // That JSON is read first; the visible page is the fallback.
 FGC.run(async (task) => {
-  const { waitFor, byText, click, text, sleep, isDisabled } = FGC;
-  if (window !== window.top) return null;
+  const { waitFor, byText, click, text, sleep, isDisabled, visible } = FGC;
+
+  /* --------------------------------------------------------- checkout */
+  // "Buy now" on a -100% listing opens Epic's checkout (live, Dec 2026):
+  //   "<title> — $0.00", "This is free. Add it to your library to get started.", [Add to library]
+  //   → "It's all yours — Thanks for your purchase!"
+  // It is only confirmed when the order is shown as free; a priced order is never placed.
+  const DONE = /it[’']s all yours|thanks for your (purchase|order)|has been added to your library/i;
+  const AMOUNT = /(?:[$€£¥₹]|\b(?:usd|eur|gbp)\b)\s?\d[\d.,]*|\d[\d.,]*\s?(?:[$€£¥₹]|\b(?:usd|eur|gbp)\b)/gi;
+  // Visible text of a container, struck-through prices left out.
+  const shownText = (root) => {
+    let out = '';
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const el = walker.currentNode.parentElement;
+      if (el && !el.closest('s, del, [style*="line-through"]') && visible(el)) out += ` ${walker.currentNode.nodeValue}`;
+    }
+    return out.replace(/\s+/g, ' ');
+  };
+  const isZero = (amount) => !/[1-9]/.test(amount.replace(/[^\d]/g, ''));
+  /** 'free', 'paid' (a non-zero amount is shown) or null (can't tell yet). */
+  function orderIs(root) {
+    const shown = shownText(root);
+    // Epic's own words for a $0 order; a paid order never says this.
+    if (/\bthis is free\b/i.test(shown)) return 'free';
+    const amounts = shown.match(AMOUNT) || [];
+    if (amounts.some((a) => !isZero(a))) return 'paid';
+    return amounts.length ? 'free' : null;
+  }
+  async function checkout(root = document.body, until = Date.now() + 3 * 60_000) {
+    let clickedAt = 0;
+    while (Date.now() < until) {
+      await FGC.handleCaptcha();
+      if (DONE.test(text(document.body))) return { status: 'claimed' };
+      const confirm = byText('button', /^add to (my )?library$/i).find((b) => !isDisabled(b));
+      const placeOrder = byText('button', /^(place order|pay|pay now|complete (order|purchase))$/i)[0];
+      if (confirm || placeOrder) {
+        const scope = (confirm || placeOrder).closest('[role="dialog"], form, main, section') || root;
+        const kind = orderIs(scope) || orderIs(root);
+        if (kind === 'paid') return { status: 'notFree', message: 'The Fab checkout shows a price' };
+        if (confirm && kind === 'free' && Date.now() - clickedAt > 10_000) {
+          clickedAt = Date.now();
+          FGC.log('confirming the free order');
+          click(confirm);
+        }
+      }
+      const err = byText('[role="alert"], [class*="error" i]', /.{6,}/).find(visible);
+      if (err && clickedAt && Date.now() - clickedAt > 8000) return { status: 'error', message: text(err).slice(0, 200) };
+      await sleep(1000);
+    }
+    return null;
+  }
+
+  if (window !== window.top) {
+    // Epic's checkout frame inside a Fab claim tab. Anything else stays silent.
+    if (task.mode !== 'claim' || !/(^|\.)epicgames\.com$/.test(location.hostname)) return null;
+    return checkout();
+  }
+  if (location.hostname !== 'www.fab.com') {
+    // The tab left Fab: Epic's sign-in page means the session has expired.
+    if (/\/id\/login/.test(location.pathname)) return { status: 'notLoggedIn', message: 'Not signed in to Fab' };
+    return null;
+  }
 
   const NOT_LOGGED_IN = 'Not signed in to Fab';
   // Titles as written (innerText would apply CSS text-transform).
@@ -165,34 +226,45 @@ FGC.run(async (task) => {
     }
   }
 
+  // Permanently free listings: "Add to My Library". Limited-time free (-100%) ones:
+  // "Buy now" and a $0.00 checkout. Both buttons may render disabled for a moment.
+  const claimRe = /^(add to my library|get|claim|free)$/i;
   const add = await waitFor(
-    () => byText('button', /^(add to my library|get|claim|free)$/i).find((b) => !isDisabled(b)),
+    () =>
+      byText('button', claimRe).find((b) => !isDisabled(b)) ||
+      (free === true && byText('button', /^buy now$/i).find((b) => !isDisabled(b))),
     { timeout: 20000 }
   );
   if (!add) {
     if (login === null && (await signedIn()) === false) return { status: 'notLoggedIn', message: NOT_LOGGED_IN };
-    // Kept retryable and visible: Fab may label the signed-in button differently.
-    return { status: 'error', message: 'No free "Add to My Library" button found on the page' };
+    const labels = byText('main button, aside button', /^.{2,30}$/).map(text).slice(0, 6).join(', ');
+    return { status: 'error', message: `No free claim button found on the page (buttons: ${labels || 'none'})` };
   }
-  // Without Fab's price data, never confirm a button whose own area shows a price
-  // (struck-through prices excluded).
-  if (free === null) {
-    const area = add.closest('section, aside, form') || add.parentElement || add;
-    const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
-    let shown = '';
-    while (walker.nextNode()) {
-      if (!walker.currentNode.parentElement?.closest('s, del, [style*="line-through"]')) shown += ` ${walker.currentNode.nodeValue}`;
-    }
-    if (/[$€£]\s?[1-9]/.test(shown)) return { status: 'notFree', message: 'The listing shows a price' };
+  const viaCheckout = /^buy now$/i.test(text(add));
+  // Without Fab's price data, never press a button whose own area shows a price.
+  if (free === null && orderIs(add.closest('section, aside, form') || add.parentElement || add) === 'paid') {
+    return { status: 'notFree', message: 'The listing shows a price' };
   }
+  FGC.log(viaCheckout ? 'clicking Buy now (free checkout)' : 'adding to library');
   click(add);
-  const ok = await waitFor(
-    async () => {
-      await FGC.handleCaptcha();
-      for (const b of byText('[role="dialog"] button', /^(accept|i agree|continue|add to my library)$/i)) click(b);
-      return byText('button, a', ownedRe).length > 0 || /added to (your|my) library/i.test(text(document.body));
-    },
-    { timeout: 40000, interval: 1500 }
-  );
-  return ok ? { status: 'claimed' } : { status: 'error', message: 'Fab did not confirm the claim' };
+
+  const until = Date.now() + 4 * 60_000;
+  while (Date.now() < until) {
+    await FGC.handleCaptcha();
+    if (byText('button, a', ownedRe).length || DONE.test(text(document.body))) return { status: 'claimed' };
+    for (const b of byText('[role="dialog"] button', /^(accept|i agree|continue)$/i)) click(b);
+    // A checkout drawn in the page itself; one in Epic's frame answers on its own.
+    if (byText('button', /^add to (my )?library$/i).some((b) => b !== add && visible(b))) {
+      const r = await checkout(document.body, until);
+      if (r) return r;
+    }
+    await sleep(1500);
+  }
+  const frames = [...document.querySelectorAll('iframe[src]')]
+    .map((f) => { try { return new URL(f.src).hostname; } catch { return ''; } })
+    .filter(Boolean);
+  return {
+    status: 'error',
+    message: `Fab did not confirm the claim${viaCheckout ? ` (checkout frames: ${[...new Set(frames)].join(', ') || 'none'})` : ''}`,
+  };
 });

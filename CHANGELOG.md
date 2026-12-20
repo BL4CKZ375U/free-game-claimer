@@ -7,8 +7,16 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.0.0-rc.5] — 2026-12-21
 ### Fixed
-- Steam: when Steam itself refuses a free licence (its "Something went wrong" page, as with the World of Warships Starter Pack), the game is marked unavailable with Steam's message instead of being retried three times.
+- Fab: limited-time free assets are claimed again. Fab now sells them as a -100% sale, with **Buy now** instead of **Add to My Library**.
+  - The extension clicks **Buy now**, waits for Epic's checkout and confirms **Add to library** only when the order shows as free ("This is free", $0.00). It then waits for "It's all yours".
+  - A checkout that shows any price is never confirmed. The asset is marked "not free".
+  - If no claim button is found, the log now lists the buttons the page shows.
+- Steam: when Steam itself refuses a free licence ("Oops, sorry! … There was a problem adding this product to your Steam account", as with the World of Warships Starter Pack), the game is marked unavailable with Steam's message instead of being retried three times.
+
+### Changed
+- Fab claim tabs also accept Epic's checkout frame from www.epicgames.com. The extension already had access to that site for the Epic store, so turning on Fab asks for nothing new.
 
 ## [2.0.0-rc.4] — 2026-12-20
 ### Added

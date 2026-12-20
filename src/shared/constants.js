@@ -75,7 +75,8 @@ export const STORES = {
     loginUrl: 'https://www.fab.com/',
     homeUrl: 'https://www.fab.com/limited-time-free',
     libraryUrl: 'https://www.fab.com/library',
-    origins: ['https://www.fab.com/*'],
+    // www.epicgames.com: Fab's checkout is Epic's, shown in a frame from there.
+    origins: ['https://www.fab.com/*', 'https://www.epicgames.com/*'],
     script: 'fab',
     note: 'Experimental · uses your Epic login',
   },
