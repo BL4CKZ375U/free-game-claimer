@@ -7,6 +7,13 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.0.0-rc.8] — 2026-12-21
+### Fixed
+- Fab: the claim stopped at Epic's checkout ("This is free. Add it to your library to get started.") and never clicked **Add to library**.
+  - The checkout frame comes from Fab's own site (`www.fab.com/payment/web/purchase`, because Fab sets its purchase base URL to `/payment/web`), not from epicgames.com. The Fab script now runs in that frame.
+  - Other www.fab.com frames are still ignored.
+- Fab: if the checkout stalls, the log now names the frames on the page (host and path, no query strings).
+
 ## [2.0.0-rc.7] — 2026-12-21
 ### Fixed
 - Fab: **Accept Fab's licence agreement for me** didn't work on the real site. The tab was flagged "Needs you" instead.

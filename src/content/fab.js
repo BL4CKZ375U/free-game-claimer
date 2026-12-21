@@ -57,8 +57,13 @@ FGC.run(async (task) => {
   }
 
   if (window !== window.top) {
-    // Epic's checkout frame inside a Fab claim tab. Anything else stays silent.
-    if (task.mode !== 'claim' || !/(^|\.)epicgames\.com$/.test(location.hostname)) return null;
+    // Epic's checkout frame inside a Fab claim tab. Fab serves it from its own site:
+    // Fab sets purchaseBaseUrl = "/payment/web", so the frame is
+    // https://www.fab.com/payment/web/purchase?… (an epicgames.com frame is accepted too).
+    // Any other frame stays silent.
+    if (task.mode !== 'claim') return null;
+    const fabPayment = location.hostname === 'www.fab.com' && /^\/payment\//.test(location.pathname);
+    if (!fabPayment && !/(^|\.)epicgames\.com$/.test(location.hostname)) return null;
     return checkout();
   }
   if (location.hostname !== 'www.fab.com') {
@@ -324,6 +329,7 @@ FGC.run(async (task) => {
   click(add);
 
   const until = Date.now() + 4 * 60_000;
+  let stallLogged = false;
   let eulaTried = false; // tick it at most once; if that fails, hand over to the user
   while (Date.now() < until) {
     await FGC.handleCaptcha();
@@ -360,6 +366,13 @@ FGC.run(async (task) => {
     if (byText('button', /^add to (my )?library$/i).some((b) => b !== add && visible(b))) {
       const r = await checkout(document.body, until);
       if (r) return r;
+    }
+    if (!stallLogged && Date.now() > until - 3 * 60_000) {
+      stallLogged = true;
+      const hosts = [...document.querySelectorAll('iframe[src]')]
+        .map((f) => { try { const u = new URL(f.src, location.href); return `${u.hostname}${u.pathname.split('/').slice(0, 3).join('/')}`; } catch { return ''; } })
+        .filter(Boolean);
+      FGC.log(`still waiting for the checkout (frames: ${[...new Set(hosts)].join(', ') || 'none'})`);
     }
     await sleep(1500);
   }
