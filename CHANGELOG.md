@@ -7,6 +7,16 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.0.0-rc.10] — 2026-12-21
+### Fixed
+- Fab: assets already in your library weren't recognised. The claim failed with "No free claim button found on the page (buttons: , , , …)".
+  - Fab now shows a **Saved in My Library** line with **View in Launcher** / **View in My Library** buttons, and these are recognised.
+  - Before claiming, the extension also asks Fab's own data whether you own the listing (`/i/users/me/listings-states/<id>`, the request the page itself makes, on fab.com). An owned asset is marked "In library" and never re-bought.
+  - If no claim button is found, the log lists the visible buttons' labels, aria-labels included, instead of blanks.
+- Fab checkout: prices in more currencies are recognised (R$, zł, kr, CHF, Kč and others), so a non-zero price in any of them is never confirmed.
+- Steam: "too many requests, try again later" is now treated as temporary and retried on a later check, instead of marking the game unavailable.
+- The log now says why a store counts as logged out, e.g. "IndieGala's freebies page says you're logged out (the page header shows you as logged out)".
+
 ## [2.0.0-rc.9] — 2026-12-21
 ### Added
 - **I've logged in, continue** button on the "You're not logged in" banner. After you log in on the store's site, it re-checks just that store straight away.

@@ -54,7 +54,10 @@ FGC.run(async (task) => {
 
   await waitFor(() => document.querySelector('.header-top-user, #main-menu-user, h1'), { timeout: 30000 });
   if (await FGC.handleCaptcha()) await sleep(2000);
-  if (loginState() === false) return { status: 'notLoggedIn', message: 'Not logged in to IndieGala' };
+  if (loginState() === false) {
+    const how = document.querySelector('.developer-product-download-button-login') ? 'the page shows the "log in to add" button' : 'the page header shows you as logged out';
+    return { status: 'notLoggedIn', message: `IndieGala's freebies page says you're logged out (${how})` };
+  }
   // An ended or unknown freebie answers with IndieGala's 404 page, but so does the site
   // during outages: an error (retried), not a permanent "unavailable".
   if (/^404\b/.test(document.title.trim())) {
@@ -89,11 +92,11 @@ FGC.run(async (task) => {
       });
       // Signed out it answers 200 {"status":"login","code":"e100"}; a 403 is Django's
       // CSRF rejection (an HTML page), which says nothing about the login.
-      if (r.status === 401) return { status: 'notLoggedIn', message: 'Not logged in to IndieGala' };
+      if (r.status === 401) return { status: 'notLoggedIn', message: 'IndieGala answered 401 to the add-to-library request' };
       const body = await r.json().catch(() => null);
       if (body?.status === 'ok') return { status: 'claimed' };
       if (body?.status === 'added') return { status: 'owned' };
-      if (body?.status === 'login') return { status: 'notLoggedIn', message: 'Not logged in to IndieGala' };
+      if (body?.status === 'login') return { status: 'notLoggedIn', message: 'IndieGala answered "log in" to the add-to-library request' };
       FGC.log(`unexpected answer ${r.status} ${body ? JSON.stringify(body).slice(0, 120) : '(not JSON)'}; trying the button`);
     } catch (e) {
       FGC.log(`request failed (${e.message}); trying the button`);

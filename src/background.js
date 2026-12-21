@@ -559,7 +559,7 @@ async function processStore(store, settings, ctx) {
       items = items.concat(scanned);
     } else if (r.status === 'notLoggedIn') {
       stop = true;
-      await markLoggedOut(store);
+      await markLoggedOut(store, r.message);
       items = items.concat(scanned.length ? scanned : previousScanned);
     } else if (r.status === 'noPrime') {
       stop = true;
@@ -664,9 +664,11 @@ function dedupe(items) {
   return [...seen.values()];
 }
 
-async function markLoggedOut(store) {
-  await updateStoreStatus(store, 'notLoggedIn', 'Not logged in');
-  await log(`[${store}] not logged in`, 'error');
+async function markLoggedOut(store, why = '') {
+  // `why`: the page script's own reason (which signal said "logged out"), for the log.
+  const detail = why && !/^not (logged|signed) in( to [\w .]+)?$/i.test(why) ? `: ${why}` : '';
+  await updateStoreStatus(store, 'notLoggedIn', `Not logged in${detail}`);
+  await log(`[${store}] not logged in${detail}`, 'error');
   notify(
     `fgc-login-${store}`,
     `Log in to ${STORES[store].name}`,
@@ -728,7 +730,7 @@ async function claimItem(item) {
       if (r.status === 'claimed' && item.store === 'gog' && settings.gogUnsubscribe) await gogUnsubscribe();
       break;
     case 'notLoggedIn':
-      await markLoggedOut(item.store);
+      await markLoggedOut(item.store, r.message);
       break;
     case 'linkRequired':
       attempts[item.key] = { count: MAX_ATTEMPTS, at: Date.now(), status: 'linkRequired', message: r.message || 'Link your account' };

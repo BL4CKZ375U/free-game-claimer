@@ -90,6 +90,12 @@ FGC.run(async (task) => {
       // Live page: <h2>Oops, sorry!</h2> + "An error was encountered while processing your
       // request: There was a problem adding this product to your Steam account."
       const parts = [...doc.querySelectorAll('#error_box, .error, .error_ctn, h2, h3')].map(text).filter(Boolean);
+      // A rate limit is temporary: an ordinary failure, retried on a later check.
+      if (parts.some((t) => /too many|rate limit|try (your request )?again later|please wait/i.test(t))) {
+        const busy = parts.filter((t) => /too many|rate limit|again later|please wait/i.test(t)).sort((a, b) => a.length - b.length)[0] || '';
+        steamBusy = busy.replace(/^an error was encountered while processing your request:\s*/i, '').slice(0, 160);
+        return 'failed';
+      }
       const refused = /oops, sorry|something went wrong|problem adding|error was encountered|an error (has )?occurred|unable to add/i;
       if (parts.some((t) => refused.test(t))) {
         const why = parts.find((t) => /problem adding|unable to add|not available/i.test(t)) || parts.find((t) => refused.test(t));
@@ -102,6 +108,7 @@ FGC.run(async (task) => {
     }
   };
   let steamError = '';
+  let steamBusy = '';
 
   for (const form of forms) {
     FGC.log(`adding the free license (${form.getAttribute('name')})`);
@@ -125,5 +132,6 @@ FGC.run(async (task) => {
   }
   // Steam itself refused (the same happens when adding it by hand): don't retry it.
   if (steamError) return { status: 'unavailable', message: `Steam refused the licence: ${steamError}` };
+  if (steamBusy) return { status: 'error', message: `Steam is limiting requests, will retry later: ${steamBusy}` };
   return { status: 'error', message: 'Steam did not add the game to your library' };
 });

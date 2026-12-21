@@ -11,7 +11,9 @@ FGC.run(async (task) => {
   //   → "It's all yours — Thanks for your purchase!"
   // It is only confirmed when the order is shown as free; a priced order is never placed.
   const DONE = /it[’']s all yours|thanks for your (purchase|order)|has been added to your library/i;
-  const AMOUNT = /(?:[$€£¥₹]|\b(?:usd|eur|gbp)\b)\s?\d[\d.,]*|\d[\d.,]*\s?(?:[$€£¥₹]|\b(?:usd|eur|gbp)\b)/gi;
+  // A price with a currency marker before or after it ($, R$, €, zł, kr, CHF, …).
+  const CUR = '(?:[$€£¥₹₩₽₺₴₪₫฿]|(?<![\\p{L}])(?:usd|eur|gbp|chf|zł|zl|kr|kč|ft|lei|tl|rs|rp|rm)(?![\\p{L}]))';
+  const AMOUNT = new RegExp(`${CUR}\\s?\\d[\\d.,]*|\\d[\\d.,]*\\s?${CUR}`, 'giu');
   // Visible text of a container, struck-through prices left out.
   const shownText = (root) => {
     let out = '';
@@ -197,8 +199,19 @@ FGC.run(async (task) => {
   if (login === false) return { status: 'notLoggedIn', message: NOT_LOGGED_IN };
 
   await waitFor(() => document.querySelector('h1'), { timeout: 20000 });
-  const ownedRe = /^(saved in my library|in my library|view in library|download|open in launcher)$/i;
-  if (byText('button, a', ownedRe).length) return { status: 'owned' };
+  // Owned, as the page shows it (live, Dec 2026): a "Saved in My Library" line with
+  // "View in Launcher" / "View in My Library" buttons instead of Buy now / Add to cart.
+  const ownedRe = /^(saved in my library|in my library|view in (my )?library|view in launcher|open in launcher|download)$/i;
+  const ownedShown = () =>
+    byText('button, a', ownedRe).length > 0 ||
+    [...document.querySelectorAll('aside *, main *')].some((el) => !el.children.length && /^saved in my library$/i.test(text(el)));
+  // Owned, as Fab's own data says (same site, the page's own request): { acquired: true }.
+  const acquired = async () => {
+    if (!listingId) return null;
+    const r = await getJson(`/i/users/me/listings-states/${listingId}`);
+    return typeof r.body?.acquired === 'boolean' ? r.body.acquired : null;
+  };
+  if ((await acquired()) === true || ownedShown()) return { status: 'owned' };
 
   // Free right now? Fab's own price data for this listing (public, same site) decides,
   // so a struck-through original price next to "Free" can't be misread.
@@ -234,15 +247,23 @@ FGC.run(async (task) => {
   // Permanently free listings: "Add to My Library". Limited-time free (-100%) ones:
   // "Buy now" and a $0.00 checkout. Both buttons may render disabled for a moment.
   const claimRe = /^(add to my library|get|claim|free)$/i;
-  const add = await waitFor(
+  let add = await waitFor(
     () =>
+      (ownedShown() && 'owned') ||
       byText('button', claimRe).find((b) => !isDisabled(b)) ||
       (free === true && byText('button', /^buy now$/i).find((b) => !isDisabled(b))),
     { timeout: 20000 }
   );
+  if (add === 'owned' || (!add && (await acquired()) === true)) return { status: 'owned' };
   if (!add) {
     if (login === null && (await signedIn()) === false) return { status: 'notLoggedIn', message: NOT_LOGGED_IN };
-    const labels = byText('main button, aside button', /^.{2,30}$/).map(text).slice(0, 6).join(', ');
+    // Labelled buttons only (icon buttons have no text); aria-labels count.
+    const labels = [...document.querySelectorAll('aside button, aside a[role="button"], main aside button')]
+      .filter(visible)
+      .map((b) => (text(b) || b.getAttribute('aria-label') || '').slice(0, 30))
+      .filter(Boolean)
+      .slice(0, 6)
+      .join(', ');
     return { status: 'error', message: `No free claim button found on the page (buttons: ${labels || 'none'})` };
   }
   const viaCheckout = /^buy now$/i.test(text(add));
@@ -333,7 +354,7 @@ FGC.run(async (task) => {
   let eulaTried = false; // tick it at most once; if that fails, hand over to the user
   while (Date.now() < until) {
     await FGC.handleCaptcha();
-    if (byText('button, a', ownedRe).length || DONE.test(text(document.body))) return { status: 'claimed' };
+    if (ownedShown() || DONE.test(text(document.body))) return { status: 'claimed' };
     // Fab's one-time licence agreement (live, Dec 2026): a required "I have read and agree to
     // the Fab End User License Agreement" checkbox, with Accept disabled until it is ticked.
     // Agreeing to terms is the user's decision: the box is never ticked for them.
