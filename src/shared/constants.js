@@ -161,6 +161,9 @@ export const RETRY_AFTER_MS = 24 * 60 * 60 * 1000;
 export const LOGIN_BACKOFF_MS = 12 * 60 * 60 * 1000;
 // Pause between Epic claims (random in this range) when epicPace is on.
 export const EPIC_PAUSE_MS = [30_000, 90_000];
+// Pause between Fab claims (random in this range), so a week with many free assets
+// isn't bought in a quick burst.
+export const FAB_PAUSE_MS = [10_000, 25_000];
 // Items first seen within this window get a "New" tag.
 export const NEW_TAG_MS = 24 * 60 * 60 * 1000;
 

@@ -12,7 +12,7 @@ All code in this repository was written independently. The projects below are GP
 | [vogler/free-games-claimer](https://github.com/vogler/free-games-claimer) (AGPL-3.0) | Playwright/Docker script for Epic, Prime Gaming, GOG, Steam and others. It has the largest issue tracker on the topic |
 | [RinaldySs/free-game-claimer](https://github.com/RinaldySs/free-game-claimer) | A recent browser extension with a GamerPower fallback, short intervals, and notify-only / manual modes |
 | [TechSpot article](https://www.techspot.com/news/114949-browser-extension-automatically-claims-free-games-steam-epic.html), [TweakTown article](https://www.tweaktown.com/news/115281/this-free-browser-extension-automatically-claims-free-games-from-epic-steam-gog-and-prime-gaming/index.html) | Press coverage of the original extension and its feature set |
-| Reddit, AMO reviews | **Not reachable** from the research environment, so they are not covered here |
+| Reddit, AMO reviews | AMO reviews, the Fab docs and the Unreal forums are covered in [RESEARCH-2.md](RESEARCH-2.md). Reddit refuses requests from the research server, so it is still not covered. |
 
 ## Problems users hit most, and how 2.0 handles them
 

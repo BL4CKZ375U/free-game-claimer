@@ -8,6 +8,7 @@ import {
   RETRY_AFTER_MS,
   LOGIN_BACKOFF_MS,
   EPIC_PAUSE_MS,
+  FAB_PAUSE_MS,
   PRIME_DESTINATIONS,
   originsFor,
   isStoreUrl,
@@ -480,7 +481,7 @@ const recheckAfterLogin = new Set();
 function runAll(trigger, { force = false, only = null } = {}) {
   return withBusy(async () => {
     const { settings } = await getAll();
-    const ctx = { force, claimed: [], newItems: [], lastEpicClaimAt: 0 };
+    const ctx = { force, claimed: [], newItems: [], lastEpicClaimAt: 0, lastFabClaimAt: 0 };
     await setRunning('Checking stores…');
     await log(only ? `Checking ${only.map((s) => STORES[s].name).join(', ')} again (you logged in)` : `Check started (${trigger === 'manual' ? 'manual' : 'scheduled'})`);
 
@@ -626,8 +627,16 @@ async function processStore(store, settings, ctx) {
       await setRunning(`Waiting ${Math.round(wait / 1000)} s before the next Epic claim…`);
       await sleepAwake(wait);
     }
+    if (store === 'fab' && ctx.lastFabClaimAt) {
+      const [min, max] = FAB_PAUSE_MS;
+      const wait = min + Math.floor(Math.random() * (max - min));
+      await setRunning(`Waiting ${Math.round(wait / 1000)} s before the next Fab claim…`);
+      await sleepAwake(wait);
+    }
     const r = await claimItem(item);
     if (store === 'epic') ctx.lastEpicClaimAt = Date.now();
+    // Only after a real checkout: owned assets are just a page visit.
+    if (store === 'fab' && r.status === 'claimed') ctx.lastFabClaimAt = Date.now();
     if (r.status === 'claimed') ctx.claimed.push(item);
     if (r.status === 'notLoggedIn') break;
   }
@@ -731,6 +740,10 @@ async function claimItem(item) {
       break;
     case 'notLoggedIn':
       await markLoggedOut(item.store, r.message);
+      break;
+    case 'cancelled':
+      // You closed the claim tab: your choice, not a failure, so no attempt is used up.
+      await log(`[${item.store}] "${item.title}": you closed the tab (not counted as a failed attempt)`);
       break;
     case 'linkRequired':
       attempts[item.key] = { count: MAX_ATTEMPTS, at: Date.now(), status: 'linkRequired', message: r.message || 'Link your account' };

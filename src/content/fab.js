@@ -221,7 +221,10 @@ FGC.run(async (task) => {
     const offers = Array.isArray(r.body?.offers) ? r.body.offers : null;
     if (offers?.length) free = offers.some((o) => o?.discountedPrice === 0 || o?.price === 0);
   }
-  if (free === false) return { status: 'notFree', message: 'Fab lists no free licence for this listing now' };
+  // Right after Fab's fortnightly rotation, new free assets can still show their full
+  // price for a while: "not free yet" is checked again later rather than given up on.
+  // (Nothing is bought here; the next try reads the price again first.)
+  if (free === false) return { status: 'error', message: 'Fab shows no free licence for this listing right now (will check again later)' };
 
   // The licence picker (live markup: button#license-select, "Personal · Free*" preselected).
   // If it shows a licence that isn't free, open it and pick a free Personal one.
@@ -269,7 +272,7 @@ FGC.run(async (task) => {
   const viaCheckout = /^buy now$/i.test(text(add));
   // Without Fab's price data, never press a button whose own area shows a price.
   if (free === null && orderIs(add.closest('section, aside, form') || add.parentElement || add) === 'paid') {
-    return { status: 'notFree', message: 'The listing shows a price' };
+    return { status: 'error', message: 'The listing shows a price right now (will check again later)' };
   }
   // Fab's one-time licence agreement dialog. Matched loosely: a dialog (role or <dialog>,
   // or a modal-looking container) that names the agreement and holds a checkbox.

@@ -7,6 +7,18 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.0.0-rc.11] — 2026-12-21
+### Added
+- `docs/RESEARCH-2.md`: follow-up research from Fab's docs, the Unreal Engine forums and add-on store reviews.
+- Fab: a 10–25 s pause between Fab claims, so a week with many free assets isn't bought in a quick burst. It only applies after an actual claim; assets you already own don't trigger it.
+
+### Changed
+- Closing a claim tab yourself no longer counts as a failed attempt. The log notes it, and the game is tried again on the next check. Before, three closed tabs meant waiting a day.
+
+### Fixed
+- Fab: right after Fab's fortnightly rotation, new free assets can still show their full price for a while. A check in that window used to mark the asset **Not free for you** for good. It is now checked again on later checks; nothing is bought in the meantime. A checkout that actually shows a price is still never confirmed.
+- Epic: an add-on whose base game you don't own ("You must own the base game…") is marked **Not available** instead of failing and being retried every day. **Try anyway** is still there.
+
 ## [2.0.0-rc.10] — 2026-12-21
 ### Fixed
 - Fab: assets already in your library weren't recognised. The claim failed with "No free claim button found on the page (buttons: , , , …)".

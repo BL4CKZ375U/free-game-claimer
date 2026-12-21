@@ -23,6 +23,10 @@ FGC.run(async (task) => {
     accept: set(['I Accept', 'I Agree', 'Accept', 'Continue', 'Yes, continue', 'Got it']),
   };
   const label = (el) => text(el).toLowerCase();
+  // An add-on whose base game you don't own: Epic refuses the order. That won't change
+  // by retrying, so it's "unavailable" (you can still use "Try anyway").
+  const NEEDS_BASE =
+    /(you )?(must|need to) own the base game|requires? (you to own )?the base game (to|in order to) (purchase|get|buy|claim)|base game (is )?required to (purchase|get|claim)/i;
   const done = /thanks for your order|thank you for your order|it[’']s all yours|has been added to your library|order (is )?complete/i;
   const launcherPrompt =
     '#launcher-onboard-install-prompt-title, #launcher-onboard-rewards-intro-title, #launcher-onboard-install-retry-title';
@@ -61,6 +65,9 @@ FGC.run(async (task) => {
     while (Date.now() < end) {
       await FGC.handleCaptcha();
       if (done.test(text(document.body))) return { status: 'claimed' };
+      if (NEEDS_BASE.test(text(document.body))) {
+        return { status: 'unavailable', message: 'Epic needs the base game first (this is an add-on)' };
+      }
 
       const buttons = [...document.querySelectorAll('button')].filter(visible);
       for (const b of buttons) if (L.accept.has(label(b)) && !isDisabled(b)) click(b);
@@ -179,6 +186,9 @@ FGC.run(async (task) => {
     if (done.test(text(document.body)) || document.querySelector(launcherPrompt)) return { status: 'claimed' };
     if (ownedCount() > ownedAtGet) return { status: 'claimed' };
 
+    // Refused in a dialog on the page itself (not in the checkout frame).
+    const dialogText = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], [class*="modal" i]')].filter(visible).map(text).join(' ');
+    if (NEEDS_BASE.test(dialogText)) return { status: 'unavailable', message: 'Epic needs the base game first (this is an add-on)' };
     // "Device not supported", mature-content or EULA dialogs on the page itself.
     for (const b of byText('[role="dialog"] button, [class*="modal" i] button', /.+/)) {
       if (L.accept.has(label(b)) && !isDisabled(b)) click(b);
