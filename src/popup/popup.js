@@ -310,7 +310,7 @@ function gameCard(g) {
         canClaim
           ? el('button', {
               class: 'mini',
-              text: kind === 'bad' ? 'Retry' : 'Claim now',
+              text: kind === 'bad' ? 'Retry' : kind === 'off' && a ? 'Try anyway' : 'Claim now',
               onclick: (e) => {
                 e.stopPropagation();
                 send({ type: 'fgc:claim', key: g.key });

@@ -7,6 +7,9 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+### Changed
+- Popup: on a game marked **Not available** or **Not free for you**, the button now reads **Try anyway** instead of **Claim now**. Automatic checks still skip those games. The button is a manual override.
+
 ## [2.0.0-rc.8] — 2026-12-21
 ### Fixed
 - Fab: the claim stopped at Epic's checkout ("This is free. Add it to your library to get started.") and never clicked **Add to library**.
