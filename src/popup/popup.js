@@ -189,7 +189,17 @@ function renderBanners() {
       box.append(
         el('div', { class: 'banner' },
           el('span', { text: `You're not logged in to ${STORES[s].name}.` }),
-          el('button', { text: 'Log in', onclick: () => openTab(STORES[s].loginUrl) })
+          el('button', { text: 'Log in', onclick: () => openTab(STORES[s].loginUrl) }),
+          el('button', {
+            text: "I've logged in, continue",
+            title: `Check ${STORES[s].name} again now (or right after the current check)`,
+            onclick: async (e) => {
+              const b = e.currentTarget;
+              b.disabled = true;
+              const r = await send({ type: 'fgc:loggedIn', store: s });
+              b.textContent = r?.queued ? 'Queued for the end of this check' : r?.ok ? 'Checking…' : 'Could not start';
+            },
+          })
         )
       );
     } else if (st === 'noPrime') {

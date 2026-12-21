@@ -378,6 +378,17 @@ async function handlePopupMessage(msg) {
     case 'fgc:claim':
       if (typeof msg.key === 'string') claimOne(msg.key);
       return { ok: true };
+    case 'fgc:loggedIn': {
+      // "I've logged in, continue": re-check one store now, or at the end of the running check.
+      const store = typeof msg.store === 'string' && Object.hasOwn(STORES, msg.store) ? msg.store : null;
+      if (!store || STORES[store].notifyOnly) return { ok: false };
+      if (busy) {
+        recheckAfterLogin.add(store);
+        return { ok: true, queued: true };
+      }
+      runAll('manual', { force: true, only: [store] });
+      return { ok: true, queued: false };
+    }
     case 'fgc:redeemCode':
       if (typeof msg.code === 'string') redeemCode(msg.code);
       return { ok: true };
@@ -462,18 +473,22 @@ async function withBusy(fn) {
   return true;
 }
 
-function runAll(trigger, { force = false } = {}) {
+// Stores the user said they have just logged in to, while a run was busy: re-checked
+// at the end of that run (see the "I've logged in, continue" banner button).
+const recheckAfterLogin = new Set();
+
+function runAll(trigger, { force = false, only = null } = {}) {
   return withBusy(async () => {
     const { settings } = await getAll();
     const ctx = { force, claimed: [], newItems: [], lastEpicClaimAt: 0 };
     await setRunning('Checking stores…');
-    await log(`Check started (${trigger === 'manual' ? 'manual' : 'scheduled'})`);
+    await log(only ? `Checking ${only.map((s) => STORES[s].name).join(', ')} again (you logged in)` : `Check started (${trigger === 'manual' ? 'manual' : 'scheduled'})`);
 
-    for (const store of STORE_ORDER) {
-      if (!settings.stores[store]) continue;
+    const checkStore = async (store) => {
+      if (!settings.stores[store]) return;
       if (!(await hasAccess(store))) {
         await updateStoreStatus(store, 'noAccess', 'Site access not granted');
-        continue;
+        return;
       }
       try {
         await processStore(store, settings, ctx);
@@ -481,6 +496,20 @@ function runAll(trigger, { force = false } = {}) {
         await updateStoreStatus(store, 'error', e.message);
         await log(`[${store}] ${e.message}`, 'error');
       }
+    };
+    for (const store of only || STORE_ORDER) {
+      recheckAfterLogin.delete(store); // checked now; no need to repeat it at the end
+      await checkStore(store);
+    }
+    // Logged in while this run was going: check those stores again, past the login pause.
+    while (recheckAfterLogin.size) {
+      const [store] = recheckAfterLogin;
+      recheckAfterLogin.delete(store);
+      await log(`[${store}] checking again (you logged in)`);
+      const forced = ctx.force;
+      ctx.force = true;
+      await checkStore(store);
+      ctx.force = forced;
     }
 
     await patch({ lastRun: { at: Date.now(), trigger, claimed: ctx.claimed.length } });

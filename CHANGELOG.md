@@ -7,6 +7,13 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.0.0-rc.9] — 2026-12-21
+### Added
+- **I've logged in, continue** button on the "You're not logged in" banner. After you log in on the store's site, it re-checks just that store straight away.
+  - If a check is already running, the store is queued and re-checked at the end of that same run. You don't need to start a new check.
+  - Previously the store was paused for automatic checks for 12 hours, until you clicked **Check now**, which re-checks every store.
+  - The extension still never checks your login state in the background. It acts only when you tell it you've logged in.
+
 ### Changed
 - Popup: on a game marked **Not available** or **Not free for you**, the button now reads **Try anyway** instead of **Claim now**. Automatic checks still skip those games. The button is a manual override.
 
