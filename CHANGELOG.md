@@ -7,6 +7,10 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.0.1-rc.4] — 2026-12-23
+### Changed
+- Store descriptions: the Chrome Web Store rejected 2.0.0 for "excessive keywords" (a list of store names in the description). The manifest description, the listing texts and the first screenshot's caption no longer list store names in a row; the long description names each store once, in a sentence about what it does there.
+
 ## [2.0.1-rc.3] — 2026-12-23
 ### Added
 - Website on GitHub Pages (https://bl4ckz375u.github.io/free-game-claimer/): a landing page with install and support sections, the privacy policy and the changelog. The two policy pages are built from PRIVACY.md and CHANGELOG.md, so the text has one source. `npm run site` builds it, and `.github/workflows/pages.yml` publishes it. The store listings' homepage, support and privacy URLs point here.

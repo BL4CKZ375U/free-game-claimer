@@ -51,7 +51,7 @@ const ok = (at) => ({ status: 'ok', message: '', at });
 const storeStatus = { epic: ok(now), steam: ok(now), gog: ok(now), indiegala: ok(now), fab: ok(now) };
 
 const scenes = [
-  { file: 'screenshot-1.png', tab: 'games', title: 'Every free game, in one list', text: 'Epic, Steam, GOG, IndieGala, Prime Gaming and Fab giveaways, found for you and claimed with the logins already in your browser.' },
+  { file: 'screenshot-1.png', tab: 'games', title: 'Every free game, in one list', text: 'Giveaways from the stores you use, found for you and claimed with the logins already in your browser.' },
   { file: 'screenshot-2.png', tab: 'games', running: true, title: 'Claims them while you work', text: 'Checks on a schedule, claims one game at a time with sensible pauses, and asks for you only when a store needs a login or a security check.' },
   { file: 'screenshot-3.png', tab: 'history', title: 'Every claim, on record', text: 'A searchable history of what was claimed and when. Export it as CSV whenever you like.' },
   { file: 'screenshot-4.png', tab: 'settings', title: 'Private by design', text: 'No account, no servers, no tracking. Your logins and your library never leave your browser.' },

@@ -14,20 +14,22 @@ Free Game Claimer
 
 Chrome uses the manifest's description (at most 132 characters). AMO calls it the summary (at most 250 characters):
 
-> Finds and claims free games on Epic, Steam, GOG, IndieGala, Prime Gaming and Fab using the logins already in your browser.
+> Finds free game giveaways and claims them into your own store accounts, using the logins already in your browser.
+
+**Chrome Web Store keyword rule** (version 2.0.0 was rejected for it, "Yellow Argon"): never list store or brand names in a row, in the descriptions, the screenshots or the promo images. Name each store once, in a sentence that says what the extension does there.
 
 ## Long description
 
 > Never miss a free game again. Free Game Claimer checks the stores you use for giveaways, and claims them into your own account with the logins already in your browser.
 >
-> **Stores**
-> • Epic Games Store: the weekly free games, 100%-off sales, and optionally the weekly mobile games
-> • Steam: free-to-keep games and DLC
-> • GOG: the homepage giveaway and 100%-off games
-> • IndieGala: freebies
-> • Prime Gaming: games for Prime members, with codes you can redeem on GOG
-> • Fab: the limited-time free Unreal Engine assets
-> • Other stores (Ubisoft, itch.io, Battle.net, EA): listed for you to claim yourself
+> **What it finds**
+> • The weekly free games on the Epic Games Store, plus games a publisher made 100% off.
+> • Games and DLC that Steam gives away to keep.
+> • The giveaway on GOG's homepage.
+> • Freebies on IndieGala.
+> • Games included with Prime Gaming, if you're a Prime member.
+> • Free Unreal Engine assets on Fab.
+> • Giveaways on some other stores, listed for you to claim yourself.
 >
 > **How it works**
 > • Checks on a schedule you choose (every few hours, daily, at browser start, or only when you click).
