@@ -45,4 +45,5 @@ From the competitor research in December 2026 (ideas only; their code is GPL and
 ## Project
 
 - [x] Move the GitHub Actions to versions that don't run on Node 20 (deprecated by GitHub)
-- [ ] Store extras: a 1400×560 marquee image; publishing on Edge Add-ons
+- [x] Store extras: a 1400×560 marquee image (`docs/store/promo-marquee.png`)
+- [ ] Publishing on Edge Add-ons (needs a Microsoft Partner Center account)

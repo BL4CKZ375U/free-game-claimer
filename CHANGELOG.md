@@ -10,6 +10,7 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 - Release workflow: **Run workflow** accepts the version with or without the leading "v" (`2.0.1` or `v2.0.1`). Typing `2.0.1` was refused before.
 
 ### Added
+- Store image: a 1400×560 marquee (`docs/store/promo-marquee.png`, made by `npm run store-assets`) for the Chrome Web Store, used if the listing is featured. It leaves out the popup's row of store names.
 - Daily store check (`.github/workflows/canary.yml`, `npm run canary`): runs the extension's own store lookups against the live stores every day and fails when one no longer answers as expected, so a store change shows up before users report it. GitHub emails the owner when a scheduled run fails. Prime Gaming and Fab need a browser tab and aren't covered. Cloudflare blocks count as inconclusive, not as failures.
 - docs/ROADMAP.md: future features, including new stores (Humble Bundle, itch.io claiming, STOVE, Meta Quest) and ideas from the competitor research.
 

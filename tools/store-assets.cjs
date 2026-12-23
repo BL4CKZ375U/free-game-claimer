@@ -1,6 +1,7 @@
 // Renders the store images from the real popup, with made-up games (no store artwork):
 //   docs/store/screenshot-1..4.png  1280x800 (Chrome Web Store and addons.mozilla.org)
 //   docs/store/promo-small.png      440x280 (Chrome Web Store small promo tile)
+//   docs/store/promo-marquee.png    1400x560 (Chrome Web Store marquee, for featured listings)
 // Usage: npm run build && node tools/store-assets.cjs
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -142,6 +143,30 @@ const scenes = [
     <div style="font-size:15px;color:#aab6c3">Free games, claimed for you. Privately.</div></body></html>`);
   await canvas.screenshot({ path: path.join(OUT, 'promo-small.png') });
   console.log('wrote', path.join('docs', 'store', 'promo-small.png'));
+
+  // Marquee (Chrome Web Store, 1400x560): shown when the listing is featured.
+  const listShot = shots.find((x) => x.scene.file === 'screenshot-1.png');
+  const CUT_TOP = 104; // end of the tabs
+  const CUT_BOTTOM = 178; // start of the game list
+  await canvas.setViewportSize({ width: 1400, height: 560 });
+  await canvas.setContent(`<!doctype html><html><body style="margin:0;width:1400px;height:560px;overflow:hidden;${font}
+    background: radial-gradient(1100px 560px at 78% 20%, #1d4a31 0%, #0b0f14 62%); color:#e8edf2; display:flex; align-items:center;">
+    <div style="width:760px;padding:0 40px 0 110px;">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:30px;">
+        <img src="data:image/png;base64,${iconData}" style="width:64px;height:64px;border-radius:14px">
+        <span style="font-size:28px;font-weight:650;letter-spacing:.2px">Free Game Claimer</span></div>
+      <div style="font-size:54px;font-weight:750;line-height:1.1;margin-bottom:22px">Free games, claimed for you.</div>
+      <div style="font-size:24px;line-height:1.45;color:#aab6c3">Finds this week's giveaways and adds them to your own accounts. No servers, no tracking.</div>
+    </div>
+    <div style="flex:1;display:flex;justify-content:center;align-items:flex-start;height:560px;padding-top:60px;box-sizing:border-box;">
+      <!-- The popup without its store filter row: a row of store names reads as keyword stuffing to the Chrome review. -->
+      <div style="width:400px;border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 1px #253041;">
+        <div style="height:${CUT_TOP}px;background:url(data:image/png;base64,${listShot.data}) 0 0 / 400px 600px no-repeat;"></div>
+        <div style="height:${600 - CUT_BOTTOM}px;background:url(data:image/png;base64,${listShot.data}) 0 -${CUT_BOTTOM}px / 400px 600px no-repeat;"></div>
+      </div>
+    </div></body></html>`);
+  await canvas.screenshot({ path: path.join(OUT, 'promo-marquee.png') });
+  console.log('wrote', path.join('docs', 'store', 'promo-marquee.png'));
 
   await plain.close();
   await ctx.close();
