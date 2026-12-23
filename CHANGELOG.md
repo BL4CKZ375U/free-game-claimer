@@ -7,6 +7,23 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.0.0-rc.18] — 2026-12-23
+### Added
+- Release workflow (`.github/workflows/release.yml`): pushing a version tag runs every check and creates the GitHub release, with the Chrome and Firefox zips and the changelog section as notes.
+  - Final versions are also submitted to the Chrome Web Store and to Firefox Add-ons (addons.mozilla.org), once each store's API keys are saved as GitHub secrets. Until then, that store is skipped with a notice.
+  - Release candidates get a GitHub pre-release only.
+- docs/PUBLISHING.md: one-time store setup, and how to release.
+- docs/STORE-LISTING.md: the listing texts, the permission justifications and the privacy answers for both stores.
+- Store images in docs/store/: four 1280×800 screenshots and the 440×280 promo tile. They're rendered from the real popup with made-up games, by `npm run store-assets`.
+- LICENSE (MIT). The manifest links to the GitHub repo.
+
+### Changed
+- Firefox add-on ID is now `free-game-claimer@bl4ckz375u.github.io`, permanent for addons.mozilla.org. A Firefox test install from an earlier build is a different add-on: remove it first.
+- README: install from the stores, from a GitHub release, or by building it yourself; new Releasing and License sections.
+
+### Fixed
+- Settings showed the word "null" under Stores once every switched-on store had site access (since rc.15).
+
 ## [2.0.0-rc.17] — 2026-12-23
 ### Changed
 - Free Games tab: claimed games, and games already in your library, move from **Free now** to a collapsed **Done** section, newest first.

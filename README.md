@@ -55,23 +55,25 @@ A browser extension for **Chrome** and **Firefox** (desktop and Android) that fi
 
 ## Install
 
-Build the two packages (Node 18+ and `zip` required):
+### From the browser's store (recommended)
+Chrome Web Store and Firefox Add-ons: links will be added here once the listings are approved. Store installs update automatically.
 
-```sh
-npm run build
-# → dist/chrome, dist/firefox and a zip for each
-```
+### From a GitHub release
+Each [release](https://github.com/BL4CKZ375U/free-game-claimer/releases) has a zip for each browser.
 
-### Chrome, Edge, Brave, Opera
-1. Unzip `free-game-claimer-chrome-<version>.zip` (or use `dist/chrome`).
+**Chrome, Edge, Brave, Opera**
+1. Unzip `free-game-claimer-chrome-<version>.zip`.
 2. Open `chrome://extensions` and turn on **Developer mode** (top-right).
 3. Click **Load unpacked** and select the unzipped folder.
 4. Pin the extension and open it.
 
-### Firefox (140 or newer; Firefox for Android 142 or newer)
-* **Quick test:** open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → select the zip. It's removed again when Firefox restarts.
-* **Permanent install:** Firefox only installs signed add-ons for good. Signing is free. Create an account on addons.mozilla.org, change `gecko.id` in `tools/build.mjs` to something unique (e.g. `free-game-claimer@yourname`), rebuild, and upload the zip as **"On your own"** (unlisted). Mozilla returns a signed `.xpi` that installs normally.
+**Firefox (140 or newer; Firefox for Android 142 or newer)**
+* **Permanent install:** use the Firefox Add-ons listing. Firefox only installs add-ons signed by Mozilla for good.
+* **Quick test:** open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → select `free-game-claimer-firefox-<version>.zip`. It's removed again when Firefox restarts.
 * Firefox Developer Edition and Nightly can also install the unsigned zip after setting `xpinstall.signatures.required` to `false` in `about:config`.
+
+### Build it yourself
+Node 22: `npm ci && npm run build` writes `dist/chrome`, `dist/firefox` and a zip for each.
 
 If the popup says a store **needs access to its website**, click **Allow** (or **Allow all**, which asks once for every store still waiting).
 
@@ -144,6 +146,14 @@ Node 22. `npm ci` installs the dev tools: ESLint, TypeScript (type checking only
 The first time, Playwright needs its Chromium: `npx playwright install chromium`.
 Scenarios run three at a time (`FGC_TEST_JOBS=1` for one at a time). A scenario that fails while others run gets one more run, alone, and the summary names it, so flakiness is never hidden.
 GitHub Actions runs `npm run check` steps on every push and pull request.
+
+## Releasing
+
+A tag push (`git tag v2.0.0 && git push origin v2.0.0`) runs every check, creates the GitHub release with both zips, and submits the version to the Chrome Web Store and Firefox Add-ons. Setup and details: [docs/PUBLISHING.md](docs/PUBLISHING.md). Store texts and images: [docs/STORE-LISTING.md](docs/STORE-LISTING.md), [docs/store/](docs/store/).
+
+## License
+
+[MIT](LICENSE).
 
 ## Credits
 

@@ -637,7 +637,7 @@ function renderSettings() {
 
   $('settingsRoot').replaceChildren(
     el('h2', { text: 'Stores' }),
-    allowBox('banner allow-settings'),
+    allowBox('banner allow-settings') || '', // nothing (not the text "null") when all stores have access
     el('div', { class: 'group-box' }, ...storeRows),
 
     el('h2', { text: 'Schedule' }),

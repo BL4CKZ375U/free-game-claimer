@@ -1,6 +1,6 @@
 {
   "name": "free-game-claimer",
-  "version": "2.0.0-rc.17",
+  "version": "2.0.0-rc.18",
   "private": true,
   "description": "Browser extension (Chrome + Firefox) that automatically claims free game giveaways.",
   "type": "module",
@@ -11,16 +11,24 @@
     "test": "node tests/run.cjs",
     "lint": "eslint .",
     "typecheck": "tsc -p .",
-    "check": "npm run build && npm run lint && npm run typecheck && npm run lint:firefox && npm test"
+    "check": "npm run build && npm run lint && npm run typecheck && npm run lint:firefox && npm test",
+    "store-assets": "node tools/store-assets.cjs",
+    "release-notes": "node tools/release-notes.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/chrome": "^0.3.10",
     "@types/firefox-webext-browser": "^143.0.1",
+    "chrome-webstore-upload-cli": "4.0.2",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
     "playwright": "1.63.0",
     "typescript": "^7.1.2",
     "web-ext": "^10.10.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BL4CKZ375U/free-game-claimer"
   }
 }

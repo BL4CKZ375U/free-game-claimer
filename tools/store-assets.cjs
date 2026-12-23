@@ -1,0 +1,148 @@
+// Renders the store images from the real popup, with made-up games (no store artwork):
+//   docs/store/screenshot-1..4.png  1280x800 (Chrome Web Store and addons.mozilla.org)
+//   docs/store/promo-small.png      440x280 (Chrome Web Store small promo tile)
+// Usage: npm run build && node tools/store-assets.cjs
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const { ROOT, WORK, testBuild, launchOptions } = require('../tests/helpers.cjs');
+
+const OUT = path.join(ROOT, 'docs', 'store');
+const DAY = 86_400_000;
+const now = Date.now();
+
+// Simple generated cover art: sky, sun, two hills. The popup shows https images from the
+// stores' image hosts only, so the art is served from a mocked one (nothing is fetched).
+const ART = new Map();
+const art = (sky1, sky2, sun) => {
+  const url = `https://cdn1.epicgames.com/fgc-store-assets/${ART.size}.svg`;
+  ART.set(url, `<svg xmlns="http://www.w3.org/2000/svg" width="460" height="215" viewBox="0 0 460 215">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky1}"/><stop offset="1" stop-color="${sky2}"/></linearGradient></defs>
+  <rect width="460" height="215" fill="url(#g)"/><circle cx="330" cy="80" r="36" fill="${sun}"/>
+  <path d="M0 215 L120 110 L210 180 L300 120 L460 215 Z" fill="#0d1117" opacity=".55"/>
+  <path d="M0 215 L80 160 L170 200 L260 150 L460 215 Z" fill="#0d1117" opacity=".8"/></svg>`);
+  return url;
+};
+
+const g = (store, id, title, extra) => ({
+  key: `${store}:${id}`, store, id, title, url: `https://example.invalid/${id}`, status: 'available', ...extra,
+});
+const games = {
+  epic: [
+    g('epic', 'hollow-lantern', 'Hollow Lantern', { image: art('#1d3557', '#457b9d', '#f4a261'), endDate: new Date(now + 6 * DAY).toISOString(), description: 'Explore a drowned city by lantern light.', firstSeen: now - 3600_000 }),
+    g('epic', 'starfall-tactics', 'Starfall Tactics', { image: art('#2b2d42', '#8d99ae', '#edf2f4'), endDate: new Date(now + 6 * DAY).toISOString(), description: 'Turn-based skirmishes across a shattered moon.' }),
+    g('epic', 'neon-drift', 'Neon Drift', { image: art('#3c1642', '#086375', '#1dd3b0'), status: 'upcoming', startDate: new Date(now + 6 * DAY).toISOString(), endDate: new Date(now + 13 * DAY).toISOString(), description: 'Arcade racing through a city that never sleeps.' }),
+  ],
+  steam: [g('steam', '1234', 'Pixel Orchard', { image: art('#5f0f40', '#9a031e', '#fcd581'), description: 'Cozy farming and puzzles.', reviews: { total: 812, positive: 91 } })],
+  gog: [g('gog', 'giveaway:quiet_harbor', 'Quiet Harbor', { image: art('#0b3d2e', '#2d6a4f', '#d8f3dc'), endDate: new Date(now + 2 * DAY).toISOString(), description: 'A fishing village mystery told over seven tides.' })],
+  indiegala: [g('indiegala', 'lantern-keeper', 'Lantern Keeper', { image: art('#3d2c8d', '#916bbf', '#ffd6a5'), description: 'A small puzzle game about keeping the lights on.' })],
+  fab: [g('fab', 'stylized-forest-kit', 'Stylized Forest Kit', { image: art('#1b4332', '#52b788', '#fefae0'), endDate: new Date(now + 9 * DAY).toISOString(), description: 'Trees, rocks and foliage for Unreal Engine.' })],
+};
+const claimedAt = (d) => now - d * DAY;
+const claimed = {
+  'gog:giveaway:quiet_harbor': { key: 'gog:giveaway:quiet_harbor', store: 'gog', title: 'Quiet Harbor', how: 'claimed', at: claimedAt(0.1), image: games.gog[0].image, url: 'https://example.invalid/q' },
+  'indiegala:lantern-keeper': { key: 'indiegala:lantern-keeper', store: 'indiegala', title: 'Lantern Keeper', how: 'claimed', at: claimedAt(0.1), image: games.indiegala[0].image, url: 'https://example.invalid/l' },
+  'steam:1234': { key: 'steam:1234', store: 'steam', title: 'Pixel Orchard', how: 'claimed', at: claimedAt(0.09), image: games.steam[0].image, url: 'https://example.invalid/p' },
+  'epic:ember-road': { key: 'epic:ember-road', store: 'epic', title: 'Ember Road', how: 'claimed', at: claimedAt(8), image: art('#370617', '#d00000', '#ffba08'), url: 'https://example.invalid/e' },
+  'epic:paper-moons': { key: 'epic:paper-moons', store: 'epic', title: 'Paper Moons', how: 'claimed', at: claimedAt(15), image: art('#03045e', '#0077b6', '#caf0f8'), url: 'https://example.invalid/m' },
+  'fab:rocks': { key: 'fab:rocks', store: 'fab', title: 'Desert Rock Pack', how: 'claimed', at: claimedAt(16), image: art('#7f5539', '#ddb892', '#fefae0'), url: 'https://example.invalid/r' },
+};
+const ok = (at) => ({ status: 'ok', message: '', at });
+const storeStatus = { epic: ok(now), steam: ok(now), gog: ok(now), indiegala: ok(now), fab: ok(now) };
+
+const scenes = [
+  { file: 'screenshot-1.png', tab: 'games', title: 'Every free game, in one list', text: 'Epic, Steam, GOG, IndieGala, Prime Gaming and Fab giveaways, found for you and claimed with the logins already in your browser.' },
+  { file: 'screenshot-2.png', tab: 'games', running: true, title: 'Claims them while you work', text: 'Checks on a schedule, claims one game at a time with sensible pauses, and asks for you only when a store needs a login or a security check.' },
+  { file: 'screenshot-3.png', tab: 'history', title: 'Every claim, on record', text: 'A searchable history of what was claimed and when. Export it as CSV whenever you like.' },
+  { file: 'screenshot-4.png', tab: 'settings', title: 'Private by design', text: 'No account, no servers, no tracking. Your logins and your library never leave your browser.' },
+];
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const ext = testBuild('ext-store-assets');
+  const profile = path.join(WORK, 'profile-store-assets');
+  fs.rmSync(profile, { recursive: true, force: true });
+  const ctx = await chromium.launchPersistentContext(profile, { ...launchOptions(ext), deviceScaleFactor: 2 });
+  await ctx.route(/^https?:/, (r) => {
+    const svg = ART.get(r.request().url());
+    return svg ? r.fulfill({ contentType: 'image/svg+xml', body: svg }) : r.fulfill({ status: 404, body: '' });
+  });
+  let [sw] = ctx.serviceWorkers();
+  if (!sw) sw = await ctx.waitForEvent('serviceworker');
+  const id = new URL(sw.url()).host;
+  for (let i = 0; i < 50; i++) {
+    const { settings } = await sw.evaluate(() => chrome.storage.local.get('settings'));
+    if (settings) break;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+
+  const shots = [];
+  for (const scene of scenes) {
+    await sw.evaluate(async ({ games, claimed, storeStatus, running }) => {
+      await chrome.alarms.clearAll();
+      await chrome.alarms.create('fgc-check', { delayInMinutes: 360 });
+      const { settings } = await chrome.storage.local.get('settings');
+      for (const k of Object.keys(settings.stores)) settings.stores[k] = ['epic', 'steam', 'gog', 'indiegala', 'fab'].includes(k);
+      settings.welcomeDone = true;
+      await chrome.storage.local.set({
+        settings, games, claimed, storeStatus, attempts: {}, ignored: {}, codes: [], log: [], seen: {},
+        lastRun: { at: Date.now() - 120_000, trigger: 'scheduled', claimed: 3 },
+        running: running ? { startedAt: Date.now() - 200_000, message: 'Waiting…', waitUntil: Date.now() + 41_500, waitFor: 'the next Epic claim' } : null,
+      });
+    }, {
+      games: scene.running ? { ...games, epic: games.epic } : games,
+      // During a check: the Steam/GOG/IndieGala claims just happened; Epic is pausing.
+      claimed: scene.running
+        ? Object.fromEntries(Object.entries(claimed).map(([k, c]) => [k, c.at > now - DAY ? { ...c, at: now - 60_000 } : c]))
+        : { ...claimed, 'epic:hollow-lantern': { key: 'epic:hollow-lantern', store: 'epic', title: 'Hollow Lantern', how: 'claimed', at: now - 3_000_000, image: games.epic[0].image } },
+      storeStatus,
+      running: !!scene.running,
+    });
+    const page = await ctx.newPage();
+    await page.setViewportSize({ width: 400, height: 600 });
+    await page.goto(`chrome-extension://${id}/popup/popup.html`);
+    await page.waitForTimeout(600);
+    await page.click(`.tabs button[data-tab="${scene.tab}"]`);
+    await page.waitForTimeout(500);
+    const png = await page.screenshot({ type: 'png' });
+    shots.push({ scene, data: png.toString('base64') });
+    await page.close();
+  }
+
+  // Compose: headline on the left, the popup on the right, on the extension's dark theme.
+  const iconData = fs.readFileSync(path.join(ROOT, 'src', 'icons', 'icon-128.png')).toString('base64');
+  // Composed at exactly 1280x800 / 440x280 (the stores' sizes): a 1x browser.
+  const plain = await chromium.launch();
+  const canvas = await (await plain.newContext({ deviceScaleFactor: 1 })).newPage();
+  const font = `font-family: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;`;
+  for (const { scene, data } of shots) {
+    await canvas.setViewportSize({ width: 1280, height: 800 });
+    await canvas.setContent(`<!doctype html><html><body style="margin:0;width:1280px;height:800px;overflow:hidden;${font}
+      background: radial-gradient(1200px 700px at 80% 30%, #16331f 0%, #0b0f14 60%); color:#e8edf2; display:flex; align-items:center;">
+      <div style="width:560px;padding:0 40px 0 90px;">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:34px;">
+          <img src="data:image/png;base64,${iconData}" style="width:52px;height:52px;border-radius:12px">
+          <span style="font-size:22px;font-weight:650;letter-spacing:.2px">Free Game Claimer</span></div>
+        <div style="font-size:46px;font-weight:750;line-height:1.12;margin-bottom:22px">${scene.title}</div>
+        <div style="font-size:21px;line-height:1.5;color:#aab6c3">${scene.text}</div>
+      </div>
+      <div style="flex:1;display:flex;justify-content:center;">
+        <img src="data:image/png;base64,${data}" style="width:400px;height:600px;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 1px #253041;">
+      </div></body></html>`);
+    await canvas.screenshot({ path: path.join(OUT, scene.file) });
+    console.log('wrote', path.join('docs', 'store', scene.file));
+  }
+
+  await canvas.setViewportSize({ width: 440, height: 280 });
+  await canvas.setContent(`<!doctype html><html><body style="margin:0;width:440px;height:280px;overflow:hidden;${font}
+    background: radial-gradient(500px 300px at 70% 20%, #1d4a31 0%, #0b0f14 70%); color:#e8edf2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;">
+    <img src="data:image/png;base64,${iconData}" style="width:84px;height:84px;border-radius:18px">
+    <div style="font-size:30px;font-weight:750">Free Game Claimer</div>
+    <div style="font-size:15px;color:#aab6c3">Free games, claimed for you. Privately.</div></body></html>`);
+  await canvas.screenshot({ path: path.join(OUT, 'promo-small.png') });
+  console.log('wrote', path.join('docs', 'store', 'promo-small.png'));
+
+  await plain.close();
+  await ctx.close();
+  fs.rmSync(profile, { recursive: true, force: true });
+})().catch((e) => { console.error(e); process.exit(1); });

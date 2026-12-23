@@ -1,0 +1,82 @@
+# Store listing texts
+
+Paste these into the Chrome Web Store dashboard and addons.mozilla.org (AMO). Images are in [docs/store/](store/), made with `npm run store-assets`.
+
+## Name
+
+Free Game Claimer
+
+## Short description
+
+Chrome uses the manifest's description (at most 132 characters). AMO calls it the summary (at most 250 characters):
+
+> Finds and claims free games on Epic, Steam, GOG, IndieGala, Prime Gaming and Fab using the logins already in your browser.
+
+## Long description
+
+> Never miss a free game again. Free Game Claimer checks the stores you use for giveaways, and claims them into your own account with the logins already in your browser.
+>
+> **Stores**
+> • Epic Games Store: the weekly free games, 100%-off sales, and optionally the weekly mobile games
+> • Steam: free-to-keep games and DLC
+> • GOG: the homepage giveaway and 100%-off games
+> • IndieGala: freebies
+> • Prime Gaming: games for Prime members, with codes you can redeem on GOG
+> • Fab: the limited-time free Unreal Engine assets
+> • Other stores (Ubisoft, itch.io, Battle.net, EA): listed for you to claim yourself
+>
+> **How it works**
+> • Checks on a schedule you choose (every few hours, daily, at browser start, or only when you click).
+> • Claims one game at a time in a background tab, with pauses between claims so stores don't flag your account.
+> • Asks for you only when needed: a login, a security check, or a licence agreement you haven't accepted.
+> • Never confirms a checkout that asks for money.
+> • Claimed games move to a Done list, and a searchable history keeps every claim. Export it as CSV.
+>
+> **Private by design**
+> • No account, no servers, no analytics, no tracking.
+> • Your logins, cookies and library never leave your browser. The extension talks only to the stores themselves.
+> • Site access is asked for per store, and only for the stores you switch on.
+> • Open source (MIT): github.com/BL4CKZ375U/free-game-claimer
+>
+> Free Game Claimer is not affiliated with Epic Games, Valve, GOG, IndieGala, Amazon or Fab.
+
+## Category
+
+- Chrome Web Store: **Entertainment**, or the closest match the dashboard offers.
+- AMO: **Games & Entertainment**.
+
+## Links
+
+- Homepage and support: https://github.com/BL4CKZ375U/free-game-claimer
+- Bug reports: https://github.com/BL4CKZ375U/free-game-claimer/issues
+- Privacy policy: https://github.com/BL4CKZ375U/free-game-claimer/blob/main/PRIVACY.md
+
+## Chrome Web Store: Privacy practices tab
+
+**Single purpose**
+
+> Finds free game giveaways on the game stores the user switches on, and claims them into the user's own store accounts.
+
+**Permission justifications**
+
+| Permission | Justification |
+|---|---|
+| `alarms` | Runs the giveaway check on the schedule the user picks (for example every 6 hours). |
+| `storage` | Keeps the user's settings, the list of current giveaways and the claim history on the device. |
+| `notifications` | Tells the user when games were claimed, or when a store needs them to log in or solve a security check. |
+| `scripting` | Runs the claim script for a store in the background tab the extension opened for that claim, and nowhere else. |
+| Host permissions | Only the game stores' own sites, to read their giveaway lists and claim with the user's existing login. Epic and Steam are requested at install. Every other store is optional, requested only when the user switches it on. |
+
+**Remote code:** No. All code is in the package. Nothing is downloaded or evaluated.
+
+**Data usage:** don't tick any "collects" box. The extension collects and sends no user data. It reads the store pages in the user's own session, and that data stays on the device.
+
+Certify all three statements: data isn't sold, isn't used for unrelated purposes, and isn't used for creditworthiness.
+
+## AMO: extra fields
+
+- **License:** MIT.
+- **Privacy policy:** paste the text of PRIVACY.md.
+- **Notes to reviewer:** the release workflow sends these with every version (see `tools/amo-metadata.mjs`). For the first manual upload, paste:
+
+  > Source: https://github.com/BL4CKZ375U/free-game-claimer. The files aren't bundled, minified or transpiled: they're the files in src/, copied by tools/build.mjs, which also writes the manifest. Build with Node 22: `npm ci && npm run build`; the output is in dist/firefox. Store scripts run only in tabs the extension opened for a claim. Nothing is sent anywhere but the stores themselves; see PRIVACY.md.

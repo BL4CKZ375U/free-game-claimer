@@ -68,6 +68,7 @@ const base = {
   version: coreVersion,
   description:
     'Finds and claims free games on Epic, Steam, GOG, IndieGala, Prime Gaming and Fab using the logins already in your browser.',
+  homepage_url: 'https://github.com/BL4CKZ375U/free-game-claimer',
   icons: { 16: 'icons/icon-16.png', 32: 'icons/icon-32.png', 48: 'icons/icon-48.png', 128: 'icons/icon-128.png' },
   action: {
     default_popup: 'popup/popup.html',
@@ -92,7 +93,8 @@ const targets = {
     background: { scripts: ['background.js'], type: 'module' },
     browser_specific_settings: {
       gecko: {
-        id: 'free-game-claimer@example.org',
+        // Permanent: Firefox and addons.mozilla.org identify the add-on by this. Never change it.
+        id: 'free-game-claimer@bl4ckz375u.github.io',
         strict_min_version: '140.0',
         data_collection_permissions: { required: ['none'] },
       },

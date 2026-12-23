@@ -77,6 +77,17 @@ const check = (name, ok, detail = '') => {
   const n = (t) => Number((t.match(/Waiting (\d+) s/) || [])[1]);
   check('The pause counts down', n(a) > n(b) && n(b) > 0 && /before the next Epic claim/.test(b), `${a.trim()} → ${b.trim()}`);
 
+  // With every switched-on store allowed, Settings shows no stray text (rc.15 showed "null").
+  await sw.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get('settings');
+    for (const k of Object.keys(settings.stores)) settings.stores[k] = k === 'epic' || k === 'steam';
+    await chrome.storage.local.set({ settings });
+  });
+  await page.waitForTimeout(700);
+  await page.click('.tabs button[data-tab="settings"]');
+  const settingsText = await page.locator('#settingsRoot').evaluate((r) => [...r.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(''));
+  check('Settings shows no stray "null"', !/null/.test(settingsText), JSON.stringify(settingsText));
+
   // "Done": claimed and already-owned games leave "Free now" for a collapsed Done section.
   const game = (id, extra = {}) => ({
     key: `epic:${id}`, store: 'epic', id, title: id.replace(/-/g, ' '), url: `https://store.epicgames.com/en-US/p/${id}`,

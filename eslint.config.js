@@ -27,7 +27,7 @@ export default [
     languageOptions: { sourceType: 'module', globals: { ...globals.node } },
   },
   {
-    files: ['tests/**/*.cjs'],
+    files: ['tests/**/*.cjs', 'tools/**/*.cjs'],
     languageOptions: { sourceType: 'commonjs', globals: { ...globals.node, ...globals.browser, chrome: 'readonly' } },
   },
   {
@@ -49,7 +49,7 @@ export default [
   },
   {
     // Test pages are mock HTML written by the tests themselves.
-    files: ['tests/**/*.cjs'],
+    files: ['tests/**/*.cjs', 'tools/**/*.cjs'],
     rules: { 'no-restricted-properties': 'off' },
   },
 ];

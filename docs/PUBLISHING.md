@@ -1,0 +1,76 @@
+# Publishing
+
+A release is one tag push. GitHub Actions then runs every check, creates the GitHub release with both zips, and submits the new version to the Chrome Web Store and to addons.mozilla.org (AMO). Both stores review a version before users get it: usually hours to a few days.
+
+Before the first automatic release, each store needs a one-time setup.
+
+## What a release produces
+
+| Where | What | Who it's for |
+|---|---|---|
+| GitHub release | `free-game-claimer-chrome-<version>.zip` | Chrome, Edge, Brave and other Chromium browsers. Unzip it, then go to `chrome://extensions`, turn on Developer mode and click **Load unpacked**. This zip is also the Chrome Web Store upload. |
+| GitHub release | `free-game-claimer-firefox-<version>.zip` | Firefox: load it temporarily from `about:debugging`. A permanent install needs Mozilla's signature, so most people should install from AMO. |
+| Chrome Web Store | the same Chrome zip, after Google's review | Everyone on Chrome, with automatic updates |
+| AMO | the same Firefox files, signed by Mozilla after review | Everyone on Firefox, with automatic updates |
+
+Release candidates (`-rc.N`) get a GitHub pre-release only. The stores accept numeric versions only (`2.0.0`), so only final versions are sent to them.
+
+## One-time setup: Chrome Web Store
+
+1. **Create the listing by hand, once.** The store's API can only update an item that already exists.
+   1. In the [developer dashboard](https://chrome.google.com/webstore/devconsole), click **New item** and upload `free-game-claimer-chrome-<version>.zip` from a GitHub release (or from `npm run build`).
+   2. Fill in the **Store listing** and **Privacy practices** tabs from [STORE-LISTING.md](STORE-LISTING.md), with the images in [docs/store/](store/).
+   3. Submit it for review.
+2. **Note two IDs.**
+   - The **extension ID**: the 32-letter ID on the item's page in the dashboard.
+   - Your **publisher ID**: it's in the dashboard's address, or on its account page.
+3. **Create API access.** Follow [chrome-webstore-upload-keys](https://github.com/fregante/chrome-webstore-upload-keys) to get a **client ID**, a **client secret** and a **refresh token**. It takes about 10 minutes: you create a Google Cloud project, enable the Chrome Web Store API and create an OAuth client.
+4. **Save them as GitHub secrets.** In the repo, go to **Settings → Secrets and variables → Actions → New repository secret**:
+
+   | Secret | Value |
+   |---|---|
+   | `CWS_EXTENSION_ID` | the extension ID |
+   | `CWS_PUBLISHER_ID` | your publisher ID |
+   | `CWS_CLIENT_ID` | the OAuth client ID |
+   | `CWS_CLIENT_SECRET` | the OAuth client secret |
+   | `CWS_REFRESH_TOKEN` | the refresh token |
+
+## One-time setup: Firefox (addons.mozilla.org)
+
+1. **Create a developer account.** Sign in at [addons.mozilla.org](https://addons.mozilla.org/developers/) with a Mozilla account, and accept the developer agreement.
+2. **Submit the first version by hand.**
+   1. Go to **Submit a New Add-on → On this site**.
+   2. Upload `free-game-claimer-firefox-<version>.zip`.
+   3. AMO may ask for source code. Answer **No**: nothing is minified or bundled.
+   4. Fill in the listing from [STORE-LISTING.md](STORE-LISTING.md): summary, description, category, MIT license and privacy policy. Add the screenshots from [docs/store/](store/).
+   5. The add-on's ID comes from the manifest: `free-game-claimer@bl4ckz375u.github.io`. It's permanent, so it must never change.
+3. **Create API keys.** In the Developer Hub, go to **Tools → Manage API Keys** ([direct link](https://addons.mozilla.org/developers/addon/api/key/)) and generate credentials.
+4. **Save them as GitHub secrets:**
+
+   | Secret | Value |
+   |---|---|
+   | `AMO_API_KEY` | the **JWT issuer** (looks like `user:12345:678`) |
+   | `AMO_API_SECRET` | the **JWT secret** |
+
+Until a store's secrets are set, the release workflow skips that store with a notice. The GitHub release is still made.
+
+## Releasing a version
+
+1. Make sure `CHANGELOG.md` has a section for the version, and that `package.json` has the version. The usual versioning rules apply.
+2. Commit and push to `main`, and wait for CI to pass.
+3. Tag and push the tag:
+
+   ```sh
+   git tag v2.0.0
+   git push origin v2.0.0
+   ```
+4. Watch **Actions → Release**. It runs the checks (about 5 minutes), creates the release, then submits to both stores.
+5. Each store emails you when its review is done. Users get the update automatically after that.
+
+If a store step fails, for example because a secret was wrong, fix the cause and run **Actions → Release → Run workflow** with the same tag. That reruns the checks and the store submissions; the GitHub release is kept and its files are replaced.
+
+## Notes
+
+- **Store reviews:** the extension automates actions on other companies' sites, with the user's own logins. Reviewers may ask about it. The [privacy policy](../PRIVACY.md) and the permission justifications explain what it does. Each store's own terms are the user's responsibility; the README says so.
+- **Versions only go up:** both stores refuse a version number they've seen before, so a re-released fix needs a new version (`2.0.1`).
+- **Never change the Firefox add-on ID.** AMO and Firefox identify the add-on by it, and a new ID would be a separate add-on with no automatic updates for existing users.

@@ -1,0 +1,155 @@
+# Release: runs when a version tag (v2.0.0, v2.0.1-rc.1, …) is pushed.
+#  1. Checks that the tag matches package.json and that CHANGELOG.md has its section.
+#  2. Runs every check (build, ESLint, types, Mozilla's linter, all tests).
+#  3. Creates the GitHub release with both zips and the changelog section as notes.
+#  4. For a final version (no "-rc.N"), submits it to the Chrome Web Store and to
+#     addons.mozilla.org. Each store step is skipped, with a notice, until its
+#     secrets are set up (see docs/PUBLISHING.md). Both stores review it before users get it.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to release again, e.g. v2.0.0 (re-runs the checks and the store submissions)'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # create the GitHub release
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Tag matches package.json
+        id: version
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG does not match package.json version $version (expected v$version)"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          case "$version" in *-*) echo "prerelease=true" >> "$GITHUB_OUTPUT" ;; *) echo "prerelease=false" >> "$GITHUB_OUTPUT" ;; esac
+
+      - run: npm ci
+      - run: npm run build
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run lint:firefox
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+
+      - name: Release notes from CHANGELOG.md
+        run: node tools/release-notes.mjs "${{ steps.version.outputs.version }}" > release-notes.md
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.version.outputs.version }}
+          VERSION: ${{ steps.version.outputs.version }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        run: |
+          flags=()
+          [ "$PRERELEASE" = "true" ] && flags+=(--prerelease)
+          files=(dist/free-game-claimer-chrome-$VERSION.zip dist/free-game-claimer-firefox-$VERSION.zip)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${files[@]}" --clobber
+          else
+            gh release create "$TAG" "${files[@]}" --title "Free Game Claimer $VERSION" --notes-file release-notes.md "${flags[@]}" --verify-tag
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: |
+            dist/
+            release-notes.md
+          retention-days: 7
+
+  chrome-web-store:
+    needs: build
+    if: needs.build.outputs.prerelease == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+      PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+      CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+      CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+      REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+      - name: Upload and submit for review
+        run: |
+          if [ -z "$EXTENSION_ID" ] || [ -z "$PUBLISHER_ID" ] || [ -z "$CLIENT_ID" ] || [ -z "$CLIENT_SECRET" ] || [ -z "$REFRESH_TOKEN" ]; then
+            echo "::notice::Chrome Web Store secrets are not set: skipped. See docs/PUBLISHING.md."
+            exit 0
+          fi
+          npm ci
+          npx chrome-webstore-upload --source "dist/free-game-claimer-chrome-${{ needs.build.outputs.version }}.zip"
+
+  firefox-add-ons:
+    needs: build
+    if: needs.build.outputs.prerelease == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AMO_API_KEY: ${{ secrets.AMO_API_KEY }}
+      AMO_API_SECRET: ${{ secrets.AMO_API_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+      - name: Submit for review on addons.mozilla.org
+        run: |
+          if [ -z "$AMO_API_KEY" ] || [ -z "$AMO_API_SECRET" ]; then
+            echo "::notice::addons.mozilla.org secrets are not set: skipped. See docs/PUBLISHING.md."
+            exit 0
+          fi
+          npm ci
+          node tools/amo-metadata.mjs release-notes.md > amo-metadata.json
+          # Listed: Mozilla reviews it, then Firefox users get the update automatically.
+          # --approval-timeout 0: submit and finish, without waiting for the review.
+          npx web-ext sign --channel listed --source-dir dist/firefox \
+            --api-key "$AMO_API_KEY" --api-secret "$AMO_API_SECRET" \
+            --amo-metadata amo-metadata.json --approval-timeout 0
