@@ -97,7 +97,17 @@ const SAVED = {
   install(path.join(src, 'dist', 'chrome'));
   const { ctx, sw, id } = await open(profile);
   const oldManifest = await sw.evaluate(() => chrome.runtime.getManifest().version_name || chrome.runtime.getManifest().version);
+  // On install the old version saves its default settings: wait for that first, or it can
+  // land after the user's data below and replace their settings (a race only a test hits).
+  for (let i = 0; i < 40; i++) {
+    if ((await sw.evaluate(() => chrome.storage.local.get('settings'))).settings) break;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  await new Promise((r) => setTimeout(r, 1000));
   await sw.evaluate((data) => chrome.storage.local.set(data), SAVED);
+  await new Promise((r) => setTimeout(r, 1000));
+  const seeded = await sw.evaluate(() => chrome.storage.local.get('settings'));
+  if (seeded.settings?.dailyHour !== SAVED.settings.dailyHour) throw new Error('setup: the old version overwrote the saved settings');
 
   await ctx.close();
 
