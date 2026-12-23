@@ -6,7 +6,7 @@ What's left to do, so the owner and contributors can follow along. Finished work
 
 - [x] Chrome Web Store: resubmit 2.0.1 (2.0.0 was rejected for keyword lists in the description)
 - [ ] Chrome Web Store: wait for the review of 2.0.1, then share the listing link
-- [ ] Firefox Add-ons: create an account, submit 2.0.1 by hand ([PUBLISHING.md](PUBLISHING.md))
+- [x] Firefox Add-ons: create an account, submit 2.0.1 by hand ([PUBLISHING.md](PUBLISHING.md))
 - [ ] GitHub release `v2.0.1`: Actions → Release → Run workflow, **before** saving any store API keys
 - [ ] Save the store API keys as repo secrets, so releases from 2.0.2 on reach the stores automatically
 
