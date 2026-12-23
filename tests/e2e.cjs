@@ -310,6 +310,22 @@ const scenarios = {
     },
   },
 
+  // The claim tab's first load is cancelled and the tab is left blank (what a slow
+  // machine can do): the extension sends it to the store again and claims.
+  blanktab: {
+    stores: ['steam'],
+    async routes(ctx, st) { await scenarios.steam.routes(ctx, st); },
+    during(ctx, st) {
+      ctx.on('response', (r) => {
+        if (st.blanked || r.request().resourceType() !== 'document' || !/\/app\/1234/.test(r.url())) return;
+        st.blanked = true;
+        const page = r.frame().page();
+        page.goto('about:blank').catch(() => {});
+      });
+    },
+    expect: (s, st) => st.blanked && s.claimed['steam:1234']?.how === 'claimed',
+  },
+
   fabpaid: {
     stores: ['fab'],
     async routes(ctx, st) { await fabRoutes(ctx, st, { paid: true }); },
@@ -469,7 +485,10 @@ if (scenario === '--list') {
     if (process.env.FGC_DEBUG) console.log('sw:', m.type(), m.text());
   });
   if (process.env.FGC_DEBUG) {
+    ctx.on('requestfailed', (r) => console.log('requestfailed:', r.resourceType(), r.url().slice(0, 100), r.failure()?.errorText));
+    ctx.on('response', (r) => { if (r.request().resourceType() === 'document') console.log('document:', r.status(), r.url().slice(0, 100)); });
     ctx.on('page', (p) => {
+      p.on('framenavigated', (f) => { if (f === p.mainFrame()) console.log('navigated:', f.url().slice(0, 100)); });
       p.on('console', (m) => console.log('page:', p.url().slice(0, 60), m.type(), m.text()));
       p.on('pageerror', (e) => console.log('pageerror:', p.url().slice(0, 60), e.message));
     });
@@ -489,8 +508,7 @@ if (scenario === '--list') {
     await chrome.alarms.clear('fgc-soon');
   }, { stores: sc.stores, extra: sc.settings || {} });
 
-  // Tell tests/run.cjs the browser is up, so it can launch the next one: browsers
-  // launched at the same moment sometimes can't script their tabs (headless quirk).
+  // Tell tests/run.cjs the browser is up, so it can launch the next one.
   console.log('fgc:launched');
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`popup: ${e.message}`));

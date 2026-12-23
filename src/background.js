@@ -129,6 +129,8 @@ async function handleMessage(msg, sender) {
     case 'fgc:hello': {
       const task = await taskForSender(sender);
       if (!task) return null;
+      const p = pending.get(task.id);
+      if (p) p.hello = true; // checked in: the tab is on the store page (see runTask)
       // Only what the page script needs: no settings, other games, codes or history.
       return { id: task.id, store: task.store, mode: task.mode, item: task.item || null, data: task.data || null };
     }

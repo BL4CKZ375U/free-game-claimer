@@ -142,7 +142,7 @@ Node 22. `npm ci` installs the dev tools: ESLint, TypeScript (type checking only
 | `npm run check` | All of the above, in order |
 
 The first time, Playwright needs its Chromium: `npx playwright install chromium`.
-Scenarios run three at a time (`FGC_TEST_JOBS=1` for one at a time). Headless browsers running side by side sometimes leave a new tab that can't be scripted. A scenario that fails that way runs once more, alone, and the summary names it.
+Scenarios run three at a time (`FGC_TEST_JOBS=1` for one at a time). A scenario that fails while others run gets one more run, alone, and the summary names it, so flakiness is never hidden.
 GitHub Actions runs `npm run check` steps on every push and pull request.
 
 ## Credits

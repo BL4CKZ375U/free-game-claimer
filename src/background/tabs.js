@@ -120,7 +120,28 @@ export async function runTask(task, { timeout = 120_000 } = {}) {
   // Chrome can unload ("discard") background tabs to save memory (Memory Saver): a
   // claim tab must stay loaded while it works. Firefox may not support this; ignored then.
   api.tabs.update(tab.id, { autoDiscardable: false }).catch(() => {});
-  const reinject = setInterval(() => inject(tab.id, fullTask), 4000);
+  // The tab is created blank and then sent to the store. On a slow or busy machine the
+  // browser can finish the blank page after the store page started loading, which
+  // cancels it and leaves the tab blank. Until the page script has checked in, a tab
+  // that isn't loading and isn't on a store page (its address is hidden from the
+  // extension then) is sent to the store again, up to 3 times. After the check-in the
+  // tab is never redirected: logins and checkouts can take it elsewhere.
+  let resent = 0;
+  let sentAt = Date.now();
+  const reinject = setInterval(async () => {
+    const p = pending.get(fullTask.id);
+    if (p && !p.hello && resent < 3 && Date.now() - sentAt > 6000) {
+      const t = await api.tabs.get(tab.id).catch(() => null);
+      // Chrome reports such a tab as "unloaded" (or "complete"), never "loading".
+      if (t && t.status !== 'loading' && !t.url && !t.pendingUrl) {
+        resent++;
+        sentAt = Date.now();
+        api.tabs.update(tab.id, { url: task.url }).catch(() => {});
+        return;
+      }
+    }
+    inject(tab.id, fullTask);
+  }, 4000);
 
   const result = await new Promise((resolve) => {
     pending.set(fullTask.id, { resolve, deadline: Date.now() + timeout, tabId: tab.id, task: fullTask, attention: false });

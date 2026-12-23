@@ -12,9 +12,9 @@ const scenarios = only.length ? all.filter((s) => only.includes(s)) : all;
 const jobs = Math.max(1, Number(process.env.FGC_TEST_JOBS) || 3);
 const TIMEOUT_MS = 5 * 60_000;
 
-// One browser launch at a time: browsers launched at the same moment sometimes come up
-// unable to script their tabs (a headless-Chromium quirk), so each scenario starts its
-// browser only once the previous one has printed "fgc:launched" (or exited).
+// One browser launch at a time: each scenario starts its browser only once the previous
+// one has printed "fgc:launched" (or exited). Launching several at once loads the machine
+// enough to make timing-dependent results less reproducible.
 let launchLock = Promise.resolve();
 
 function run(name, file, args) {
@@ -50,15 +50,16 @@ function run(name, file, args) {
       const name = queue.shift();
       const r = await run(name, e2e, [name]);
       console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${name.padEnd(14)} ${String(r.secs).padStart(3)} s`);
+      if (!r.ok && process.env.FGC_TEST_VERBOSE) console.log(`\n===== first run of ${name} =====\n${r.out}`);
       results.push(r);
     }
   };
   await Promise.all(Array.from({ length: Math.min(jobs, scenarios.length) }, worker));
 
-  // Several browsers side by side sometimes leave a new tab that can't be scripted (a
-  // headless-Chromium quirk; it hasn't happened with one browser at a time). A scenario
-  // that failed that way gets one more run, alone. It only counts as passed if that
-  // run passes, and the summary names it.
+  // Safety net for timing under load: a scenario that failed while others ran gets one
+  // more run, alone. It only counts as passed if that run passes, and the summary names
+  // it, so a flaky scenario is never hidden. (The flakiness seen while building this
+  // runner was a real bug, a claim tab left blank; see CHANGELOG 2.0.0-rc.14.)
   const retried = [];
   if (jobs > 1) {
     for (const r of results.filter((x) => !x.ok)) {

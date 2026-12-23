@@ -7,10 +7,20 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.0.0-rc.14] — 2026-12-23
+### Fixed
+- A claim could hang until it timed out after 2 minutes, with its tab left blank.
+  - Cause: a claim tab is created blank and then sent to the store. On a slow or busy machine, the browser could finish loading the blank page after the store page had started loading, which cancelled the store page.
+  - Now, until the page script has checked in, a claim tab that isn't loading and isn't on a store page is sent to the store again, up to 3 times. After the check-in the tab is never redirected, so logins and checkouts work as before.
+  - Found by the new test suite on GitHub's slower machines. A new scenario (`blanktab`) recreates it.
+
+### Changed
+- Tests: the runner launches one browser at a time. A scenario that fails while others run gets one more run, alone, and the summary names it. GitHub runs scenarios three at a time again.
+- Corrected the rc.13 notes: the side-by-side test failures were this bug, not a quirk of the test browser.
+
 ## [2.0.0-rc.13] — 2026-12-23
 ### Added
-- The test suite is now part of the repo: 26 end-to-end scenarios against mocked store sites (no real store is contacted) and the security checks. Run it with `npm test`. Scenarios run three at a time, so a full run takes about 3 minutes (GitHub runs them one at a time).
-  - Headless browsers running side by side sometimes leave a new tab that can't be scripted. A scenario that fails that way is run once more, alone, and the summary names it.
+- The test suite is now part of the repo: 26 end-to-end scenarios against mocked store sites (no real store is contacted) and the security checks. Run it with `npm test`. Scenarios run three at a time, so a full run takes about 3 minutes.
 - GitHub Actions runs the build, ESLint, the type check, Mozilla's add-on linter and the tests on every push and pull request.
 - ESLint, with a rule that forbids building HTML from strings in the extension's code.
 - Type checking of the plain JavaScript (`npm run typecheck`), with declarations for the page-script helper and stored data in `src/types.d.ts`. They stay out of the built extension.
