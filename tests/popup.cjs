@@ -177,10 +177,14 @@ const check = (name, ok, detail = '') => {
   // "Report a problem": opens the empty GitHub form; nothing about the user in the link.
   await page.click('.tabs button[data-tab="history"]');
   await page.locator('details.log summary').click();
-  const [report] = await Promise.all([ctx.waitForEvent('page'), page.getByRole('button', { name: 'Report a problem' }).click()]);
-  const reportUrl = report.url();
+  await page.evaluate(() => {
+    window.__opened = [];
+    chrome.tabs.create = (o) => { window.__opened.push(o.url); return Promise.resolve({}); }; // no real site in tests
+  });
+  await page.getByRole('button', { name: 'Report a problem' }).click();
+  await page.waitForTimeout(300);
+  const reportUrl = (await page.evaluate(() => window.__opened)).join(' ');
   check('"Report a problem" opens the GitHub form with nothing added', reportUrl === 'https://github.com/BL4CKZ375U/free-game-claimer/issues/new?template=problem-report.yml', reportUrl);
-  await report.close();
 
   await ctx.close();
   fs.rmSync(profile, { recursive: true, force: true });
