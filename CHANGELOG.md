@@ -7,6 +7,28 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.0.1] — 2026-12-23
+
+Everything from 2.0.1-rc.1 to rc.4, tested live in Chrome. Their entries below have the details.
+
+### Added
+- **"Claim free games automatically?"** After a check that leaves free games waiting, the popup asks once, with **Turn on and claim now**, **Not now** (asks again in 3 days) and **Don't ask again**.
+- **Report a problem**: copies the diagnostics and opens an empty GitHub problem-report form. Nothing about you is put in the link.
+- **What's new**: after an update, one dismissible line links to the changelog.
+- **Send a test** notification under Settings → Notifications.
+- Epic's holiday-sale **Mystery game** shows under **Upcoming**.
+- A website with the privacy policy, support and changelog: https://bl4ckz375u.github.io/free-game-claimer/
+
+### Changed
+- New defaults for new installs: claiming automatically starts off (the popup offers it). Steam skips games with nudity or sexual content and games using generative AI, and includes DLC and soundtracks. GOG's marketing emails are turned off after a claim. Fab's licence agreement is accepted for you. Prime's GOG codes are kept for you to redeem. Existing installs keep their settings.
+- Settings order: Schedule, Notifications, Stores, Data. The "needs access" box shows once, at the top.
+- Store descriptions no longer list store names in a row (the Chrome Web Store rejected 2.0.0 for it).
+
+### Fixed
+- Epic checkout in all 16 of Epic's store languages, including reading the price in each, so a priced checkout is refused in any language.
+- A repeated notification pops up again instead of silently replacing the old one. A notification that can't be shown is logged.
+
+
 ## [2.0.1-rc.4] — 2026-12-23
 ### Changed
 - Store descriptions: the Chrome Web Store rejected 2.0.0 for "excessive keywords" (a list of store names in the description). The manifest description, the listing texts and the first screenshot's caption no longer list store names in a row; the long description names each store once, in a sentence about what it does there.
