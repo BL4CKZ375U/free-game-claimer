@@ -40,7 +40,7 @@ Every other background request is made **without cookies** (`credentials: 'omit'
    * There's no `eval` and there are no remote scripts.
 8. **Minimal permissions.**
    * Granted: `alarms`, `storage`, `notifications`, `scripting`, plus site access to Epic and Steam.
-   * Asked for only when you switch a store on: site access to the other stores.
+   * Asked for only after you switch a store on and click **Allow** / **Allow all**: site access to those stores, and nothing else.
    * Not requested: `tabs`, `cookies`, `webRequest`, `history`, `<all_urls>`, or access to any other site.
 9. **No web-accessible resources**, so websites can't detect or probe the extension.
 

@@ -71,9 +71,10 @@ function run(name, file, args) {
     }
   }
 
-  if (!only.length || only.includes('security')) {
-    const r = await run('security', path.join(__dirname, 'security.cjs'), []);
-    console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${'security'.padEnd(14)} ${String(r.secs).padStart(3)} s`);
+  for (const extra of ['security', 'popup']) {
+    if (only.length && !only.includes(extra)) continue;
+    const r = await run(extra, path.join(__dirname, `${extra}.cjs`), []);
+    console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${extra.padEnd(14)} ${String(r.secs).padStart(3)} s`);
     if (!r.ok || process.env.FGC_TEST_VERBOSE) console.log(r.out);
     results.push(r);
   }

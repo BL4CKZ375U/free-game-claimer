@@ -98,13 +98,37 @@ async function loadState() {
 const save = (intervalChanged = false) =>
   send({ type: 'fgc:saveSettings', settings: state.settings, intervalChanged });
 
-/** Asks for a store's site access. Must run straight from a click (no await before it). */
-function requestAccess(store) {
-  return api.permissions.request({ origins: originsFor(store) }).then((granted) => {
-    access[store] = granted;
+/** Stores that are switched on but have no site access yet. */
+const missingAccess = () => STORE_ORDER.filter((s) => state.settings.stores[s] && !access[s]);
+
+/**
+ * Asks for site access for several stores in ONE browser prompt. The popup closes
+ * while the prompt is open, so asking once for all of them saves reopening it per store.
+ * Must run straight from a click (no await before it).
+ */
+function requestAccess(stores) {
+  const origins = [...new Set(stores.flatMap((s) => originsFor(s)))];
+  return api.permissions.request({ origins }).then((granted) => {
+    for (const s of stores) if (granted) access[s] = true;
     send({ type: 'fgc:refreshBadge' });
     return granted;
   });
+}
+
+/** One "Allow" for every store still waiting for access. */
+function allowBox(cls) {
+  const missing = missingAccess();
+  if (!missing.length) return null;
+  const names = missing.map((s) => STORES[s].short);
+  const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
+  return el('div', { class: cls },
+    el('span', { text: `${list} ${missing.length > 1 ? 'need' : 'needs'} access to ${missing.length > 1 ? 'their websites' : 'its website'}.` }),
+    el('button', {
+      text: missing.length > 1 ? 'Allow all' : 'Allow',
+      title: 'One browser prompt for all of them',
+      onclick: () => requestAccess(missing).then(() => { render(); renderSettings(); }),
+    })
+  );
 }
 
 /* ------------------------------------------------------------- status */
@@ -164,7 +188,7 @@ function renderBanners() {
       el('div', { class: 'banner info' },
         el('span', {},
           el('strong', { text: 'Welcome! ' }),
-          'Log in to your stores in this browser, then pick them in Settings. The first automatic check runs 10 minutes after install, or click "Check now".'
+          'Log in to your stores in this browser, then switch them on in Settings and click "Allow all" once. The first automatic check runs 10 minutes after install, or click "Check now".'
         ),
         el('button', {
           text: 'Got it',
@@ -177,17 +201,12 @@ function renderBanners() {
       )
     );
   }
+  const allow = allowBox('banner');
+  if (allow) box.append(allow);
   for (const s of STORE_ORDER) {
-    if (!state.settings.stores[s]) continue;
+    if (!state.settings.stores[s] || !access[s]) continue;
     const st = state.storeStatus[s]?.status;
-    if (!access[s]) {
-      box.append(
-        el('div', { class: 'banner' },
-          el('span', { text: `${STORES[s].name} needs access to its website.` }),
-          el('button', { text: 'Allow', onclick: () => requestAccess(s).then(render) })
-        )
-      );
-    } else if (st === 'notLoggedIn') {
+    if (st === 'notLoggedIn') {
       box.append(
         el('div', { class: 'banner' },
           el('span', { text: `You're not logged in to ${STORES[s].name}.` }),
@@ -451,7 +470,10 @@ async function renderStatus() {
   box.classList.toggle('busy', !!state.running);
   let msg;
   if (state.running) {
-    msg = state.running.message || 'Working…';
+    const left = state.running.waitUntil ? Math.ceil((state.running.waitUntil - Date.now()) / 1000) : null;
+    msg = left !== null && left > 0 && state.running.waitFor
+      ? `Waiting ${left} s before ${state.running.waitFor}…`
+      : state.running.message || 'Working…';
   } else {
     const parts = [state.lastRun ? `Last check ${ago(state.lastRun.at)}` : 'Not checked yet'];
     const alarms = await api.alarms.getAll();
@@ -552,22 +574,9 @@ function renderSettings() {
 
   const storeRows = STORE_ORDER.map((key) => {
     const input = el('input', { type: 'checkbox', class: 'switch', checked: !!s.stores[key] });
+    // Switching a store on doesn't ask for site access straight away: the browser's
+    // prompt closes the popup. Pick all your stores, then "Allow all" asks once.
     input.addEventListener('change', () => {
-      if (input.checked && !access[key]) {
-        // Save the choice first: if the popup closes when the prompt opens, the store
-        // is still on (with an "Allow" banner if access was refused). No await before
-        // the request, so it still runs straight from the click.
-        s.stores[key] = true;
-        save();
-        requestAccess(key).then((granted) => {
-          if (!granted) {
-            s.stores[key] = false;
-            input.checked = false;
-          }
-          save().then(renderSettings);
-        });
-        return;
-      }
       s.stores[key] = input.checked;
       save().then(renderSettings);
     });
@@ -605,6 +614,7 @@ function renderSettings() {
 
   $('settingsRoot').replaceChildren(
     el('h2', { text: 'Stores' }),
+    allowBox('banner allow-settings'),
     el('div', { class: 'group-box' }, ...storeRows),
 
     el('h2', { text: 'Schedule' }),
@@ -736,5 +746,12 @@ $('copyDiagBtn').addEventListener('click', copyDiagnostics);
     render();
     renderSettings();
   });
-  setInterval(renderStatus, 30_000);
+  // Every second while a pause is counting down, otherwise every 30 s.
+  let lastStatus = 0;
+  setInterval(() => {
+    if (state.running?.waitUntil > Date.now() || Date.now() - lastStatus > 30_000) {
+      lastStatus = Date.now();
+      renderStatus();
+    }
+  }, 1000);
 })();

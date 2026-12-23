@@ -259,7 +259,8 @@ function cleanResult(r, store) {
 
 let busy = false;
 let runStartedAt = 0;
-const setRunning = (message) => patch({ running: { startedAt: runStartedAt, message } });
+// `waitUntil` + `waitFor`: a pause the popup counts down ("Waiting 41 s before …").
+const setRunning = (message, extra = {}) => patch({ running: { startedAt: runStartedAt, message, ...extra } });
 
 async function withBusy(fn) {
   await booted;
@@ -455,13 +456,13 @@ async function processStore(store, settings, ctx) {
     if (store === 'epic' && settings.epicPace && ctx.lastEpicClaimAt) {
       const [min, max] = EPIC_PAUSE_MS;
       const wait = min + Math.floor(Math.random() * (max - min));
-      await setRunning(`Waiting ${Math.round(wait / 1000)} s before the next Epic claim…`);
+      await setRunning(`Waiting ${Math.round(wait / 1000)} s before the next Epic claim…`, { waitUntil: Date.now() + wait, waitFor: 'the next Epic claim' });
       await sleepAwake(wait);
     }
     if (store === 'fab' && ctx.lastFabClaimAt) {
       const [min, max] = FAB_PAUSE_MS;
       const wait = min + Math.floor(Math.random() * (max - min));
-      await setRunning(`Waiting ${Math.round(wait / 1000)} s before the next Fab claim…`);
+      await setRunning(`Waiting ${Math.round(wait / 1000)} s before the next Fab claim…`, { waitUntil: Date.now() + wait, waitFor: 'the next Fab claim' });
       await sleepAwake(wait);
     }
     const r = await claimItem(item);

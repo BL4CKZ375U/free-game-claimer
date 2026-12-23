@@ -6,7 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
 ## [Unreleased]
+
+## [2.0.0-rc.15] — 2026-12-23
 ### Changed
+- Setting up stores: switching a store on no longer asks for site access straight away. The browser's prompt closed the popup, so you had to reopen it for every store.
+  - Now you switch on all the stores you want, then click **Allow all** once. That's one browser prompt for every store's sites.
+  - The button shows in a banner and at the top of the Stores settings, and names the stores still waiting.
+- README, PRIVACY.md and docs/TESTING.md describe the new **Allow all** step.
+- The pause between claims ("Waiting 69 s before the next Epic claim…") now counts down live in the popup.
 - Tests: when a scenario fails and then passes on its rerun, the log of the failed attempt is printed. CI can also be started by hand.
 
 ## [2.0.0-rc.14] — 2026-12-23

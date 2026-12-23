@@ -16,7 +16,7 @@ Takes about 20 minutes. Nothing here can spend money: an Epic checkout that isn'
    - **Chrome:** load `dist/chrome` unpacked.
    - **Firefox:** load `dist/firefox/manifest.json` as a temporary add-on, then in `about:addons` → Free Game Claimer → Permissions, allow the store sites.
 3. Open the popup → **Settings**:
-   - Turn on the stores you have accounts for, and allow site access when asked.
+   - Turn on the stores you have accounts for, then click **Allow all** once and accept the browser's prompt.
    - Turn on **Only list games** for the first pass.
 
 ## 1. Discovery (list only)

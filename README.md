@@ -51,7 +51,7 @@ A browser extension for **Chrome** and **Firefox** (desktop and Android) that fi
 * Store pages are scripted only in tabs the extension opens itself, never in your own browsing.
 * Websites and other extensions can't talk to it. Links from feeds and pages are checked before anything opens.
 * An Epic checkout that would charge money is never confirmed.
-* Epic and Steam access is asked for at install. Every other store asks for its own site only when you switch it on.
+* Epic and Steam access is asked for at install. Other stores get site access only after you switch them on and click **Allow all**: one browser prompt for every store you picked, and only those stores' sites.
 
 ## Install
 
@@ -73,7 +73,7 @@ npm run build
 * **Permanent install:** Firefox only installs signed add-ons for good. Signing is free. Create an account on addons.mozilla.org, change `gecko.id` in `tools/build.mjs` to something unique (e.g. `free-game-claimer@yourname`), rebuild, and upload the zip as **"On your own"** (unlisted). Mozilla returns a signed `.xpi` that installs normally.
 * Firefox Developer Edition and Nightly can also install the unsigned zip after setting `xpinstall.signatures.required` to `false` in `about:config`.
 
-If the popup says a store **needs access to its website**, click **Allow**.
+If the popup says a store **needs access to its website**, click **Allow** (or **Allow all**, which asks once for every store still waiting).
 
 ## First run
 

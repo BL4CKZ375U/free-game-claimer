@@ -313,3 +313,6 @@ input[type="range"] { accent-color: var(--accent); width: 130px; }
   .game { grid-template-columns: 88px 1fr; }
   .thumb { width: 88px; height: 50px; }
 }
+
+/* The "Allow all" box above the store list in Settings. */
+.banner.allow-settings { margin: 0 0 8px; }
