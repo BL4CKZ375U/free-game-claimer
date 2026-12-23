@@ -50,7 +50,8 @@ function run(name, file, args) {
       const name = queue.shift();
       const r = await run(name, e2e, [name]);
       console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${name.padEnd(14)} ${String(r.secs).padStart(3)} s`);
-      if (!r.ok && process.env.FGC_TEST_VERBOSE) console.log(`\n===== first run of ${name} =====\n${r.out}`);
+      // Always shown, so a scenario that then passes alone still leaves its evidence.
+      if (!r.ok) console.log(`\n===== first run of ${name} (failed) =====\n${r.out}\n===== end of ${name} =====\n`);
       results.push(r);
     }
   };
