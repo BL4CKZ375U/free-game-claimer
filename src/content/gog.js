@@ -103,7 +103,7 @@ FGC.run(async (task) => {
     let changed = 0;
     for (const li of document.querySelectorAll('li, label, [class*="subscription" i]')) {
       if (!/promotions and hot deals|trusted partners|marketing/i.test(text(li))) continue;
-      const box = li.querySelector('input[type="checkbox"]');
+      const box = /** @type {HTMLInputElement | null} */ (li.querySelector('input[type="checkbox"]'));
       if (box?.checked) {
         click(li.querySelector('label') || box);
         changed++;
@@ -116,7 +116,7 @@ FGC.run(async (task) => {
   if (task.mode !== 'claim') return { status: 'error', message: 'Unsupported mode' };
   const loggedIn = await signedIn();
   if (loggedIn === false) return { status: 'notLoggedIn' };
-  const item = task.item || {};
+  const item = task.item || /** @type {NonNullable<FgcTask["item"]>} */ ({});
 
   /* ---------------------------------------------------- giveaway claim */
   if (item.mode === 'giveaway') {

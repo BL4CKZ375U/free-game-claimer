@@ -44,7 +44,7 @@ FGC.run(async (task) => {
     if (await FGC.handleCaptcha()) await waitFor(cards, { timeout: 30000 });
     const items = [];
     for (const card of document.querySelectorAll('.products-col-inner')) {
-      const a = card.querySelector('a.fit-click, a[href]');
+      const a = /** @type {HTMLAnchorElement | null} */ (card.querySelector('a.fit-click, a[href]'));
       const href = a?.href || '';
       const slug = (() => {
         try {
@@ -100,11 +100,11 @@ FGC.run(async (task) => {
   const PRODUCT = /\/imgs\/devs\/freebies\/products\/([0-9a-f-]{36})\//i;
   const productId =
     task.item?.productId ||
-    document.querySelector('meta[property="og:image"]')?.content?.match(PRODUCT)?.[1] ||
+    /** @type {HTMLMetaElement | null} */ (document.querySelector('meta[property="og:image"]'))?.content?.match(PRODUCT)?.[1] ||
     document.querySelector('.developer-product-main-img img')?.getAttribute('data-img-src')?.match(PRODUCT)?.[1] ||
     '';
   const csrf =
-    document.querySelector('input[name="csrfmiddlewaretoken"]')?.value ||
+    /** @type {HTMLInputElement | null} */ (document.querySelector('input[name="csrfmiddlewaretoken"]'))?.value ||
     document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/)?.[1] ||
     '';
 

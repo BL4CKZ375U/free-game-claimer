@@ -105,7 +105,7 @@ rmSync(dist, { recursive: true, force: true });
 for (const [name, manifest] of Object.entries(targets)) {
   const out = join(dist, name);
   mkdirSync(out, { recursive: true });
-  cpSync(src, out, { recursive: true });
+  cpSync(src, out, { recursive: true, filter: (f) => !f.endsWith('.d.ts') }); // type declarations are for the checker only
   writeFileSync(join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   const zip = join(dist, `free-game-claimer-${name}-${pkg.version}.zip`);
   if (existsSync(zip)) rmSync(zip);

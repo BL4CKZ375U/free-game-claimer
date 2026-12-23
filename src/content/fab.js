@@ -254,14 +254,15 @@ FGC.run(async (task) => {
   // Permanently free listings: "Add to My Library". Limited-time free (-100%) ones:
   // "Buy now" and a $0.00 checkout. Both buttons may render disabled for a moment.
   const claimRe = /^(add to my library|get|claim|free)$/i;
-  let add = await waitFor(
+  const found = await waitFor(
     () =>
       (ownedShown() && 'owned') ||
       byText('button', claimRe).find((b) => !isDisabled(b)) ||
       (free === true && byText('button', /^buy now$/i).find((b) => !isDisabled(b))),
     { timeout: 20000 }
   );
-  if (add === 'owned' || (!add && (await acquired()) === true)) return { status: 'owned' };
+  if (found === 'owned' || (!found && (await acquired()) === true)) return { status: 'owned' };
+  const add = /** @type {HTMLElement | null} */ (found || null);
   if (!add) {
     if (login === null && (await signedIn()) === false) return { status: 'notLoggedIn', message: NOT_LOGGED_IN };
     // Labelled buttons only (icon buttons have no text); aria-labels count.
@@ -413,14 +414,14 @@ FGC.run(async (task) => {
     }
     if (!stallLogged && Date.now() > until - 3 * 60_000) {
       stallLogged = true;
-      const hosts = [...document.querySelectorAll('iframe[src]')]
+      const hosts = [...document.querySelectorAll('iframe')].filter((f) => f.src)
         .map((f) => { try { const u = new URL(f.src, location.href); return `${u.hostname}${u.pathname.split('/').slice(0, 3).join('/')}`; } catch { return ''; } })
         .filter(Boolean);
       FGC.log(`still waiting for the checkout (frames: ${[...new Set(hosts)].join(', ') || 'none'})`);
     }
     await sleep(1500);
   }
-  const frames = [...document.querySelectorAll('iframe[src]')]
+  const frames = [...document.querySelectorAll('iframe')].filter((f) => f.src)
     .map((f) => { try { return new URL(f.src).hostname; } catch { return ''; } })
     .filter(Boolean);
   return {

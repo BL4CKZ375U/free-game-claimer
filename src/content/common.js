@@ -162,5 +162,5 @@
     },
   };
 
-  globalThis.FGC = FGC;
+  /** @type {any} */ (globalThis).FGC = FGC;
 })();

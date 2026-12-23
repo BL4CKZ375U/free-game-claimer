@@ -74,7 +74,7 @@ FGC.run(async (task) => {
   }
 
   async function lunaLookup() {
-    const csrf = (await waitFor(() => document.querySelector('input[name="csrf-key"]')?.value, { timeout: 8000, interval: 250 })) || '';
+    const csrf = (await waitFor(() => /** @type {HTMLInputElement | null} */ (document.querySelector('input[name="csrf-key"]'))?.value, { timeout: 8000, interval: 250 })) || '';
     if (!csrf) return null;
     try {
       const r = await FGC.pageFetch('/graphql', {
@@ -208,7 +208,7 @@ FGC.run(async (task) => {
     return { status: 'ok', items };
   }
 
-  const item = task.item || {};
+  const item = task.item || /** @type {NonNullable<FgcTask["item"]>} */ ({});
 
   /* ---------------------------------------- in-place (Amazon Games) claim */
   if (!isDetailsPage) {
@@ -268,7 +268,8 @@ FGC.run(async (task) => {
   const CODE = /\b[A-Z0-9]{5}(?:-[A-Z0-9]{5}){2,4}|\b(?=[A-Z0-9]*[A-Z])(?=[A-Z0-9]*[0-9])[A-Z0-9]{12,24}\b/;
   const code = await waitFor(
     () => {
-      for (const input of document.querySelectorAll('input:not([type="hidden"])')) {
+      for (const input of document.querySelectorAll('input')) {
+        if (input.type === 'hidden') continue;
         const m = (input.value || '').match(CODE);
         if (m) return m[0];
       }
@@ -281,7 +282,7 @@ FGC.run(async (task) => {
       ? 'https://www.gog.com/en/redeem'
       : dest === 'microsoft'
         ? 'https://account.microsoft.com/billing/redeem'
-        : [...document.querySelectorAll('a[href^="https://promo.legacygames.com/"]')][0]?.href || location.href;
+        : /** @type {HTMLAnchorElement | null} */ (document.querySelector('a[href^="https://promo.legacygames.com/"]'))?.href || location.href;
   return {
     status: 'claimed',
     title,

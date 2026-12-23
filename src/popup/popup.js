@@ -14,6 +14,8 @@ import {
 } from '../shared/constants.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
+const local = /** @type {FgcStorageArea} */ (api.storage.local);
+/** @returns {any} An element of the popup, by id (they are all known to exist). */
 const $ = (id) => document.getElementById(id);
 
 let state = null;
@@ -71,7 +73,7 @@ function mergeSettings(saved = {}) {
 }
 
 async function loadState() {
-  const s = await api.storage.local.get(null);
+  const s = await local.get(null);
   state = {
     settings: mergeSettings(s.settings),
     games: s.games || {},
@@ -217,9 +219,11 @@ function visibleGames() {
 }
 
 function renderChips() {
-  const chips = [['all', 'All', visibleGames().length]].concat(
-    enabledStores().map((s) => [s, STORES[s].short, (state.games[s] || []).length])
-  );
+  /** @type {[string, string, number][]} */
+  const chips = [
+    ['all', 'All', visibleGames().length],
+    ...enabledStores().map((s) => /** @type {[string, string, number]} */ ([s, STORES[s].short, (state.games[s] || []).length])),
+  ];
   if (!chips.some(([k]) => k === filter)) filter = 'all';
   $('chips').replaceChildren(
     ...chips.map(([key, label, n]) =>
@@ -267,10 +271,10 @@ function renderCodes() {
               text: 'Done',
               title: 'Mark as redeemed',
               onclick: async () => {
-                const { codes = [] } = await api.storage.local.get('codes');
+                const { codes = [] } = await local.get('codes');
                 const entry = codes.find((x) => x.code === c.code);
                 if (entry) entry.redeemed = true;
-                await api.storage.local.set({ codes });
+                await local.set({ codes });
                 send({ type: 'fgc:refreshBadge' });
               },
             })
@@ -290,10 +294,10 @@ function thumb(url) {
 }
 
 async function setIgnored(key, on) {
-  const { ignored = {} } = await api.storage.local.get('ignored');
+  const { ignored = {} } = await local.get('ignored');
   if (on) ignored[key] = Date.now();
   else delete ignored[key];
-  await api.storage.local.set({ ignored });
+  await local.set({ ignored });
   send({ type: 'fgc:refreshBadge' });
 }
 
@@ -690,7 +694,7 @@ function bindTabs() {
   for (const btn of document.querySelectorAll('.tabs button')) {
     btn.addEventListener('click', () => {
       for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', String(b === btn));
-      for (const p of document.querySelectorAll('.panel')) p.hidden = p.id !== `tab-${btn.dataset.tab}`;
+      for (const p of document.querySelectorAll('.panel')) /** @type {HTMLElement} */ (p).hidden = p.id !== `tab-${/** @type {HTMLElement} */ (btn).dataset.tab}`;
     });
   }
 }
@@ -700,7 +704,7 @@ $('runBtn').addEventListener('click', async () => {
   await send({ type: 'fgc:runNow' });
 });
 $('historySearch').addEventListener('input', (e) => {
-  historyQuery = e.target.value;
+  historyQuery = /** @type {HTMLInputElement} */ (e.target).value;
   renderHistory();
 });
 $('exportBtn').addEventListener('click', exportCsv);

@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
 ## [Unreleased]
+### Added
+- The test suite is now part of the repo: 25 end-to-end scenarios against mocked store sites (no real store is contacted) and the security checks. Run it with `npm test`. Scenarios run three at a time, so a full run takes about 2 minutes.
+- GitHub Actions runs the build, ESLint, the type check, Mozilla's add-on linter and the tests on every push and pull request.
+- ESLint, with a rule that forbids building HTML from strings in the extension's code.
+- Type checking of the plain JavaScript (`npm run typecheck`), with declarations for the page-script helper and stored data in `src/types.d.ts`. They stay out of the built extension.
+- `npm run check` runs all of the above.
+
+### Fixed
+- One end-to-end scenario never ran: two scenarios had the same name, and the second replaced the first. The leftover copy is removed.
 
 ## [2.0.0-rc.12] — 2026-12-23
 ### Fixed

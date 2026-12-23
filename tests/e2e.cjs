@@ -1,0 +1,497 @@
+// End-to-end checks against mocked store sites: no real store is contacted.
+// Usage: node tests/e2e.cjs <scenario>   |   node tests/e2e.cjs --list
+// Normally run through `npm test` (tests/run.cjs), after `npm run build`.
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const { WORK, testBuild, launchOptions } = require('./helpers.cjs');
+
+const scenario = process.argv[2];
+
+const html = (body) => ({ contentType: 'text/html', body: `<!doctype html><html><head><title>t</title></head><body>${body}</body></html>` });
+const now = Date.now();
+const iso = (d) => new Date(now + d * 864e5).toISOString();
+
+const scenarios = {
+  steam: {
+    stores: ['steam'],
+    async routes(ctx, st) {
+      st.owned = false;
+      await ctx.addCookies([{ name: 'sessionid', value: 'abc123', domain: 'store.steampowered.com', path: '/' }]);
+      await ctx.route(/steampowered\.com/, async (route) => {
+        const req = route.request(); const u = new URL(req.url()); st.hits.push(`${req.method()} ${u.host}${u.pathname}`);
+        if (u.pathname.startsWith('/search/results')) {
+          return route.fulfill({ json: { success: 1, results_html:
+            `<a href="https://store.steampowered.com/app/1234/Pixel_Orchard/?snr=1" data-ds-appid="1234" data-ds-tagids="[1,2]" data-ds-descids="[]" class="search_result_row"><div class="search_price_discount_combined" data-price-final="0"></div><img src="https://x/cap.jpg"><span class="title">Pixel Orchard</span></a>` +
+            `<a href="https://store.steampowered.com/app/999/Paid_Thing/" data-ds-appid="999" class="search_result_row"><div data-price-final="1999"></div><span class="title">Paid Thing</span></a>` } });
+        }
+        if (u.pathname.startsWith('/api/appdetails')) return route.fulfill({ json: { 1234: { success: true, data: { type: 'game', header_image: '', short_description: 'Cozy farming &amp; puzzles.' } } } });
+        if (u.pathname.startsWith('/appreviews')) return route.fulfill({ json: { query_summary: { total_reviews: 500, total_positive: 450 } } });
+        if (u.pathname.startsWith('/dynamicstore/userdata')) return route.fulfill({ json: { rgOwnedApps: st.owned ? [1234] : [] } });
+        if (u.pathname.startsWith('/freelicense/addfreelicense/4242') && req.method() === 'POST') {
+          if (st.steamReply === 'busy') return route.fulfill(html(`<div class="page_content"><h2 class="pageheader">Oops, sorry!</h2></div><div id="error_box"><h3>An error was encountered while processing your request:</h3><span class="error">You have made too many requests. Please wait and try your request again later.</span></div>`));
+          if (st.steamReply === 'refused') return route.fulfill(html(`<div class="page_content"><h2 class="pageheader">Oops, sorry!</h2></div><div id="error_box"><h3>An error was encountered while processing your request:</h3><span class="error">There was a problem adding this product to your Steam account.</span></div>`));
+          if (/sessionid=abc123/.test(req.postData() || '')) st.owned = true;
+          return route.fulfill({ json: [] });
+        }
+        if (u.pathname.startsWith('/app/1234')) {
+          return route.fulfill(html(`<div id="FGC" data-x="clobber"></div><div id="global_header"><div id="global_actions"><div id="account_pulldown">player</div></div></div>
+            ${st.owned ? '<div class="game_area_already_owned">In library</div>' : ''}
+            <div class="game_area_purchase_game"><h1>Get Pixel Orchard</h1><div class="discount_pct">-100%</div>
+            <form name="add_to_cart_4242" action="https://store.steampowered.com/freelicense/addfreelicense/4242" method="POST">
+              <input type="hidden" name="sessionid" value="abc123"></form>
+            <a class="btn_green" href="javascript:addToCart(4242);">Add to Account</a></div>`));
+        }
+        return route.fulfill({ status: 404, body: '' });
+      });
+    },
+    expect: (s) => s.claimed['steam:1234']?.how === 'claimed' && !(s.games.steam || []).some((g) => g.title === 'Paid Thing'),
+  },
+
+  // Steam refuses the licence with its real "Oops, sorry!" page: unavailable, not retried.
+  steamrefused: {
+    stores: ['steam'],
+    async routes(ctx, st) { await scenarios.steam.routes(ctx, st); st.steamReply = 'refused'; },
+    expect: (s) => s.attempts['steam:1234']?.status === 'unavailable' && /problem adding this product/.test(s.attempts['steam:1234']?.message),
+  },
+
+  // Steam's rate limit: an ordinary failure, retried later.
+  steambusy: {
+    stores: ['steam'],
+    async routes(ctx, st) { await scenarios.steam.routes(ctx, st); st.steamReply = 'busy'; },
+    expect: (s) => s.attempts['steam:1234']?.status === 'error' && /limiting requests/.test(s.attempts['steam:1234']?.message),
+  },
+
+  epic: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false }); },
+    expect: (s) => s.claimed['epic:hollow-lantern']?.how === 'claimed',
+  },
+
+  epicpaid: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: true }); },
+    expect: (s) => !s.claimed['epic:hollow-lantern'] && s.attempts['epic:hollow-lantern']?.status === 'notFree',
+  },
+
+  gog: {
+    stores: ['gog'],
+    async routes(ctx, st) {
+      st.claimed = false;
+      const state = {
+        'https://www.gog.com/v1/pages/home?locale=en': { body: { sections: [{ sectionType: 'GIVEAWAY_SECTION', sectionId: 'g1' }] } },
+        'https://www.gog.com/v1/pages/home/sections/g1?locale=en': { body: { properties: { endDate: iso(3), product: { id: 777, slug: 'quiet_harbor', title: 'Quiet Harbor', coverHorizontal: '' } } } },
+      };
+      await ctx.route(/gog\.com/, async (route) => {
+        const req = route.request(); const u = new URL(req.url()); st.hits.push(`${req.method()} ${u.host}${u.pathname}`);
+        if (u.host === 'catalog.gog.com') return route.fulfill({ json: { products: [] } });
+        if (u.pathname === '/en/' || u.pathname === '/en') return route.fulfill(html(`<script id="gogcom-store-state" type="application/json">${JSON.stringify(state)}</script>`));
+        if (u.pathname === '/giveaway/status') return route.fulfill({ json: { isClaimed: st.claimed } });
+        if (u.pathname === '/giveaway/claim') { st.claimed = true; return route.fulfill({ json: {} }); }
+        if (u.pathname.startsWith('/user/data/games')) return route.fulfill({ json: { owned: st.claimed ? [777] : [] } });
+        if (u.pathname.startsWith('/en/game/quiet_harbor')) return route.fulfill(html('<h1>Quiet Harbor</h1>'));
+        return route.fulfill({ status: 404, body: '' });
+      });
+    },
+    expect: (s) => s.claimed['gog:giveaway:quiet_harbor']?.how === 'claimed',
+  },
+
+  indiegala: {
+    stores: ['indiegala'],
+    async routes(ctx, st) {
+      const uuid = '0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b';
+      await ctx.route(/indiegala\.com/, async (route) => {
+        const req = route.request(); const u = new URL(req.url()); st.hits.push(`${req.method()} ${u.host}${u.pathname}`);
+        if (u.pathname === '/') {
+          return route.fulfill(html(`<div class="products-col"><div class="products-col-inner">
+            <a class="fit-click" href="/lantern-keeper"></a>
+            <img data-img-src="https://www.indiegalacdn.com/imgs/devs/freebies/products/${uuid}/prodmain.jpg">
+            <div class="product-title">Lantern Keeper</div></div></div>`));
+        }
+        if (u.pathname === '/lantern-keeper') {
+          if (st.loggedOut) return route.fulfill(html(`<script>const userIsLogged = false</script><div class="header-top-user"><div class="header-top-notlogged"><a href="/login">Login</a></div></div><h1>Lantern Keeper</h1><a class="developer-product-download-button-login" href="#">ADD TO LIBRARY</a>`));
+          if (st.mixed) return route.fulfill(html(`<script>const userIsLogged = true</script><div class="header-top-user"><a class="header-top-logged">me</a></div>
+            <input type="hidden" name="csrfmiddlewaretoken" value="tok123"><h1>Lantern Keeper</h1><a class="developer-product-download-button-login" href="#">ADD TO LIBRARY</a>`));
+          return route.fulfill(html(`<div class="header-top-user"><a class="header-top-logged">me</a></div>
+            <input type="hidden" name="csrfmiddlewaretoken" value="tok123"><h1>Lantern Keeper</h1>`));
+        }
+        if (u.pathname === `/developers/ajax/add-to-library/${uuid}/lantern-keeper/freebies` && req.method() === 'POST') {
+          st.csrf = req.headers()['x-csrftoken'];
+          return route.fulfill({ json: { status: 'ok' } });
+        }
+        return route.fulfill({ status: 404, body: '' });
+      });
+    },
+    expect: (s, st) => s.claimed['indiegala:lantern-keeper']?.how === 'claimed' && st.csrf === 'tok123',
+  },
+
+  // Same, but the user clicks while a check is still running (Fab after IndieGala): queued.
+  reloginbusy: {
+    stores: ['indiegala', 'fab'],
+    settings: { autoClaim: true },
+    async routes(ctx, st) { await scenarios.indiegala.routes(ctx, st); await fabRoutes(ctx, st, { paid: false }); st.loggedOut = true; },
+    maxWait: 1,
+    async after(page, sw, st, waitIdle) {
+      const t0 = Date.now();
+      while (Date.now() - t0 < 60000) {
+        const { log = [] } = await sw.evaluate(() => chrome.storage.local.get('log'));
+        if (log.some((l) => /\[indiegala\] not logged in/.test(l.msg))) break;
+        await new Promise((r) => setTimeout(r, 300));
+      }
+      st.loggedOut = false;
+      st.reply = await page.evaluate(() => chrome.runtime.sendMessage({ type: 'fgc:loggedIn', store: 'indiegala' }));
+      await waitIdle();
+    },
+    expect: (s, st) => st.reply?.queued === true && s.claimed['indiegala:lantern-keeper']?.how === 'claimed' && s.claimed[`fab:${FAB_ID}`]?.how === 'claimed',
+  },
+
+  // Not logged in first; the user logs in and clicks "I've logged in, continue" (idle case).
+  relogin: {
+    stores: ['indiegala'],
+    settings: { autoClaim: true },
+    async routes(ctx, st) { st.loggedOut = true; await scenarios.indiegala.routes(ctx, st); st.loggedOut = true; },
+    async after(page, sw, st, waitIdle) {
+      const s1 = await sw.evaluate(() => chrome.storage.local.get(null));
+      st.firstStatus = s1.storeStatus.indiegala?.status;
+      st.loggedOut = false; // the user logs in on the site
+      await page.reload();
+      const btn = page.getByRole('button', { name: "I've logged in, continue" });
+      st.buttonShown = await btn.waitFor({ state: 'visible', timeout: 5000 }).then(() => true, () => false);
+      const h = await btn.elementHandle();
+      await h.click();
+      await new Promise((r) => setTimeout(r, 300));
+      st.buttonText = await h.textContent().catch(() => '(re-rendered)');
+      await waitIdle();
+    },
+    expect: (s, st) => st.firstStatus === 'notLoggedIn' && st.buttonShown && s.claimed['indiegala:lantern-keeper']?.how === 'claimed',
+  },
+
+  fab: {
+    stores: ['fab'],
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false }); },
+    expect: (s, st) => s.claimed[`fab:${FAB_ID}`]?.how === 'claimed' && st.clicked,
+  },
+
+  fabeula: {
+    stores: ['fab'],
+    settings: { fabAcceptEula: true },
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, eula: true }); },
+    expect: (s, st) => s.claimed[`fab:${FAB_ID}`]?.how === 'claimed' && st.eula && st.clicked,
+  },
+
+  fabeula2: {
+    stores: ['fab'],
+    settings: { fabAcceptEula: true },
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, eula: 'fabkit' }); },
+    expect: (s, st) => s.claimed[`fab:${FAB_ID}`]?.how === 'claimed' && st.eula && st.clicked && !st.news,
+  },
+
+  fabeulaoff: {
+    stores: ['fab'],
+    maxWait: 30000,
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, eula: true }); },
+    async probe(ctx, st) {
+      const p = ctx.pages().find((x) => x.url().includes('/listings/'));
+      st.boxTicked = p ? await p.evaluate(() => document.getElementById('req')?.checked) : 'no tab';
+      st.title = p ? await p.title() : '';
+    },
+    expect: (s, st) => !st.eula && st.boxTicked === false && /^⚠/.test(st.title) && s.log.some((l) => /asks you to accept/.test(l.msg)),
+  },
+
+  fabepichost: {
+    stores: ['fab'],
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, eula: 'epichost' }); },
+    expect: (s, st) => s.claimed[`fab:${FAB_ID}`]?.how === 'claimed' && st.clicked,
+  },
+
+  fabowneddata: {
+    stores: ['fab'],
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, owned: 'data' }); },
+    expect: (s, st) => s.claimed[`fab:${FAB_ID}`]?.how === 'owned' && !st.clicked,
+  },
+
+  fabownedpage: {
+    stores: ['fab'],
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, owned: 'page' }); },
+    expect: (s, st) => s.claimed[`fab:${FAB_ID}`]?.how === 'owned' && !st.clicked,
+  },
+
+  fabtwo: {
+    stores: ['fab'],
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, two: true }); },
+    expect: (s, st) => {
+      const at = s.log.filter((l) => /claimed: /.test(l.msg)).map((l) => l.at);
+      st.gap = at.length === 2 ? Math.round((at[1] - at[0]) / 1000) : null;
+      return s.claimed[`fab:${FAB_ID}`]?.how === 'claimed' && s.claimed[`fab:${FAB_ID2}`]?.how === 'claimed' && st.gap >= 10;
+    },
+  },
+
+  closetab: {
+    stores: ['fab'],
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, stall: true }); },
+    async during(ctx, st) {
+      for (let i = 0; i < 60; i++) {
+        const p = ctx.pages().find((x) => x.url().includes('/listings/'));
+        if (p) { await new Promise((r) => setTimeout(r, 4000)); await p.close(); st.closed = true; return; }
+        await new Promise((r) => setTimeout(r, 500));
+      }
+    },
+    expect: (s, st) => st.closed && !s.attempts[`fab:${FAB_ID}`] && s.log.some((l) => /you closed the tab/.test(l.msg)),
+  },
+
+  epicbase: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, base: true }); },
+    expect: (s) => s.attempts['epic:hollow-lantern']?.status === 'unavailable' && /base game/.test(s.attempts['epic:hollow-lantern']?.message),
+  },
+
+  fabrotation: {
+    stores: ['fab'],
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, pricedData: true }); },
+    expect: (s, st) => s.attempts[`fab:${FAB_ID}`]?.status === 'error' && s.attempts[`fab:${FAB_ID}`]?.count === 1 && !st.clicked,
+  },
+
+  fabcaptcha: {
+    stores: ['fab'],
+    maxWait: 75000,
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, captcha: true }); },
+    async probe(ctx, st) {
+      const p = ctx.pages().find((x) => x.url().includes('/listings/'));
+      st.title = p ? await p.title() : '';
+    },
+    expect: (s, st) => (st.clicks || 0) <= 2 && (st.clicks || 0) >= 1 && /^⚠/.test(st.title) && s.log.some((l) => /security check \(hCaptcha\)/.test(l.msg)),
+  },
+
+  fabgreyed: {
+    stores: ['fab'],
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, greyed: true }); },
+    expect: (s) => /greyed out/.test(s.attempts[`fab:${FAB_ID}`]?.message || ''),
+  },
+
+  epicflip: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, flip: true }); },
+    expect: (s) => s.claimed['epic:hollow-lantern']?.how === 'claimed',
+  },
+
+  igmixed: {
+    stores: ['indiegala'],
+    async routes(ctx, st) { await scenarios.indiegala.routes(ctx, st); st.mixed = true; },
+    expect: (s, st) => s.claimed['indiegala:lantern-keeper']?.how === 'claimed',
+  },
+
+  fabpaid: {
+    stores: ['fab'],
+    async routes(ctx, st) { await fabRoutes(ctx, st, { paid: true }); },
+    expect: (s, st) => !s.claimed[`fab:${FAB_ID}`] && s.attempts[`fab:${FAB_ID}`]?.status === 'notFree' && !st.clicked,
+  },
+};
+
+const FAB_ID = 'b8f645bf-b94b-4fcb-b83f-e9a1dd0b5bbe';
+const FAB_ID2 = 'd998e898-995e-4287-a765-7f60df233438';
+async function fabRoutes(ctx, st, { paid, eula, owned, two, stall, pricedData, captcha, greyed }) {
+  st.clicked = false;
+  const pre = (o) => `<script id="js-json-data-prefetched-data" type="application/json">${JSON.stringify(o)}</script>`;
+  const me = { '/i/users/me': { isAnonymous: false } };
+  await ctx.route(/hcaptcha\.com/, (r) => r.fulfill(html('captcha')));
+  await ctx.route(/fab\.com|epicgames\.com/, async (route) => {
+    const req = route.request(); const u = new URL(req.url()); st.hits.push(`${req.method()} ${u.host}${u.pathname}`);
+    if (u.host === 'www.fab.com' && u.pathname === '/limited-time-free') {
+      return route.fulfill(html(`${pre({ ...me, '/i/blades/free_content_blade': { tiles: [{ listing: {
+        uid: FAB_ID, title: 'VLGS 2D Sidescroller Framework', thumbnails: [],
+        licenses: [{ name: 'Personal', priceTier: { price: 9.99, discountedPrice: 0, discountEndDate: iso(8) } }] } },
+        ...(two ? [{ listing: { uid: FAB_ID2, title: 'Frostscape', thumbnails: [],
+          licenses: [{ name: 'Personal', priceTier: { price: 17.49, discountedPrice: 0, discountEndDate: iso(8) } }] } }] : [])] } })}<h1>Limited-Time Free</h1>`));
+    }
+    if (u.host === 'www.fab.com' && /^\/i\/listings\/[0-9a-f-]{36}\/prices-infos$/.test(u.pathname)) {
+      return route.fulfill({ json: { offers: [{ price: 9.99, discountedPrice: pricedData ? 9.99 : 0 }] } });
+    }
+    if (u.host === 'www.fab.com' && u.pathname === `/i/users/me/listings-states/${FAB_ID}`) {
+      if (owned === 'data') return route.fulfill({ json: { acquired: true, wishlisted: false } });
+      return route.fulfill({ status: 404, body: '' });
+    }
+    if (u.host === 'www.fab.com' && u.pathname === `/listings/${FAB_ID}` && owned === 'page') {
+      return route.fulfill(html(`${pre(me)}<header><button aria-label="Profile"><svg></svg></button></header><main><h1>VLGS 2D Sidescroller Framework</h1>
+        <aside><div><svg></svg><span>Saved in My Library</span></div><a href="#">View in Launcher</a><a href="/library">View in My Library</a><button aria-label="Share"><svg></svg></button></aside></main>`));
+    }
+    if (u.host === 'www.fab.com' && /^\/listings\/[0-9a-f-]{36}$/.test(u.pathname)) {
+      return route.fulfill(html(`${pre(me)}<header><button aria-label="Profile">B</button></header><main><h1>${u.pathname.includes(FAB_ID2) ? 'Frostscape' : 'VLGS 2D Sidescroller Framework'}</h1></main>
+        <aside><button id="license-select" aria-haspopup="listbox">PERSONAL <s>$9.99</s> Free* -100%</button>
+        <button id="buy" disabled>Buy now</button><button disabled>Add to cart</button></aside><div id="modal"></div>
+        <script>
+          const b = document.getElementById('buy');
+          setTimeout(() => { b.disabled = ${greyed ? 'true' : 'false'}; }, 900);
+          const STALL = ${stall ? 'true' : 'false'};
+          const openCheckout = () => { const f = document.createElement('iframe');
+            f.src = ${JSON.stringify(eula === 'epichost' ? 'https://www.epicgames.com/purchase?fab=1' : '/payment/web/purchase?offers=1-ns-off')}; f.style.width = '600px'; f.style.height = '400px';
+            document.getElementById('modal').append(f); };
+          b.onclick = () => {
+            if (STALL) return;
+            if (!${eula && eula !== 'epichost' ? 'true' : 'false'} || localStorage.eulaOk) return openCheckout();
+            if (${eula === 'fabkit' ? 'true' : 'false'}) {
+              const d = document.createElement('dialog');
+              d.innerHTML = '<div class="fabkit-Stack"><div class="fabkit-Checkbox-root"><span class="box"><input type="checkbox" id="req" style="position:absolute;opacity:0;width:1px;height:1px"></span>' +
+                '<label for="req" class="fabkit-Checkbox-label"><span>I have read and agree to the Fab </span><a href="#">End User License Agreement</a> *</label></div>' +
+                '<div class="fabkit-Checkbox-root"><span class="box"><input type="checkbox" id="news" style="position:absolute;opacity:0;width:1px;height:1px"></span><label for="news">Send me news, surveys and offers from Fab</label></div>' +
+                '<div><button>Cancel</button><button id="acc" aria-disabled="true">Accept</button></div></div>';
+              document.body.append(d); d.showModal();
+              const req = d.querySelector('#req'), acc = d.querySelector('#acc');
+              req.onchange = () => acc.setAttribute('aria-disabled', String(!req.checked));
+              acc.onclick = () => { if (acc.getAttribute('aria-disabled') === 'true') return;
+                window.__news = d.querySelector('#news').checked; fetch(d.querySelector('#news').checked ? '/news-ticked' : '/x');
+                d.close(); d.remove(); localStorage.eulaOk = '1'; fetch('/eula-accepted'); openCheckout(); };
+              return;
+            }
+            const d = document.createElement('div'); d.setAttribute('role', 'dialog');
+            d.innerHTML = '<label><input type="checkbox" id="req"> I have read and agree to the Fab <a href="#">End User License Agreement</a> *</label>' +
+              '<label><input type="checkbox" id="news"> Send me news, surveys and offers from Fab</label>' +
+              '<button>Cancel</button><button id="acc" disabled>Accept</button>';
+            document.body.append(d);
+            const req = d.querySelector('#req'), acc = d.querySelector('#acc');
+            req.onchange = () => { acc.disabled = !req.checked; };
+            acc.onclick = () => { window.__news = d.querySelector('#news').checked; d.remove(); localStorage.eulaOk = '1'; fetch('/eula-accepted'); openCheckout(); };
+          };
+        </script>`));
+    }
+    if ((u.host === 'www.epicgames.com' && u.pathname === '/purchase') || (u.host === 'www.fab.com' && u.pathname === '/payment/web/purchase')) {
+      const body = paid
+        ? `<div role="dialog"><p>VLGS 2D Sidescroller Framework</p><p>Total $9.99</p><button id="po">Add to library</button></div>`
+        : `<div role="dialog"><p>VLGS 2D Sidescroller Framework — $0.00</p><p>This is free. Add it to your library to get started.</p><button id="po">Add to library</button></div>`;
+      return route.fulfill(html(`${body}<script>document.getElementById('po').onclick = () => { fetch('/clicked');
+        if (${captcha ? 'true' : 'false'}) { const f = parent.document.createElement('iframe'); f.src = 'https://newassets.hcaptcha.com/captcha/v1/abc/static/hcaptcha.html#frame=challenge';
+          f.style.cssText = 'width:1px;height:1px;opacity:0'; parent.document.body.append(f); return; }
+        setTimeout(() => { document.body.innerHTML = '<h2>It&rsquo;s all yours</h2><p>Thanks for your purchase!</p>'; }, 600); };</script>`));
+    }
+    if (u.pathname === '/clicked') { st.clicked = true; st.clicks = (st.clicks || 0) + 1; return route.fulfill({ body: '' }); }
+    if (u.pathname === '/eula-accepted') { st.eula = true; return route.fulfill({ body: '' }); }
+    if (u.pathname === '/news-ticked') { st.news = true; return route.fulfill({ body: '' }); }
+    if (u.pathname === '/ticked-early') { st.tickedEarly = true; return route.fulfill({ body: '' }); }
+    return route.fulfill({ status: 404, body: '' });
+  });
+}
+
+async function epicRoutes(ctx, st, { paid, base, flip }) {
+  st.owned = false;
+  await ctx.route(/epicgames\.com/, async (route) => {
+    const req = route.request(); const u = new URL(req.url()); st.hits.push(`${req.method()} ${u.host}${u.pathname}`);
+    if (u.pathname.includes('freeGamesPromotions')) {
+      return route.fulfill({ json: { data: { Catalog: { searchStore: { elements: [{
+        title: 'Hollow Lantern', id: 'off1', namespace: 'ns1', description: 'Drowned city.', offerType: 'BASE_GAME',
+        price: { totalPrice: { discountPrice: 0, originalPrice: 1999 } },
+        catalogNs: { mappings: [{ pageSlug: 'hollow-lantern', pageType: 'productHome' }] },
+        keyImages: [{ type: 'OfferImageWide', url: 'https://cdn.invalid/img.jpg' }],
+        promotions: { promotionalOffers: [{ promotionalOffers: [{ startDate: iso(-1), endDate: iso(5), discountSetting: { discountPercentage: 0 } }] }], upcomingPromotionalOffers: [] },
+      }] } } } } });
+    }
+    if (u.pathname === '/graphql') return route.fulfill({ json: { data: { Catalog: { searchStore: { elements: [], paging: { total: 0 } } } } } });
+    if (u.pathname.startsWith('/en-US/p/hollow-lantern')) {
+      return route.fulfill(html(`<egs-navigation isloggedin="${flip ? 'false' : 'true'}"></egs-navigation>
+        ${flip ? `<script>setTimeout(() => document.querySelector('egs-navigation').setAttribute('isloggedin', 'true'), 2000);</script>` : ''}
+        <div id="webPurchaseContainer"></div>
+        <aside><button data-testid="purchase-cta-button">${st.owned ? 'In Library' : 'Loading'}</button></aside>
+        <script>
+          const b = document.querySelector('[data-testid="purchase-cta-button"]');
+          setTimeout(() => { if (b.textContent === 'Loading') b.textContent = 'Get'; }, 800);
+          b.addEventListener('click', () => {
+            if (b.textContent !== 'Get') return;
+            const f = document.createElement('iframe');
+            f.src = 'https://www.epicgames.com/store/purchase?offers=1-ns1-off1';
+            f.style.width = '600px'; f.style.height = '400px';
+            document.getElementById('webPurchaseContainer').append(f);
+          });
+          window.addEventListener('message', (e) => { if (e.data === 'done') b.textContent = 'In Library'; });
+        </script>`));
+    }
+    if (u.pathname.startsWith('/store/purchase')) {
+      const body = base
+        ? `<h2>Checkout</h2><div class="payment-alert--ERROR">You must own the base game to purchase this add-on.</div><button id="po" disabled>Place Order</button>`
+        : paid
+        ? `<h2>Checkout</h2><div class="order-summary"><span>Total</span><span>$19.99</span></div><button id="po">Place Order</button>`
+        : `<h2>Checkout</h2><div class="order-summary"><span>Total</span><span>Free</span></div><button id="po">Add to Library</button>`;
+      return route.fulfill(html(`${body}
+        <script>document.getElementById('po').onclick = () => { window.__clicked = true; setTimeout(() => {
+          document.body.innerHTML = '<h1>Thanks for your order!</h1>'; parent.postMessage('done', '*'); }, 700); };</script>`));
+    }
+    return route.fulfill({ status: 404, body: '' });
+  });
+}
+
+if (scenario === '--list') {
+  console.log(Object.keys(scenarios).join('\n'));
+  process.exit(0);
+}
+
+(async () => {
+  const sc = scenarios[scenario];
+  if (!sc) throw new Error(`unknown scenario "${scenario}" (see --list)`);
+  const ext = testBuild(`ext-${scenario}`);
+  const profile = path.join(WORK, `profile-${scenario}`);
+  fs.rmSync(profile, { recursive: true, force: true });
+  const ctx = await chromium.launchPersistentContext(profile, launchOptions(ext));
+  const st = { hits: [] };
+  await ctx.route(/\.(invalid)\/|^https:\/\/x\//, (r) => r.fulfill({ status: 404, body: '' }));
+  await sc.routes(ctx, st);
+
+  let [sw] = ctx.serviceWorkers(); if (!sw) sw = await ctx.waitForEvent('serviceworker');
+  const errors = [];
+  sw.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  const id = new URL(sw.url()).host;
+  // Wait for onInstalled to store the defaults.
+  for (let i = 0; i < 50; i++) {
+    const { settings } = await sw.evaluate(() => chrome.storage.local.get('settings'));
+    if (settings) break;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  await sw.evaluate(async ({ stores, extra }) => {
+    const { settings } = await chrome.storage.local.get('settings');
+    for (const k of Object.keys(settings.stores)) settings.stores[k] = stores.includes(k);
+    Object.assign(settings, extra, { welcomeDone: true });
+    await chrome.storage.local.set({ settings });
+    await chrome.alarms.clear('fgc-soon');
+  }, { stores: sc.stores, extra: sc.settings || {} });
+
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(`popup: ${e.message}`));
+  await page.goto(`chrome-extension://${id}/popup/popup.html`);
+  await page.click('#runBtn');
+  if (sc.during) sc.during(ctx, st);
+  const t0 = Date.now();
+  let s;
+  while (Date.now() - t0 < (sc.maxWait || 120000)) {
+    s = await sw.evaluate(() => chrome.storage.local.get(null));
+    if (s.lastRun && !s.running) break;
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  const waitIdle = async () => {
+    await new Promise((r) => setTimeout(r, 1500));
+    const t1 = Date.now();
+    while (Date.now() - t1 < 120000) {
+      s = await sw.evaluate(() => chrome.storage.local.get(null));
+      if (!s.running) break;
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    s = await sw.evaluate(() => chrome.storage.local.get(null));
+  };
+  if (sc.after) await sc.after(page, sw, st, waitIdle);
+  if (sc.probe) await sc.probe(ctx, st);
+  const ok = sc.expect(s, st);
+  if (st.gap !== undefined) console.log('gap between Fab claims:', st.gap, 's');
+  if (sc.after) console.log('after:', JSON.stringify({ reply: st.reply, firstStatus: st.firstStatus, buttonShown: st.buttonShown, buttonText: st.buttonText }));
+  if (sc.probe) console.log('probe:', JSON.stringify({ boxTicked: st.boxTicked, title: st.title, clicks: st.clicks }));
+  console.log(`[${scenario}] ${ok ? 'PASS' : 'FAIL'}`);
+  console.log('claimed:', JSON.stringify(s.claimed));
+  console.log('attempts:', JSON.stringify(s.attempts));
+  console.log('storeStatus:', JSON.stringify(s.storeStatus));
+  console.log('log:', s.log.map((l) => l.msg).join(' | '));
+  if (!ok) console.log('hits:', st.hits.join(', '));
+  if (errors.length) console.log('errors:', errors.join(' | '));
+  console.log('tabs left:', ctx.pages().map((p) => p.url()).filter((u) => !u.startsWith('chrome-extension')));
+  await ctx.close();
+  fs.rmSync(profile, { recursive: true, force: true });
+  fs.rmSync(ext, { recursive: true, force: true });
+  process.exit(ok ? 0 : 2);
+})().catch((e) => { console.error(e); process.exit(1); });

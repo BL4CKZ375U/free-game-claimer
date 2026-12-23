@@ -50,7 +50,7 @@ FGC.run(async (task) => {
 
   // Steam's free-license forms: form[name="add_to_cart_<subid>"] posting to /freelicense/.
   // Only those are sent, never a paid package's cart form.
-  const forms = [...document.querySelectorAll('form[name^="add_to_cart_"]')].filter((f) => {
+  const forms = [.../** @type {NodeListOf<HTMLFormElement>} */ (document.querySelectorAll('form[name^="add_to_cart_"]'))].filter((f) => {
     try {
       const u = new URL(f.getAttribute('action') || '', location.href);
       return u.origin === location.origin && /^\/(freelicense|checkout\/addfreelicense)/.test(u.pathname);
@@ -76,7 +76,7 @@ FGC.run(async (task) => {
 
   const sessionid =
     document.cookie.match(/(?:^|;\s*)sessionid=([^;]+)/)?.[1] ||
-    document.documentElement.innerHTML.match(/g_sessionID\s*=\s*"([^"]+)"/)?.[1];
+    [...document.scripts].map((x) => x.textContent.match(/g_sessionID\s*=\s*"([^"]+)"/)?.[1]).find(Boolean);
 
   const post = async (url, body) => {
     try {

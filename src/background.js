@@ -3,7 +3,6 @@ import {
   STORES,
   STORE_ORDER,
   INTERVALS,
-  DEFAULT_SETTINGS,
   MAX_ATTEMPTS,
   RETRY_AFTER_MS,
   LOGIN_BACKOFF_MS,
@@ -22,8 +21,8 @@ import { discover } from './stores.js';
 const api = globalThis.browser ?? globalThis.chrome;
 const ALARM_PERIODIC = 'fgc-check';
 const ALARM_SOON = 'fgc-soon';
-const local = api.storage.local;
-const IS_FIREFOX = typeof api.runtime.getBrowserInfo === 'function';
+const local = /** @type {FgcStorageArea} */ (api.storage.local);
+const IS_FIREFOX = typeof (/** @type {any} */ (api.runtime).getBrowserInfo) === 'function';
 const session = api.storage.session ?? null;
 
 /* --------------------------------------------------------------- storage */

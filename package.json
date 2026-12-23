@@ -7,6 +7,20 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "icons": "python3 tools/make_icons.py src/icons",
-    "lint:firefox": "web-ext lint --source-dir dist/firefox"
+    "lint:firefox": "web-ext lint --source-dir dist/firefox",
+    "test": "node tests/run.cjs",
+    "lint": "eslint .",
+    "typecheck": "tsc -p .",
+    "check": "npm run build && npm run lint && npm run typecheck && npm run lint:firefox && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/chrome": "^0.3.10",
+    "@types/firefox-webext-browser": "^143.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "playwright": "1.63.0",
+    "typescript": "^7.1.2",
+    "web-ext": "^10.10.0"
   }
 }

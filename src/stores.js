@@ -21,6 +21,7 @@ const decode = (s = '') =>
 
 // Every request goes to a store host over https, and carries no cookies unless the
 // caller asks for them (only to read the signed-in user's own library on that store).
+/** @param {string} url @param {RequestInit & { withCookies?: boolean }} [opts] */
 async function request(url, { withCookies = false, ...init } = {}) {
   if (!isStoreUrl(url)) throw new Error(`Blocked a request outside the store sites: ${String(url).slice(0, 80)}`);
   const res = await fetch(url, {
@@ -35,9 +36,9 @@ async function request(url, { withCookies = false, ...init } = {}) {
     const host = new URL(url).host;
     // Cloudflare's bot check: only a real page in a tab can pass it, so this lookup is skipped.
     const challenged = res.status === 403 && res.headers.get('cf-mitigated') === 'challenge';
-    const err = new Error(
+    const err = /** @type {FgcRequestError} */ (new Error(
       challenged ? `${host} asked for a browser security check (Cloudflare); skipped this time` : `${host} answered HTTP ${res.status}`
-    );
+    ));
     err.status = res.status;
     err.challenged = challenged;
     throw err;
