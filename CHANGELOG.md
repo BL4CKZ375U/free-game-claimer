@@ -7,6 +7,7 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 ### Changed
+- GitHub Actions updated to their current versions (checkout and setup-node v7, upload-artifact v7, download-artifact v8, Pages v5), which run on Node 24. GitHub is retiring Node 20 for actions.
 - Release workflow: **Run workflow** with a version tag now tags the newest commit of `main` that has that version, not simply the latest commit, so an earlier version can be released after work on the next one has started.
 
 ### Added
