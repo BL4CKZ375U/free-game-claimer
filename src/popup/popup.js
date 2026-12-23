@@ -237,11 +237,26 @@ function visibleGames() {
   return enabledStores().flatMap((s) => state.games[s] || []);
 }
 
+/**
+ * Claimed, or already in your library: shown under "Done", not "Free now". A game
+ * claimed during the check that's still running stays where it is until the check
+ * ends, so the list doesn't jump while you watch.
+ */
+function isDone(g) {
+  const c = state.claimed[g.key];
+  if (!c && g.status !== 'owned') return false;
+  if (c && state.running && c.at >= (state.running.startedAt || 0)) return false;
+  return true;
+}
+
+/** Games that still need something: what the chips count. */
+const toDo = (list) => list.filter((g) => !isDone(g));
+
 function renderChips() {
   /** @type {[string, string, number][]} */
   const chips = [
-    ['all', 'All', visibleGames().length],
-    ...enabledStores().map((s) => /** @type {[string, string, number]} */ ([s, STORES[s].short, (state.games[s] || []).length])),
+    ['all', 'All', toDo(visibleGames()).length],
+    ...enabledStores().map((s) => /** @type {[string, string, number]} */ ([s, STORES[s].short, toDo(state.games[s] || []).length])),
   ];
   if (!chips.some(([k]) => k === filter)) filter = 'all';
   $('chips').replaceChildren(
@@ -382,10 +397,11 @@ function renderGames() {
     return;
   }
 
-  const groups = { now: [], upcoming: [], other: [], ignored: [] };
+  const groups = { now: [], upcoming: [], other: [], done: [], ignored: [] };
   for (const g of games) {
     const [, kind] = itemState(g);
-    if (state.ignored[g.key] && !state.claimed[g.key]) groups.ignored.push(g);
+    if (isDone(g)) groups.done.push(g);
+    else if (state.ignored[g.key]) groups.ignored.push(g);
     else if (g.status === 'upcoming') groups.upcoming.push(g);
     else if (g.status === 'manual') groups.other.push(g);
     else groups.now.push([g, kind]);
@@ -399,11 +415,18 @@ function renderGames() {
     if (collapsed) return el('details', { class: 'group' }, el('summary', { text: `${title} (${list.length})` }), ul);
     return el('div', { class: 'group' }, el('h3', { text: `${title} (${list.length})` }), ul);
   };
+  // Newest claim first.
+  groups.done.sort((a, b) => (state.claimed[b.key]?.at || 0) - (state.claimed[a.key]?.at || 0));
+  const caughtUp = !groups.now.length && groups.done.length
+    ? el('div', { class: 'caught-up', text: `All caught up: ${groups.done.length === 1 ? 'the free game is' : `all ${groups.done.length} free games are`} in your library.` })
+    : null;
   box.replaceChildren(
     ...[
+      caughtUp,
       section('Free now', groups.now),
       section('Upcoming', groups.upcoming),
       section('On other stores', groups.other),
+      section('Done', groups.done, { collapsed: true }),
       section('Ignored', groups.ignored, { collapsed: true }),
     ].filter(Boolean)
   );

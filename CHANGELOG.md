@@ -7,6 +7,15 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.0.0-rc.17] — 2026-12-23
+### Changed
+- Free Games tab: claimed games, and games already in your library, move from **Free now** to a collapsed **Done** section, newest first.
+  - A game claimed during a check stays where it is until the check finishes, so the list doesn't jump while you watch.
+  - The store chips (e.g. "Epic 5") count only games still to do.
+  - When every current free game is done, an "All caught up" line says so.
+  - The Claimed tab is unchanged: it keeps the full history.
+- README describes the Done section.
+
 ## [2.0.0-rc.16] — 2026-12-23
 ### Changed
 - Every store's list now shows in the popup as soon as it's found, within seconds of a check starting. Before, it showed only when that store's turn to claim came.

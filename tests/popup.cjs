@@ -77,6 +77,52 @@ const check = (name, ok, detail = '') => {
   const n = (t) => Number((t.match(/Waiting (\d+) s/) || [])[1]);
   check('The pause counts down', n(a) > n(b) && n(b) > 0 && /before the next Epic claim/.test(b), `${a.trim()} → ${b.trim()}`);
 
+  // "Done": claimed and already-owned games leave "Free now" for a collapsed Done section.
+  const game = (id, extra = {}) => ({
+    key: `epic:${id}`, store: 'epic', id, title: id.replace(/-/g, ' '), url: `https://store.epicgames.com/en-US/p/${id}`,
+    image: '', status: 'available', ...extra,
+  });
+  const runStart = Date.now() - 60_000;
+  await sw.evaluate(({ games, claimed, running }) => chrome.storage.local.set({ games, claimed, running, lastRun: { at: Date.now(), trigger: 'manual', claimed: 1 } }), {
+    games: { epic: [game('still-free'), game('claimed-earlier'), game('owned-before', { status: 'owned' }), game('claimed-just-now')] },
+    claimed: {
+      'epic:claimed-earlier': { key: 'epic:claimed-earlier', store: 'epic', title: 'claimed earlier', how: 'claimed', at: runStart - 86_400_000 },
+      'epic:claimed-just-now': { key: 'epic:claimed-just-now', store: 'epic', title: 'claimed just now', how: 'claimed', at: runStart + 30_000 },
+    },
+    running: { startedAt: runStart, message: 'Checking Epic Games Store…' },
+  });
+  await page.click('.tabs button[data-tab="games"]');
+  await page.waitForTimeout(700);
+  const sections = async () => page.locator('#gameSections .group').evaluateAll((gs) => gs.map((g) => ({
+    title: (g.querySelector('h3, summary')?.textContent || '').trim(),
+    items: [...g.querySelectorAll('.game .title')].map((t) => t.textContent),
+  })));
+  let sec = await sections();
+  const free = sec.find((x) => x.title.startsWith('Free now'));
+  const done = sec.find((x) => x.title.startsWith('Done'));
+  check('During a check, a game claimed in it stays in Free now', free?.items.includes('claimed just now'), JSON.stringify(sec));
+  check('Earlier claims and owned games are under Done', done?.title === 'Done (2)' && done.items.includes('claimed earlier') && done.items.includes('owned before'), JSON.stringify(done));
+  check('Done is collapsed', (await page.locator('#gameSections details.group').count()) === 1 && !(await page.locator('#gameSections details.group').getAttribute('open')));
+
+  await sw.evaluate(() => chrome.storage.local.set({ running: null }));
+  await page.waitForTimeout(700);
+  sec = await sections();
+  check('After the check, it moves to Done', sec.find((x) => x.title.startsWith('Free now'))?.items.join() === 'still free' && sec.find((x) => x.title.startsWith('Done'))?.title === 'Done (3)', JSON.stringify(sec));
+  const chip = (await page.locator('#chips button', { hasText: 'Epic' }).textContent()).trim();
+  check('The store chip counts only games still to do', /Epic\s*1$/.test(chip), chip);
+  await page.locator('#gameSections details.group summary').click();
+  await page.setViewportSize({ width: 400, height: 600 });
+  await page.screenshot({ path: path.join(WORK, 'popup-done.png') });
+
+  await sw.evaluate(() => chrome.storage.local.set({ claimed: {
+    'epic:still-free': { key: 'epic:still-free', store: 'epic', title: 'still free', how: 'claimed', at: Date.now() - 5000 },
+    'epic:claimed-earlier': { key: 'epic:claimed-earlier', store: 'epic', title: 'claimed earlier', how: 'claimed', at: Date.now() - 86_400_000 },
+    'epic:claimed-just-now': { key: 'epic:claimed-just-now', store: 'epic', title: 'claimed just now', how: 'claimed', at: Date.now() - 9000 },
+  } }));
+  await page.waitForTimeout(700);
+  const caught = (await page.locator('.caught-up').textContent().catch(() => '')) || '';
+  check('All done: an "All caught up" line', /All caught up: all 4 free games/.test(caught), caught);
+
   await ctx.close();
   fs.rmSync(profile, { recursive: true, force: true });
   const failed = results.filter((r) => !r).length;

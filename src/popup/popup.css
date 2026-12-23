@@ -316,3 +316,6 @@ input[type="range"] { accent-color: var(--accent); width: 130px; }
 
 /* The "Allow all" box above the store list in Settings. */
 .banner.allow-settings { margin: 0 0 8px; }
+
+/* Shown when every current free game is claimed or owned. */
+.caught-up { margin: 10px 2px; padding: 10px 12px; border-radius: 10px; background: #10241a; color: #b8f5cf; border: 1px solid #1d4a31; font-size: 12.5px; }

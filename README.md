@@ -28,7 +28,7 @@ A browser extension for **Chrome** and **Firefox** (desktop and Android) that fi
 * Other stores: choose the platforms.
 
 **The popup**
-* **Free Games**: grouped into *Free now*, *Upcoming* and *On other stores*, with a **NEW** tag for games found in the last day. Each game has **Claim now / Retry / Ignore** buttons and can be filtered by store.
+* **Free Games**: grouped into *Free now*, *Upcoming* and *On other stores*, with a **NEW** tag for games found in the last day. Claimed and already-owned games move to a collapsed *Done* section, so *Free now* shows only what's left to do. Each game has **Claim now / Retry / Ignore** buttons and can be filtered by store.
 * **Codes to redeem**: Prime codes with **Copy**, **Redeem** (GOG, done for you) or **Open** (the store's redeem page), and **Done**.
 * **Claimed**: your claim history grouped by month, with **search** and **CSV export**, plus an activity log and **Copy diagnostics** for bug reports. It copies to your clipboard only and leaves out cookies, account details and codes.
 * Toolbar badge: a count of games waiting to be claimed, codes to redeem, or **!** when a store needs you to log in or allow access.
