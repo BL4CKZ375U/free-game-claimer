@@ -52,9 +52,16 @@ Chrome uses the manifest's description (at most 132 characters). AMO calls it th
 
 ## Links
 
-- Homepage and support: https://github.com/BL4CKZ375U/free-game-claimer
-- Bug reports: https://github.com/BL4CKZ375U/free-game-claimer/issues
-- Privacy policy: https://github.com/BL4CKZ375U/free-game-claimer/blob/main/PRIVACY.md
+The website is on GitHub Pages, built from `site/`, PRIVACY.md and CHANGELOG.md (see PUBLISHING.md):
+
+| Field | URL |
+|---|---|
+| Homepage (Chrome "Homepage URL", AMO "Homepage") | https://bl4ckz375u.github.io/free-game-claimer/ |
+| Support (Chrome "Support URL", AMO "Support site") | https://bl4ckz375u.github.io/free-game-claimer/#support |
+| Privacy policy | https://bl4ckz375u.github.io/free-game-claimer/privacy/ |
+| Bug reports (AMO "Support email" can stay empty) | https://github.com/BL4CKZ375U/free-game-claimer/issues |
+
+Chrome's **Official URL** is optional: it needs a domain verified in Google Search Console, so leave it empty.
 
 ## Chrome Web Store: Privacy practices tab
 

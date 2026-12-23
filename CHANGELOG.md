@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
 ## [Unreleased]
+### Added
+- Website on GitHub Pages (https://bl4ckz375u.github.io/free-game-claimer/): a landing page with install and support sections, the privacy policy and the changelog. The two policy pages are built from PRIVACY.md and CHANGELOG.md, so the text has one source. `npm run site` builds it, and `.github/workflows/pages.yml` publishes it. The store listings' homepage, support and privacy URLs point here.
+
+### Changed
+- The manifest's homepage link points to the website.
 
 ## [2.0.1-rc.2] — 2026-12-23
 ### Added

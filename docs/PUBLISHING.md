@@ -15,6 +15,17 @@ Before the first automatic release, each store needs a one-time setup.
 
 Release candidates (`-rc.N`) get a GitHub pre-release only. The stores accept numeric versions only (`2.0.0`), so only final versions are sent to them.
 
+## One-time setup: the website
+
+The store listings link to a website on GitHub Pages: https://bl4ckz375u.github.io/free-game-claimer/. It has the landing page, the privacy policy (from PRIVACY.md), a support section and the changelog (from CHANGELOG.md).
+
+1. The repo must be **public**: free GitHub Pages doesn't serve private repos.
+2. In the repo, go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
+3. Go to **Actions → Pages → Run workflow** once. After that it republishes whenever the site, PRIVACY.md or CHANGELOG.md changes on `main`.
+4. When a store listing is live, put its link in `site/links.json` (`chrome`, `firefox`). The install buttons then point to the store. Until then they offer the GitHub release.
+
+`npm run site` builds it locally into `_site/`.
+
 ## One-time setup: Chrome Web Store
 
 1. **Create the listing by hand, once.** The store's API can only update an item that already exists.

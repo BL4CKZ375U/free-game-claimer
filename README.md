@@ -148,6 +148,10 @@ The first time, Playwright needs its Chromium: `npx playwright install chromium`
 Scenarios run three at a time (`FGC_TEST_JOBS=1` for one at a time). A scenario that fails while others run gets one more run, alone, and the summary names it, so flakiness is never hidden.
 GitHub Actions runs `npm run check` steps on every push and pull request.
 
+## Website
+
+https://bl4ckz375u.github.io/free-game-claimer/: the landing page, [privacy policy](https://bl4ckz375u.github.io/free-game-claimer/privacy/) and changelog, published by GitHub Pages from `site/` (`npm run site` builds it). See [docs/PUBLISHING.md](docs/PUBLISHING.md).
+
 ## Releasing
 
 A tag push (`git tag v2.0.0 && git push origin v2.0.0`), or **Actions → Release → Run workflow** on GitHub, runs every check, creates the GitHub release with both zips, and submits the version to the Chrome Web Store and Firefox Add-ons. Setup and details: [docs/PUBLISHING.md](docs/PUBLISHING.md). Store texts and images: [docs/STORE-LISTING.md](docs/STORE-LISTING.md), [docs/store/](docs/store/).

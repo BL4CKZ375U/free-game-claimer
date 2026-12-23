@@ -1,0 +1,78 @@
+    <section class="hero">
+      <div class="hero-text">
+        <img class="hero-icon" src="img/icon-128.png" alt="" width="96" height="96">
+        <h1>Every free game,<br>claimed for you.</h1>
+        <p class="lead">A browser extension that finds the giveaways on Epic, Steam, GOG, IndieGala, Prime Gaming and Fab, and adds them to your own accounts with the logins already in your browser. Nothing leaves your browser.</p>
+        <div class="buttons">
+          {{chromeButton}}
+          {{firefoxButton}}
+        </div>
+        <p class="muted small">Free and open source · Chrome, Edge, Brave · Firefox 140+ and Firefox for Android · Version {{version}}</p>
+      </div>
+      <img class="hero-shot" src="img/screenshot-1.png" alt="The extension's popup listing the free games found on each store" width="1280" height="800">
+    </section>
+
+    <section class="features">
+      <div class="feature">
+        <h2>Six stores, one list</h2>
+        <p>Epic's weekly games and 100%-off sales, Steam's free-to-keep games and DLC, GOG giveaways, IndieGala freebies, Prime Gaming, and Fab's free Unreal Engine assets. Free games on Ubisoft, itch.io, Battle.net and EA are listed too.</p>
+      </div>
+      <div class="feature">
+        <h2>Claims in the background</h2>
+        <p>Checks on your schedule and claims one game at a time in a background tab, with pauses so stores don't flag your account. A checkout that asks for money is never confirmed.</p>
+      </div>
+      <div class="feature">
+        <h2>Asks only when it must</h2>
+        <p>A login, a security check or a licence agreement: the tab comes to the front and waits for you. Everything else happens on its own.</p>
+      </div>
+      <div class="feature">
+        <h2>Private by design</h2>
+        <p>No account, no server, no analytics. The browser itself blocks the extension from talking to anything but the stores. <a href="privacy/">How that's enforced</a>.</p>
+      </div>
+      <div class="feature">
+        <h2>Your rules</h2>
+        <p>Skip games with adult content or generative AI, set a minimum review score, ignore games you don't want, and choose which stores to use.</p>
+      </div>
+      <div class="feature">
+        <h2>A record of everything</h2>
+        <p>Claimed games move to a Done list, and a searchable history keeps every claim. Export it as CSV whenever you like.</p>
+      </div>
+    </section>
+
+    <section class="shots">
+      <img src="img/screenshot-2.png" alt="The popup claiming games, with a countdown to the next claim" width="1280" height="800" loading="lazy">
+      <img src="img/screenshot-3.png" alt="The claimed games history" width="1280" height="800" loading="lazy">
+    </section>
+
+    <section id="install" class="block">
+      <h2>Install</h2>
+      <ol>
+        <li><strong>From your browser's store</strong> (recommended, with automatic updates): use the buttons at the top.</li>
+        <li><strong>Log in</strong> to the stores you use, in the same browser.</li>
+        <li>Open the extension → <strong>Settings</strong>, switch on your stores and click <strong>Allow all</strong> once.</li>
+        <li>Click <strong>Check now</strong>. The first check lists the free games and asks whether you want them claimed automatically from then on.</li>
+      </ol>
+      <p>Prefer to load it yourself? Every <a href="{{repo}}/releases">GitHub release</a> has a zip for Chrome and for Firefox, and the <a href="{{repo}}#install">README</a> explains how to load it.</p>
+    </section>
+
+    <section id="support" class="block">
+      <h2>Support</h2>
+      <p>Something not working, or a store changed its site?</p>
+      <ol>
+        <li>Open the extension → <strong>Claimed</strong> → <strong>Activity log</strong> → <strong>Copy diagnostics</strong>. This copies a short report to your clipboard (game codes and personal details removed).</li>
+        <li><a href="{{repo}}/issues/new">Open an issue on GitHub</a> and paste it.</li>
+      </ol>
+      <p>Before reporting: make sure you're logged in to the store in this browser, and that the store's site access is allowed (Settings shows <em>Working</em> under the store).</p>
+      <details>
+        <summary>Is automatic claiming allowed by the stores?</summary>
+        <p>The extension only does what you could do by clicking, in your own account, one game at a time. Some stores' terms of service discourage automation, so use it at your own discretion.</p>
+      </details>
+      <details>
+        <summary>Can it spend money?</summary>
+        <p>No. It confirms only checkouts that total zero, and refuses any that show a price.</p>
+      </details>
+      <details>
+        <summary>Does it need my passwords?</summary>
+        <p>No. It uses the sessions you're already logged in with, and it can't read your cookies or passwords. See the <a href="privacy/">privacy policy</a>.</p>
+      </details>
+    </section>

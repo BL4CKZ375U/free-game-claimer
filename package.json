@@ -13,7 +13,8 @@
     "typecheck": "tsc -p .",
     "check": "npm run build && npm run lint && npm run typecheck && npm run lint:firefox && npm test",
     "store-assets": "node tools/store-assets.cjs",
-    "release-notes": "node tools/release-notes.mjs"
+    "release-notes": "node tools/release-notes.mjs",
+    "site": "node tools/build-site.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -22,6 +23,7 @@
     "chrome-webstore-upload-cli": "4.0.2",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
+    "marked": "18.4.4",
     "playwright": "1.63.0",
     "typescript": "^7.1.2",
     "web-ext": "^10.10.0"

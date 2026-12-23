@@ -68,7 +68,7 @@ const base = {
   version: coreVersion,
   description:
     'Finds and claims free games on Epic, Steam, GOG, IndieGala, Prime Gaming and Fab using the logins already in your browser.',
-  homepage_url: 'https://github.com/BL4CKZ375U/free-game-claimer',
+  homepage_url: 'https://bl4ckz375u.github.io/free-game-claimer/',
   icons: { 16: 'icons/icon-16.png', 32: 'icons/icon-32.png', 48: 'icons/icon-48.png', 128: 'icons/icon-128.png' },
   action: {
     default_popup: 'popup/popup.html',
