@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
 ## [Unreleased]
+### Fixed
+- Release workflow: **Run workflow** accepts the version with or without the leading "v" (`2.0.1` or `v2.0.1`). Typing `2.0.1` was refused before.
+
 ### Added
 - Daily store check (`.github/workflows/canary.yml`, `npm run canary`): runs the extension's own store lookups against the live stores every day and fails when one no longer answers as expected, so a store change shows up before users report it. GitHub emails the owner when a scheduled run fails. Prime Gaming and Fab need a browser tab and aren't covered. Cloudflare blocks count as inconclusive, not as failures.
 - docs/ROADMAP.md: future features, including new stores (Humble Bundle, itch.io claiming, STOVE, Meta Quest) and ideas from the competitor research.
