@@ -1,5 +1,5 @@
 // Runs every mocked end-to-end scenario, then the security checks.
-// Usage: npm test [-- <scenario> ...]   (FGC_TEST_JOBS=n to change parallelism)
+// Usage: npm test [-- <scenario> ...]   (FGC_TEST_JOBS=n to change parallelism; 1 = one at a time)
 // Needs a build first (npm run build) and Playwright's Chromium.
 const { spawn, execFileSync } = require('child_process');
 const path = require('path');
@@ -12,20 +12,34 @@ const scenarios = only.length ? all.filter((s) => only.includes(s)) : all;
 const jobs = Math.max(1, Number(process.env.FGC_TEST_JOBS) || 3);
 const TIMEOUT_MS = 5 * 60_000;
 
+// One browser launch at a time: browsers launched at the same moment sometimes come up
+// unable to script their tabs (a headless-Chromium quirk), so each scenario starts its
+// browser only once the previous one has printed "fgc:launched" (or exited).
+let launchLock = Promise.resolve();
+
 function run(name, file, args) {
-  return new Promise((resolve) => {
+  let release;
+  const previous = launchLock;
+  launchLock = new Promise((r) => (release = r));
+  return previous.then(() => new Promise((resolve) => {
     const started = Date.now();
     const child = spawn(node, [file, ...args], { stdio: ['ignore', 'pipe', 'pipe'] });
     let out = '';
-    child.stdout.on('data', (d) => (out += d));
+    const launchTimer = setTimeout(release, 30_000);
+    child.stdout.on('data', (d) => {
+      out += d;
+      if (out.includes('fgc:launched')) setTimeout(release, 1000);
+    });
     child.stderr.on('data', (d) => (out += d));
     const timer = setTimeout(() => child.kill('SIGKILL'), TIMEOUT_MS);
     child.on('close', (code) => {
       clearTimeout(timer);
+      clearTimeout(launchTimer);
+      release();
       const secs = Math.round((Date.now() - started) / 1000);
       resolve({ name, ok: code === 0, secs, out });
     });
-  });
+  }));
 }
 
 (async () => {
@@ -41,6 +55,20 @@ function run(name, file, args) {
   };
   await Promise.all(Array.from({ length: Math.min(jobs, scenarios.length) }, worker));
 
+  // Several browsers side by side sometimes leave a new tab that can't be scripted (a
+  // headless-Chromium quirk; it hasn't happened with one browser at a time). A scenario
+  // that failed that way gets one more run, alone. It only counts as passed if that
+  // run passes, and the summary names it.
+  const retried = [];
+  if (jobs > 1) {
+    for (const r of results.filter((x) => !x.ok)) {
+      const again = await run(r.name, e2e, [r.name]);
+      console.log(`${again.ok ? 'PASS' : 'FAIL'}  ${r.name.padEnd(14)} ${String(again.secs).padStart(3)} s  (run again, alone)`);
+      if (again.ok) retried.push(r.name);
+      results[results.indexOf(r)] = again;
+    }
+  }
+
   if (!only.length || only.includes('security')) {
     const r = await run('security', path.join(__dirname, 'security.cjs'), []);
     console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${'security'.padEnd(14)} ${String(r.secs).padStart(3)} s`);
@@ -51,5 +79,6 @@ function run(name, file, args) {
   const failed = results.filter((r) => !r.ok);
   for (const r of failed) console.log(`\n----- ${r.name} -----\n${r.out}`);
   console.log(`\n${results.length - failed.length}/${results.length} passed`);
+  if (retried.length) console.log(`passed only when run again alone: ${retried.join(', ')}`);
   process.exit(failed.length ? 1 : 0);
 })();

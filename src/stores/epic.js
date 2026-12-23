@@ -1,0 +1,179 @@
+// Epic Games Store: the weekly free games, 100%-off sales and the mobile freebies.
+import { fetchJson } from './http.js';
+
+const EPIC_MOBILE_SLUG = /-(?:android|ios)-[0-9a-f]{6}$/i;
+
+function epicSlug(el) {
+  const fromMappings = (list) => (list || []).find((m) => m.pageType === 'productHome')?.pageSlug;
+  return (
+    fromMappings(el.catalogNs?.mappings) ||
+    fromMappings(el.offerMappings) ||
+    (el.productSlug && el.productSlug !== '[]' ? el.productSlug.replace(/\/home$/, '') : '') ||
+    (el.urlSlug && !/^[0-9a-f]{32}$/.test(el.urlSlug) ? el.urlSlug : '')
+  );
+}
+
+function epicImage(el) {
+  return (
+    ['OfferImageWide', 'DieselStoreFrontWide', 'Thumbnail', 'OfferImageTall']
+      .map((t) => el.keyImages?.find((k) => k.type === t)?.url)
+      .find(Boolean) || ''
+  );
+}
+
+function epicItem(el, slug, extra) {
+  const isBundle = el.offerType === 'BUNDLE' || (el.categories || []).some((c) => c.path === 'bundles');
+  return {
+    key: `epic:${slug}`,
+    store: 'epic',
+    id: slug,
+    title: el.title,
+    url: `https://store.epicgames.com/en-US/${isBundle ? 'bundles' : 'p'}/${slug}`,
+    image: epicImage(el),
+    description: el.description && el.description !== el.title ? el.description : '',
+    status: 'available',
+    ...extra,
+  };
+}
+
+async function epicWeekly() {
+  const url =
+    'https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions?locale=en-US&country=US&allowCountries=US';
+  const json = await fetchJson(url);
+  const elements = json?.data?.Catalog?.searchStore?.elements || [];
+  const now = Date.now();
+  const items = [];
+
+  for (const el of elements) {
+    const freeOffer = (groups) =>
+      (groups || [])
+        .flatMap((g) => g.promotionalOffers || [])
+        .find((o) => o?.discountSetting?.discountPercentage === 0);
+    const current = freeOffer(el.promotions?.promotionalOffers);
+    const upcoming = freeOffer(el.promotions?.upcomingPromotionalOffers);
+    if (!current && !upcoming) continue;
+    if (/mystery game/i.test(el.title || '')) continue;
+    const slug = epicSlug(el);
+    if (!slug || EPIC_MOBILE_SLUG.test(slug)) continue;
+
+    const freeNow =
+      !!current &&
+      el.price?.totalPrice?.discountPrice === 0 &&
+      Date.parse(current.startDate) <= now &&
+      Date.parse(current.endDate) > now;
+    if (!freeNow && !upcoming) continue;
+    const offer = freeNow ? current : upcoming;
+    items.push(
+      epicItem(el, slug, {
+        startDate: offer.startDate,
+        endDate: offer.endDate,
+        status: freeNow ? 'available' : 'upcoming',
+        kind: 'weekly',
+      })
+    );
+  }
+  return items;
+}
+
+// Publishers' own 100%-off sales show only in the store search, not the weekly feed.
+const EPIC_SALES_QUERY = `query freeSales($count: Int, $start: Int, $country: String!) {
+  Catalog {
+    searchStore(onSale: true, priceRange: "[0, 0]", count: $count, start: $start, sortBy: "currentPrice", sortDir: "ASC", country: $country) {
+      elements {
+        id namespace title description offerType productSlug urlSlug
+        categories { path }
+        offerMappings { pageSlug pageType }
+        catalogNs { mappings(pageType: "productHome") { pageSlug pageType } }
+        keyImages { type url }
+        price(country: $country) { totalPrice { discountPrice originalPrice } lineOffers { appliedRules { endDate } } }
+        promotions { promotionalOffers { promotionalOffers { startDate endDate discountSetting { discountPercentage } } } }
+      }
+      paging { count total }
+    }
+  }
+}`;
+
+async function epicSales() {
+  const items = [];
+  let start = 0;
+  for (let page = 0; page < 5; page++) {
+    const json = await fetchJson('https://store.epicgames.com/graphql', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: EPIC_SALES_QUERY, variables: { count: 40, start, country: 'US' } }),
+    });
+    const store = json?.data?.Catalog?.searchStore;
+    if (!Array.isArray(store?.elements)) {
+      throw new Error(`Epic store search: ${json?.errors?.[0]?.message || 'unexpected answer'}`);
+    }
+    for (const el of store.elements) {
+      const total = el.price?.totalPrice;
+      const slug = epicSlug(el);
+      if (!['BASE_GAME', 'BUNDLE'].includes(el.offerType)) continue; // no add-ons / extras
+      if (total?.discountPrice !== 0 || !(total?.originalPrice > 0)) continue; // must be a real -100%
+      if (!slug || EPIC_MOBILE_SLUG.test(slug)) continue;
+      const promo = el.promotions?.promotionalOffers?.[0]?.promotionalOffers?.[0];
+      const end = promo?.endDate || el.price?.lineOffers?.[0]?.appliedRules?.[0]?.endDate || null;
+      items.push(epicItem(el, slug, { endDate: end, kind: 'sale', note: '100% off sale' }));
+    }
+    start += store.elements.length;
+    if (!store.elements.length || start >= (store.paging?.total ?? 0)) break;
+  }
+  return items;
+}
+
+// The weekly mobile giveaway (Android everywhere, iOS in the EU) lives only in the mobile store.
+async function epicMobile(platform) {
+  const params = new URLSearchParams({ count: '10', country: 'US', locale: 'en', platform, start: '0', store: 'EGS' });
+  const json = await fetchJson(
+    `https://egs-platform-service.store.epicgames.com/api/v2/public/discover/home?${params}`
+  );
+  const shelf = (json?.data || []).find((m) => m?.type === 'freeGame');
+  if (!shelf) return [];
+  const now = Date.now();
+  const items = [];
+  for (const offer of shelf.offers || []) {
+    const c = offer?.content;
+    const slug = c?.mapping?.slug;
+    if (!slug || !c?.title) continue;
+    const states = [...(c.purchase || [])].sort(
+      (a, b) => Date.parse(a.purchaseStateEffectiveDate || 0) - Date.parse(b.purchaseStateEffectiveDate || 0)
+    );
+    const startedIdx = Math.max(states.filter((p) => Date.parse(p.purchaseStateEffectiveDate || 0) <= now).length - 1, 0);
+    const current = states[startedIdx];
+    if (current?.purchaseType !== 'Claim') continue;
+    const end = current.discount?.discountEndDate || states[startedIdx + 1]?.purchaseStateEffectiveDate || null;
+    const label = platform === 'ios' ? 'iOS' : 'Android';
+    items.push({
+      key: `epic:${slug}`,
+      store: 'epic',
+      id: slug,
+      title: `${c.title} (${label})`,
+      url: `https://store.epicgames.com/en-US/p/${slug}`,
+      image: c.media?.card16x9?.imageSrc || c.media?.appIcon?.imageSrc || '',
+      description: '',
+      endDate: end,
+      status: 'available',
+      kind: 'mobile',
+      note: `Mobile game · ${label}`,
+    });
+  }
+  return items;
+}
+
+export async function discoverEpic(settings) {
+  const errors = [];
+  const items = await epicWeekly();
+  const optional = [];
+  if (settings.epicSales) optional.push(['100%-off sales', epicSales()]);
+  if (settings.epicMobileAndroid) optional.push(['Android giveaway', epicMobile('android')]);
+  if (settings.epicMobileIos) optional.push(['iOS giveaway', epicMobile('ios')]);
+  // allSettled: the lookups run in parallel, and one failing early must not become an
+  // unhandled rejection while another is still being awaited.
+  const settled = await Promise.allSettled(optional.map(([, promise]) => promise));
+  settled.forEach((r, i) => {
+    if (r.status === 'fulfilled') items.push(...r.value);
+    else errors.push(`${optional[i][0]}: ${r.reason?.message || r.reason}`);
+  });
+  return { items, errors };
+}

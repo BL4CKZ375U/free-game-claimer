@@ -109,19 +109,41 @@ Versions follow [Semantic Versioning](https://semver.org/): MAJOR for breaking c
 
 ```
 src/
-  background.js        scheduler, task tabs, script injection, notifications, badge
-  stores.js            finds free games for each store (feeds, APIs, page data)
-  shared/constants.js  stores, site access, intervals, default settings
-  content/common.js    helpers for the page scripts (wait, click, captcha detection, handshake)
-  content/*.js         one script per store, injected only into tabs the extension opened
-  popup/               the popup UI
+  background.js          scheduler, the check run, claims, messages, notifications, badge
+  background/storage.js  settings and state in local storage, the activity log
+  background/tabs.js     claim tabs: opening them, injecting the page scripts, waiting for results
+  stores.js              finds free games for each store (one file per store in stores/)
+  stores/http.js         the only way the background talks to a store: https, store hosts, no cookies by default
+  shared/constants.js    stores, site access, intervals, default settings
+  content/common.js      helpers for the page scripts (wait, click, captcha detection, handshake)
+  content/*.js           one script per store, injected only into tabs the extension opened
+  popup/                 the popup UI
+  types.d.ts             types for the type checker (not part of the built extension)
   icons/
-tools/build.mjs        writes the Chrome and Firefox manifests and zips
-tools/make_icons.py    regenerates the icons
-docs/RESEARCH.md       what similar projects do, their open issues, and what was adopted here
-CHANGELOG.md           changes and the full feature list per version
-PRIVACY.md             what data stays where, and how that's enforced
+tests/                   end-to-end scenarios against mocked stores, and the security checks
+tools/build.mjs          writes the Chrome and Firefox manifests and zips
+tools/make_icons.py      regenerates the icons
+docs/RESEARCH.md         what similar projects do, their open issues, and what was adopted here
+CHANGELOG.md             changes and the full feature list per version
+PRIVACY.md               what data stays where, and how that's enforced
 ```
+
+## Development
+
+Node 22. `npm ci` installs the dev tools: ESLint, TypeScript (type checking only), web-ext and Playwright.
+
+| Command | What it does |
+|---|---|
+| `npm run build` | Builds `dist/chrome`, `dist/firefox` and their zips |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Type-checks the JavaScript |
+| `npm run lint:firefox` | Mozilla's add-on linter on the Firefox build |
+| `npm test` | Runs every end-to-end scenario and the security checks in headless Chromium, after a build. No real store is contacted: every store site is mocked. `npm test -- fab epic` runs only those |
+| `npm run check` | All of the above, in order |
+
+The first time, Playwright needs its Chromium: `npx playwright install chromium`.
+Scenarios run three at a time (`FGC_TEST_JOBS=1` for one at a time). Headless browsers running side by side sometimes leave a new tab that can't be scripted. A scenario that fails that way runs once more, alone, and the summary names it.
+GitHub Actions runs `npm run check` steps on every push and pull request.
 
 ## Credits
 

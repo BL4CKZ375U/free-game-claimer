@@ -284,6 +284,32 @@ const scenarios = {
     expect: (s, st) => s.claimed['indiegala:lantern-keeper']?.how === 'claimed',
   },
 
+  // Store lists are looked up at the same time; claims still happen one by one.
+  parallel: {
+    stores: ['steam', 'gog', 'indiegala'],
+    async routes(ctx, st) {
+      await scenarios.steam.routes(ctx, st);
+      await scenarios.gog.routes(ctx, st);
+      await scenarios.indiegala.routes(ctx, st);
+      st.first = {};
+      // Registered last, so it runs first: note when each store is first contacted, slow
+      // every answer down, then hand over to the store's own mock.
+      await ctx.route(/steampowered\.com|gog\.com|indiegala\.com/, async (route) => {
+        const host = new URL(route.request().url()).host.replace(/^.*?(steampowered|gog|indiegala).*$/, '$1');
+        st.first[host] ??= Date.now();
+        await new Promise((r) => setTimeout(r, 1500));
+        return route.fallback();
+      });
+    },
+    expect: (s, st) => {
+      const t = Object.values(st.first);
+      st.spread = t.length === 3 ? Math.max(...t) - Math.min(...t) : null;
+      return t.length === 3 && st.spread < 1000
+        && s.claimed['steam:1234']?.how === 'claimed' && s.claimed['indiegala:lantern-keeper']?.how === 'claimed'
+        && Object.keys(s.claimed).some((k) => k.startsWith('gog:'));
+    },
+  },
+
   fabpaid: {
     stores: ['fab'],
     async routes(ctx, st) { await fabRoutes(ctx, st, { paid: true }); },
@@ -438,7 +464,16 @@ if (scenario === '--list') {
 
   let [sw] = ctx.serviceWorkers(); if (!sw) sw = await ctx.waitForEvent('serviceworker');
   const errors = [];
-  sw.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  sw.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+    if (process.env.FGC_DEBUG) console.log('sw:', m.type(), m.text());
+  });
+  if (process.env.FGC_DEBUG) {
+    ctx.on('page', (p) => {
+      p.on('console', (m) => console.log('page:', p.url().slice(0, 60), m.type(), m.text()));
+      p.on('pageerror', (e) => console.log('pageerror:', p.url().slice(0, 60), e.message));
+    });
+  }
   const id = new URL(sw.url()).host;
   // Wait for onInstalled to store the defaults.
   for (let i = 0; i < 50; i++) {
@@ -454,6 +489,9 @@ if (scenario === '--list') {
     await chrome.alarms.clear('fgc-soon');
   }, { stores: sc.stores, extra: sc.settings || {} });
 
+  // Tell tests/run.cjs the browser is up, so it can launch the next one: browsers
+  // launched at the same moment sometimes can't script their tabs (headless quirk).
+  console.log('fgc:launched');
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`popup: ${e.message}`));
   await page.goto(`chrome-extension://${id}/popup/popup.html`);
@@ -478,9 +516,11 @@ if (scenario === '--list') {
   };
   if (sc.after) await sc.after(page, sw, st, waitIdle);
   if (sc.probe) await sc.probe(ctx, st);
-  const ok = sc.expect(s, st);
+  let ok = false;
+  try { ok = !!sc.expect(s, st); } catch (e) { console.log("expect threw:", e.message); }
   if (st.gap !== undefined) console.log('gap between Fab claims:', st.gap, 's');
   if (sc.after) console.log('after:', JSON.stringify({ reply: st.reply, firstStatus: st.firstStatus, buttonShown: st.buttonShown, buttonText: st.buttonText }));
+  if (st.spread !== undefined) console.log('first contact spread across stores:', st.spread, 'ms');
   if (sc.probe) console.log('probe:', JSON.stringify({ boxTicked: st.boxTicked, title: st.title, clicks: st.clicks }));
   console.log(`[${scenario}] ${ok ? 'PASS' : 'FAIL'}`);
   console.log('claimed:', JSON.stringify(s.claimed));

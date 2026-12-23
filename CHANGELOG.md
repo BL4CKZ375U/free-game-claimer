@@ -6,12 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
 ## [Unreleased]
+
+## [2.0.0-rc.13] — 2026-12-23
 ### Added
-- The test suite is now part of the repo: 25 end-to-end scenarios against mocked store sites (no real store is contacted) and the security checks. Run it with `npm test`. Scenarios run three at a time, so a full run takes about 2 minutes.
+- The test suite is now part of the repo: 26 end-to-end scenarios against mocked store sites (no real store is contacted) and the security checks. Run it with `npm test`. Scenarios run three at a time, so a full run takes about 3 minutes (GitHub runs them one at a time).
+  - Headless browsers running side by side sometimes leave a new tab that can't be scripted. A scenario that fails that way is run once more, alone, and the summary names it.
 - GitHub Actions runs the build, ESLint, the type check, Mozilla's add-on linter and the tests on every push and pull request.
 - ESLint, with a rule that forbids building HTML from strings in the extension's code.
 - Type checking of the plain JavaScript (`npm run typecheck`), with declarations for the page-script helper and stored data in `src/types.d.ts`. They stay out of the built extension.
 - `npm run check` runs all of the above.
+
+### Changed
+- A check now looks up every enabled store's list at the same time, instead of one store after another. These are the background lookups only. Claims, scan tabs and the pauses between claims still happen one at a time, in the same order.
+- Code layout: `stores.js` is split into one file per store (`src/stores/`). The background script's storage and claim-tab code moved to `src/background/`. Behaviour is unchanged.
+- README: project layout updated; new Development section.
+- Claim tabs are marked so that Chrome doesn't unload them to save memory (Memory Saver) while they work.
 
 ### Fixed
 - One end-to-end scenario never ran: two scenarios had the same name, and the second replaced the first. The leftover copy is removed.
