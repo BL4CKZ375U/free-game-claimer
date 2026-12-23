@@ -52,7 +52,26 @@ async function epicWeekly() {
     const current = freeOffer(el.promotions?.promotionalOffers);
     const upcoming = freeOffer(el.promotions?.upcomingPromotionalOffers);
     if (!current && !upcoming) continue;
-    if (/mystery game/i.test(el.title || '')) continue;
+    // Holiday-sale mystery games: the title and page appear only when the game unlocks.
+    // Shown as upcoming (with Epic's free-games page as the link); never claimed as such.
+    if (/mystery game/i.test(el.title || '')) {
+      if (upcoming && !current) {
+        items.push({
+          key: `epic:mystery-${upcoming.startDate}`,
+          store: 'epic',
+          id: `mystery-${upcoming.startDate}`,
+          title: 'Mystery game',
+          url: 'https://store.epicgames.com/en-US/free-games',
+          image: epicImage(el),
+          description: 'Epic reveals it when it unlocks.',
+          status: 'upcoming',
+          startDate: upcoming.startDate,
+          endDate: upcoming.endDate,
+          kind: 'weekly',
+        });
+      }
+      continue;
+    }
     const slug = epicSlug(el);
     if (!slug || EPIC_MOBILE_SLUG.test(slug)) continue;
 

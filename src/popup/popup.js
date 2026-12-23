@@ -673,10 +673,6 @@ function renderSettings() {
   tabMode.addEventListener('change', () => { s.tabMode = tabMode.value; save(); });
 
   $('settingsRoot').replaceChildren(
-    el('h2', { text: 'Stores' }),
-    allowBox('banner allow-settings') || '', // nothing (not the text "null") when all stores have access
-    el('div', { class: 'group-box' }, ...storeRows),
-
     el('h2', { text: 'Schedule' }),
     el('div', { class: 'group-box' },
       el('label', { class: 'row' }, el('span', {}, 'Check for giveaways'), interval),
@@ -691,8 +687,24 @@ function renderSettings() {
     el('h2', { text: 'Notifications' }),
     el('div', { class: 'group-box' },
       toggle('When games are claimed', 'Also for codes to redeem', s.notifyClaimed, (v) => { s.notifyClaimed = v; save(); }),
-      toggle('When new free games appear', 'Handy when claiming automatically is off, and for Other stores', s.notifyNew, (v) => { s.notifyNew = v; save(); })
+      toggle('When new free games appear', 'Handy when claiming automatically is off, and for Other stores', s.notifyNew, (v) => { s.notifyNew = v; save(); }),
+      el('div', { class: 'row' },
+        el('span', {}, 'Logins, security checks and codes are always notified', el('small', { id: 'testNotifyNote', role: 'status' })),
+        el('button', {
+          class: 'ghost',
+          text: 'Send a test',
+          onclick: async () => {
+            const r = await send({ type: 'fgc:testNotify' });
+            $('testNotifyNote').textContent = r?.ok
+              ? "Sent. Nothing appeared? Your system has notifications from this browser turned off (Windows: Settings → System → Notifications; macOS: System Settings → Notifications), or Do Not Disturb is on."
+              : `The browser refused: ${r?.error || 'notifications are blocked'}.`;
+          },
+        })
+      )
     ),
+
+    el('h2', { text: 'Stores' }),
+    el('div', { class: 'group-box' }, ...storeRows),
 
     el('h2', { text: 'Data' }),
     el('div', { class: 'group-box' },

@@ -207,6 +207,10 @@ async function handlePopupMessage(msg) {
       updateBadge();
       return { ok: true };
     }
+    case 'fgc:testNotify': {
+      const error = await notify('fgc-test', 'Notifications work', 'This is how Free Game Claimer tells you about claims, logins and security checks.');
+      return error ? { ok: false, error: error.slice(0, 160) } : { ok: true };
+    }
     case 'fgc:autoClaimAnswer':
       return answerAutoClaimAsk(msg.answer);
     case 'fgc:resetHistory':
@@ -765,15 +769,22 @@ async function updateBadge() {
   } catch {}
 }
 
+/** Shows a system notification. Returns '' when shown, else the browser's error. */
 async function notify(id, title, message) {
   try {
+    await api.notifications.clear(id); // a notification with the same id would be updated silently, not shown again
     await api.notifications.create(id, {
       type: 'basic',
       iconUrl: api.runtime.getURL('icons/icon-128.png'),
       title,
       message,
     });
-  } catch {}
+    return '';
+  } catch (e) {
+    const error = String(e?.message || e);
+    await log(`Notification not shown: ${error}`, 'error');
+    return error;
+  }
 }
 
 api.notifications?.onClicked.addListener(async (id) => {

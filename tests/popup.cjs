@@ -54,10 +54,17 @@ const check = (name, ok, detail = '') => {
   const requested = await page.evaluate(() => window.__requests.length);
   check('Switching three stores on shows no prompt', requested === 0, `${requested} request(s)`);
 
-  const banner = page.locator('#settingsRoot .allow-settings');
+  const banner = page.locator('#banners .banner', { hasText: 'need access' });
   const text = (await banner.textContent().catch(() => '')) || '';
   check('One box lists all three stores', /GOG, IndieGala and Fab need access/.test(text), text.trim());
-  check('Only one "Allow" box in the popup', (await page.locator('button', { hasText: /^Allow( all)?$/ }).count()) === 2, 'banner + settings');
+  check('Only one "Allow" box in the popup', (await page.locator('button', { hasText: /^Allow( all)?$/ }).count()) === 1);
+  const heads = await page.locator('#settingsRoot h2').allTextContents();
+  check('Settings order: Schedule, Notifications, Stores, Data', heads.join() === 'Schedule,Notifications,Stores,Data', heads.join());
+  await page.getByRole('button', { name: 'Send a test' }).click();
+  await page.waitForTimeout(500);
+  const testNote = (await page.locator('#testNotifyNote').textContent()) || '';
+  const shown = Object.keys(await sw.evaluate(() => chrome.notifications.getAll()));
+  check('"Send a test" shows a notification', shown.includes('fgc-test') && /^Sent\./.test(testNote), `${shown.join()} | ${testNote.slice(0, 40)}`);
 
   await banner.locator('button', { hasText: 'Allow all' }).click();
   await page.waitForTimeout(300);

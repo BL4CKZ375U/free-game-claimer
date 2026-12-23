@@ -6,8 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
 ## [Unreleased]
+
+## [2.0.1-rc.2] — 2026-12-23
 ### Added
+- **Send a test** under Settings → Notifications: shows a notification right away. If none appears, the note under it says where the system's notification setting is.
+- Epic's holiday-sale **Mystery game** shows under **Upcoming**, with its unlock date. It's never claimed as such: once revealed, the real game is listed and claimed as usual. Mystery games were skipped before, so Upcoming stayed empty during Epic's holiday sale.
 - Store icon `docs/store/icon-128.png`: 128×128, with the artwork at 96×96 and 16 px of transparent padding, as the Chrome Web Store asks. `npm run icons` makes it.
+
+### Changed
+- Settings order: **Schedule**, **Notifications**, then **Stores** and **Data**.
+- The "need access to their websites" box shows once, at the top of the popup. Settings had a second copy.
+- A notification that can't be shown is written to the activity log, and a repeated notification (for example two "Game claimed" in a row) pops up again instead of updating the old one silently.
 
 ## [2.0.1-rc.1] — 2026-12-23
 ### Added

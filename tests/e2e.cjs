@@ -66,7 +66,10 @@ const scenarios = {
     stores: ['epic'],
     settings: { epicPace: false },
     async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false }); },
-    expect: (s) => s.claimed['epic:hollow-lantern']?.how === 'claimed',
+    async after(page, sw, st) { st.notes = Object.keys(await sw.evaluate(() => chrome.notifications.getAll())); },
+    expect: (s, st) =>
+      s.claimed['epic:hollow-lantern']?.how === 'claimed' && st.notes.includes('fgc-claimed') &&
+      s.games.epic.some((g) => g.title === 'Mystery game' && g.status === 'upcoming') && Object.keys(s.claimed).length === 1,
   },
 
   epicpaid: {
@@ -87,7 +90,7 @@ const scenarios = {
       const s1 = await sw.evaluate(() => chrome.storage.local.get(null));
       st.before = { pending: s1.autoClaimAsk?.pending?.count, claimed: Object.keys(s1.claimed || {}).length, autoClaim: s1.settings.autoClaim };
       await page.reload();
-      st.card = await page.getByRole('region', { name: 'Claim free games automatically?' }).isVisible();
+      st.card = await page.getByRole('region', { name: 'Claim free games automatically?' }).waitFor({ timeout: 10000 }).then(() => true, () => false);
       await page.getByRole('button', { name: 'Turn on and claim now' }).click();
       await waitIdle();
     },
@@ -110,6 +113,8 @@ const scenarios = {
       await page.click('#runBtn');
       await waitIdle();
       await page.reload();
+      await page.locator('#gameSections .group').first().waitFor({ timeout: 10000 }); // the popup has rendered
+      await page.waitForTimeout(500);
       st.cardAfter = await page.getByRole('region', { name: 'Claim free games automatically?' }).count();
     },
     expect: (s, st) =>
@@ -491,6 +496,13 @@ async function epicRoutes(ctx, st, { paid, base, flip }) {
         catalogNs: { mappings: [{ pageSlug: 'hollow-lantern', pageType: 'productHome' }] },
         keyImages: [{ type: 'OfferImageWide', url: 'https://cdn.invalid/img.jpg' }],
         promotions: { promotionalOffers: [{ promotionalOffers: [{ startDate: iso(-1), endDate: iso(5), discountSetting: { discountPercentage: 0 } }] }], upcomingPromotionalOffers: [] },
+      }, {
+        // Holiday-sale mystery game: listed as upcoming, never claimed.
+        title: 'Mystery Game 9 - Holiday Sale', id: 'mys9', namespace: 'nsm', description: 'Mystery Game 9 - Holiday Sale', offerType: 'BASE_GAME',
+        price: { totalPrice: { discountPrice: 0, originalPrice: 0 } },
+        catalogNs: { mappings: [{ pageSlug: 'mystery-game-9', pageType: 'productHome' }] },
+        keyImages: [],
+        promotions: { promotionalOffers: [], upcomingPromotionalOffers: [{ promotionalOffers: [{ startDate: iso(1), endDate: iso(2), discountSetting: { discountPercentage: 0 } }] }] },
       }] } } } } });
     }
     if (u.pathname === '/graphql') return route.fulfill({ json: { data: { Catalog: { searchStore: { elements: [], paging: { total: 0 } } } } } });
