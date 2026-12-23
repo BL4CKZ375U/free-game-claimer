@@ -395,8 +395,11 @@ const scenarios = {
     during(ctx, st) {
       ctx.on('response', (r) => {
         if (st.blanked || r.request().resourceType() !== 'document' || !/\/app\/1234/.test(r.url())) return;
+        // r.frame() throws when the response comes before its frame exists: find the tab by URL then.
+        let page;
+        try { page = r.frame().page(); } catch { page = ctx.pages().find((p) => /\/app\/1234/.test(p.url())) || null; }
+        if (!page) return; // try again on the next response
         st.blanked = true;
-        const page = r.frame().page();
         page.goto('about:blank').catch(() => {});
       });
     },
