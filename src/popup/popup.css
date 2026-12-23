@@ -319,3 +319,26 @@ input[type="range"] { accent-color: var(--accent); width: 130px; }
 
 /* Shown when every current free game is claimed or owned. */
 .caught-up { margin: 10px 2px; padding: 10px 12px; border-radius: 10px; background: #10241a; color: #b8f5cf; border: 1px solid #1d4a31; font-size: 12.5px; }
+
+/* ---- "claim automatically?" card */
+.ask {
+  background: #10241a;
+  border: 1px solid #1f5a37;
+  border-radius: 10px;
+  padding: 12px;
+}
+.ask h3 { margin: 0 0 4px; font-size: 13px; color: var(--text); }
+.ask p { margin: 0 0 10px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+.ask-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ask .run { padding: 6px 12px; }
+.ask .link {
+  background: none;
+  border: 0;
+  padding: 4px 2px;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.ask .link:hover, .ask .link:focus-visible { color: var(--text); }

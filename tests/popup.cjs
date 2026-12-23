@@ -134,6 +134,30 @@ const check = (name, ok, detail = '') => {
   const caught = (await page.locator('.caught-up').textContent().catch(() => '')) || '';
   check('All done: an "All caught up" line', /All caught up: all 4 free games/.test(caught), caught);
 
+  // "Claim free games automatically?" after a check leaves games waiting (default install).
+  await sw.evaluate((g) => chrome.storage.local.set({
+    games: { epic: [g, { ...g, key: 'epic:two', title: 'two' }], steam: [{ ...g, key: 'steam:three', store: 'steam', title: 'three' }] },
+    claimed: {}, ignored: { 'steam:three': true }, running: null,
+    autoClaimAsk: { pending: { at: Date.now(), count: 3 } },
+  }), game('one'));
+  await page.click('.tabs button[data-tab="games"]');
+  await page.waitForTimeout(700);
+  const card = page.getByRole('region', { name: 'Claim free games automatically?' });
+  const cardText = (await card.textContent().catch(() => '')) || '';
+  check('Ask card shows after a check, counting games still to claim', /2 free games are waiting/.test(cardText), cardText.slice(0, 60));
+  check('Ask card offers on, not now, and never', (await card.getByRole('button').allTextContents()).join('|') === "Turn on and claim now|Not now|Don't ask again");
+  await page.setViewportSize({ width: 400, height: 600 });
+  await page.screenshot({ path: path.join(WORK, 'popup-ask.png') });
+  await sw.evaluate(() => chrome.storage.local.set({ running: { text: 'Checking stores…', startedAt: Date.now() } }));
+  await page.waitForTimeout(700);
+  check('Ask card hides during a check', (await card.count()) === 0);
+  await sw.evaluate(async () => {
+    const { settings } = await chrome.storage.local.get('settings');
+    await chrome.storage.local.set({ running: null, settings: { ...settings, autoClaim: true } });
+  });
+  await page.waitForTimeout(700);
+  check('Ask card hides once claiming automatically is on', (await card.count()) === 0);
+
   await ctx.close();
   fs.rmSync(profile, { recursive: true, force: true });
   const failed = results.filter((r) => !r).length;

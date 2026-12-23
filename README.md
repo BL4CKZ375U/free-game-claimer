@@ -19,10 +19,11 @@ A browser extension for **Chrome** and **Firefox** (desktop and Android) that fi
 **Scheduling**
 * Check every 1, 3, 6 or 12 hours, **once a day at a time you pick**, only when the browser starts, or only when you click **Check now**.
 * The first automatic check runs 10 minutes after install, which gives you time to log in.
-* **Only list games** mode: find and show games without claiming them, then claim with one click.
+* **Claim automatically** starts off: checks list the free games, and each has a **Claim now** button. The first check that finds games asks once whether to claim automatically from then on (**Turn on and claim now**, **Not now**, or **Don't ask again**). The switch is in Settings → Schedule.
 
 **Filters**
 * Steam: minimum % of positive reviews, minimum number of reviews, skip games with nudity or sexual content, skip games whose developer disclosed **generative AI** use, and include or exclude DLC and soundtracks.
+* Defaults for new installs: Steam skips games with nudity or sexual content and games that use generative AI, and includes DLC and soundtracks. Prime GOG codes are saved for you to redeem with one click.
 * **Ignore** any game so it's never claimed (and unignore it later).
 * Prime Gaming: choose which destinations to claim (Amazon Games app, Epic, GOG, Microsoft, Legacy Games).
 * Other stores: choose the platforms.
@@ -42,7 +43,7 @@ A browser extension for **Chrome** and **Firefox** (desktop and Android) that fi
 * When a captcha or Cloudflare check appears, the tab comes to the front, its title starts with **⚠**, and you get a notification. Solve it within 10 minutes and the claim carries on.
 * Failed claims are retried up to 3 times, then again a day later. Region-locked, not-free and "link your account" items aren't retried.
 * After a store reports you're logged out, automatic claims for it pause for 12 hours (or until you click **Check now**).
-* GOG: you can optionally switch off the marketing emails that claiming a giveaway signs you up for.
+* GOG: switches off the marketing emails that claiming a giveaway signs you up for (on by default; can be turned off).
 
 **Privacy and security** (details in [PRIVACY.md](PRIVACY.md))
 * Local only: no server, no account, no analytics or telemetry. Nothing is ever sent to the developer or anyone else.
@@ -92,7 +93,7 @@ While claiming, store pages open in a background tab (or a minimized window, see
   If your Epic account has parental controls, you'll be asked for the PIN.
 * **Prime Gaming** needs an active Prime membership. Prime claiming hasn't been tested live yet (no Prime account was available); report what you see with **Copy diagnostics**.
   Epic-destined Prime games need your Epic account linked on Amazon. If linking is needed, the tab stays open for you.
-* **Fab** support is new and may need updates as the site changes. Fab uses your Epic account, but you have to sign in on fab.com itself; being logged in to the Epic store isn't enough. The first Fab claim shows Fab's licence agreement once: accept it yourself, or turn on *Accept Fab's licence agreement for me* under Fab in Settings.
+* **Fab** support is new and may need updates as the site changes. Fab uses your Epic account, but you have to sign in on fab.com itself; being logged in to the Epic store isn't enough. The first Fab claim shows Fab's licence agreement once: the extension accepts it for you (*Accept Fab's licence agreement for me*, on by default). Turn that off under Fab in Settings to accept it yourself.
 * Store websites change their layouts. If a store stops working, **Claimed → Activity log** shows where it stopped, and **Copy diagnostics** gives you a report to paste into an issue. The per-store logic lives in `src/content/<store>.js`.
 * Automated claiming may go against a store's terms of service. Use it at your own discretion.
 

@@ -17,7 +17,7 @@ Takes about 20 minutes. Nothing here can spend money: an Epic checkout that isn'
    - **Firefox:** load `dist/firefox/manifest.json` as a temporary add-on, then in `about:addons` → Free Game Claimer → Permissions, allow the store sites.
 3. Open the popup → **Settings**:
    - Turn on the stores you have accounts for, then click **Allow all** once and accept the browser's prompt.
-   - Turn on **Only list games** for the first pass.
+   - Leave **Claim automatically** off for the first pass (the default).
 
 ## 1. Discovery (list only)
 - [ ] Click **Check now**. The status line shows progress and ends with "Last check just now".
@@ -26,7 +26,7 @@ Takes about 20 minutes. Nothing here can spend money: an Epic checkout that isn'
 - [ ] No store shows a "Log in" banner even though you're logged in. (If one does, that store's login detection is broken.)
 
 ## 2. Claims
-Turn **Only list games** off, then for each store click **Claim now** on one game:
+For each store, click **Claim now** on one game:
 
 | Store | Expected | Pass |
 |---|---|---|

@@ -76,6 +76,47 @@ const scenarios = {
     expect: (s) => !s.claimed['epic:hollow-lantern'] && s.attempts['epic:hollow-lantern']?.status === 'notFree',
   },
 
+  // Default install: automatic claiming is off. The check only lists, and asks; "Turn on" claims.
+  askauto: {
+    stores: ['epic'],
+    newDefaults: true,
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false }); },
+    async after(page, sw, st, waitIdle) {
+      await waitIdle();
+      const s1 = await sw.evaluate(() => chrome.storage.local.get(null));
+      st.before = { pending: s1.autoClaimAsk?.pending?.count, claimed: Object.keys(s1.claimed || {}).length, autoClaim: s1.settings.autoClaim };
+      await page.reload();
+      st.card = await page.getByRole('region', { name: 'Claim free games automatically?' }).isVisible();
+      await page.getByRole('button', { name: 'Turn on and claim now' }).click();
+      await waitIdle();
+    },
+    expect: (s, st) =>
+      st.before.pending === 1 && st.before.claimed === 0 && st.before.autoClaim === false && st.card &&
+      s.settings.autoClaim === true && !s.autoClaimAsk.pending && s.claimed['epic:hollow-lantern']?.how === 'claimed',
+  },
+
+  // "Don't ask again": no card after later checks either.
+  asknever: {
+    stores: ['epic'],
+    newDefaults: true,
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false }); },
+    async after(page, sw, st, waitIdle) {
+      await waitIdle();
+      await page.reload();
+      await page.getByRole('button', { name: "Don't ask again" }).click();
+      st.note = await page.getByRole('status').textContent();
+      await page.click('#runBtn');
+      await waitIdle();
+      await page.reload();
+      st.cardAfter = await page.getByRole('region', { name: 'Claim free games automatically?' }).count();
+    },
+    expect: (s, st) =>
+      s.autoClaimAsk.never === true && !s.autoClaimAsk.pending && st.cardAfter === 0 && /won't ask again/.test(st.note) &&
+      s.settings.autoClaim === false && !s.claimed?.['epic:hollow-lantern'],
+  },
+
   gog: {
     stores: ['gog'],
     async routes(ctx, st) {
@@ -523,13 +564,15 @@ if (scenario === '--list') {
     if (settings) break;
     await new Promise((r) => setTimeout(r, 200));
   }
-  await sw.evaluate(async ({ stores, extra }) => {
+  await sw.evaluate(async ({ stores, extra, newDefaults }) => {
     const { settings } = await chrome.storage.local.get('settings');
     for (const k of Object.keys(settings.stores)) settings.stores[k] = stores.includes(k);
+    // Scenarios were written for the 2.0.0 defaults; pin them unless a scenario tests today's.
+    if (!newDefaults) Object.assign(settings, { autoClaim: true, steamIncludeDlc: false, steamSkipMature: false, steamSkipAi: false, gogUnsubscribe: false, fabAcceptEula: false, primeRedeemGog: true });
     Object.assign(settings, extra, { welcomeDone: true });
     await chrome.storage.local.set({ settings });
     await chrome.alarms.clear('fgc-soon');
-  }, { stores: sc.stores, extra: sc.settings || {} });
+  }, { stores: sc.stores, extra: sc.settings || {}, newDefaults: !!sc.newDefaults });
 
   // Tell tests/run.cjs the browser is up, so it can launch the next one.
   console.log('fgc:launched');

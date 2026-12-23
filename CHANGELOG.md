@@ -7,6 +7,22 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.0.1-rc.1] — 2026-12-23
+### Added
+- **"Claim free games automatically?"** When a check (from **Check now** or the schedule) leaves free games waiting while automatic claiming is off, the popup asks, with the number of games waiting:
+  - **Turn on and claim now** switches it on and starts claiming.
+  - **Not now** asks again in 3 days.
+  - **Don't ask again** stops asking.
+  - A scheduled check shows one notification when the question comes up, so you know to open the popup.
+
+### Changed
+- New defaults, for new installs only. An existing install keeps the settings it has.
+  - Claiming automatically starts **off**: checks list the games, and the popup offers to turn it on. Settings now shows it as **Claim automatically** (it was "Only list games").
+  - Steam: skip games with nudity or sexual content, skip games that use generative AI, and include DLC and soundtracks: all **on**.
+  - GOG: turn off GOG's marketing emails after a claim: **on**.
+  - Fab: accept Fab's licence agreement for me: **on**.
+  - Prime Gaming: redeem GOG codes automatically: **off**. Codes are kept with a **Redeem** button.
+
 ## [2.0.0] — 2026-12-23
 
 First release of 2.0.0: everything since 1.0.0, finished over 18 release candidates. Their entries below record each step.

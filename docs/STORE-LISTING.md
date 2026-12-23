@@ -27,6 +27,7 @@ Chrome uses the manifest's description (at most 132 characters). AMO calls it th
 >
 > **How it works**
 > • Checks on a schedule you choose (every few hours, daily, at browser start, or only when you click).
+> • Lists the free games first, and asks whether you want them claimed automatically.
 > • Claims one game at a time in a background tab, with pauses between claims so stores don't flag your account.
 > • Asks for you only when needed: a login, a security check, or a licence agreement you haven't accepted.
 > • Never confirms a checkout that asks for money.

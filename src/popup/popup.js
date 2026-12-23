@@ -84,6 +84,7 @@ async function loadState() {
     codes: s.codes || [],
     lastRun: s.lastRun || null,
     running: s.running || null,
+    autoClaimAsk: s.autoClaimAsk || {},
     log: s.log || [],
   };
   for (const store of STORE_ORDER) {
@@ -128,6 +129,40 @@ function allowBox(cls) {
       title: 'One browser prompt for all of them',
       onclick: () => requestAccess(missing).then(() => { render(); renderSettings(); }),
     })
+  );
+}
+
+/* ------------------------------------------------- claim automatically? */
+
+let askNote = ''; // what was chosen, shown until the popup closes
+
+/**
+ * After a check leaves free games waiting while automatic claiming is off, ask once
+ * whether to turn it on. Asked at that moment (not at install), with the count, the
+ * safety facts, and an easy way to say no.
+ */
+function autoClaimCard() {
+  if (askNote) return el('div', { class: 'banner info', role: 'status' }, el('span', { text: askNote }));
+  const pending = state.autoClaimAsk?.pending;
+  if (state.settings.autoClaim || !pending || state.running) return null;
+  const n = toDo(visibleGames()).filter((g) => g.status === 'available' && !STORES[g.store]?.notifyOnly && !state.ignored[g.key]).length;
+  if (!n) return null;
+  const answer = async (a, note) => {
+    askNote = note;
+    if (a === 'on') state.settings.autoClaim = true;
+    await send({ type: 'fgc:autoClaimAnswer', answer: a });
+    renderBanners();
+  };
+  return el('section', { class: 'ask', role: 'region', 'aria-labelledby': 'askTitle' },
+    el('h3', { id: 'askTitle', text: 'Claim free games automatically?' }),
+    el('p', {
+      text: `${n} free game${n > 1 ? 's are' : ' is'} waiting. With this on, every check claims free games into your own accounts, one at a time. A checkout that asks for money is never confirmed.`,
+    }),
+    el('div', { class: 'ask-actions' },
+      el('button', { class: 'run', text: 'Turn on and claim now', onclick: () => answer('on', 'Automatic claiming is on. You can turn it off in Settings.') }),
+      el('button', { class: 'ghost', text: 'Not now', title: 'Ask again in a few days', onclick: () => answer('later', "OK, I'll ask again in a few days. Claim single games with their Claim button.") }),
+      el('button', { class: 'link', text: "Don't ask again", onclick: () => answer('never', 'OK, I won\'t ask again. "Claim automatically" is in Settings → Schedule.') })
+    )
   );
 }
 
@@ -188,7 +223,7 @@ function renderBanners() {
       el('div', { class: 'banner info' },
         el('span', {},
           el('strong', { text: 'Welcome! ' }),
-          'Log in to your stores in this browser, then switch them on in Settings and click "Allow all" once. The first automatic check runs 10 minutes after install, or click "Check now".'
+          'Log in to your stores in this browser, then switch them on in Settings and click "Allow all" once. The first check runs 10 minutes after install, or click "Check now". Games are listed first, and you choose whether to claim them automatically.'
         ),
         el('button', {
           text: 'Got it',
@@ -203,6 +238,8 @@ function renderBanners() {
   }
   const allow = allowBox('banner');
   if (allow) box.append(allow);
+  const ask = autoClaimCard();
+  if (ask) box.append(ask);
   for (const s of STORE_ORDER) {
     if (!state.settings.stores[s] || !access[s]) continue;
     const st = state.storeStatus[s]?.status;
@@ -647,14 +684,14 @@ function renderSettings() {
       s.interval !== 'manual' && s.interval !== 'startup'
         ? toggle('Also check when the browser starts', null, s.runOnStartup, (v) => { s.runOnStartup = v; save(); })
         : null,
-      toggle('Only list games', "Don't claim automatically; use the Claim button on a game", !s.autoClaim, (v) => { s.autoClaim = !v; save(); }),
+      toggle('Claim automatically', "Each check claims free games into your accounts. Off: games are only listed, and each has a Claim button", s.autoClaim, (v) => { s.autoClaim = v; save(); }),
       el('label', { class: 'row' }, el('span', {}, 'Open claim pages in'), tabMode)
     ),
 
     el('h2', { text: 'Notifications' }),
     el('div', { class: 'group-box' },
       toggle('When games are claimed', 'Also for codes to redeem', s.notifyClaimed, (v) => { s.notifyClaimed = v; save(); }),
-      toggle('When new free games appear', 'Handy with "Only list games" and Other stores', s.notifyNew, (v) => { s.notifyNew = v; save(); })
+      toggle('When new free games appear', 'Handy when claiming automatically is off, and for Other stores', s.notifyNew, (v) => { s.notifyNew = v; save(); })
     ),
 
     el('h2', { text: 'Data' }),

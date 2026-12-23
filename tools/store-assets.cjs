@@ -84,6 +84,7 @@ const scenes = [
       const { settings } = await chrome.storage.local.get('settings');
       for (const k of Object.keys(settings.stores)) settings.stores[k] = ['epic', 'steam', 'gog', 'indiegala', 'fab'].includes(k);
       settings.welcomeDone = true;
+      settings.autoClaim = true; // the listing shows it claiming
       await chrome.storage.local.set({
         settings, games, claimed, storeStatus, attempts: {}, ignored: {}, codes: [], log: [], seen: {},
         lastRun: { at: Date.now() - 120_000, trigger: 'scheduled', claimed: 3 },

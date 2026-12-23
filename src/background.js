@@ -207,6 +207,8 @@ async function handlePopupMessage(msg) {
       updateBadge();
       return { ok: true };
     }
+    case 'fgc:autoClaimAnswer':
+      return answerAutoClaimAsk(msg.answer);
     case 'fgc:resetHistory':
       await patch({ claimed: {}, attempts: {}, storeStatus: {}, log: [], seen: {} });
       updateBadge();
@@ -357,7 +359,54 @@ function runAll(trigger, { force = false, only = null } = {}) {
         ctx.newItems.slice(0, 6).map((i) => `${i.title} (${STORES[i.store].short})`).join('\n')
       );
     }
+    await askAutoClaim(trigger);
   });
+}
+
+/* ------------------------------------------------ "claim automatically?" */
+// With automatic claiming off, a check that leaves free games waiting asks the user,
+// in the popup, whether to turn it on. "Not now" waits a few days; "Don't ask again"
+// is for good (Settings still has the switch).
+const ASK_SNOOZE_MS = 3 * 24 * 3600_000;
+
+async function askAutoClaim(trigger) {
+  const { settings, games, claimed, ignored } = await getAll();
+  const { autoClaimAsk: ask = {} } = await local.get('autoClaimAsk');
+  if (settings.autoClaim || ask.never) return;
+  if (Date.now() < (ask.snoozedUntil || 0)) return;
+  const waiting = STORE_ORDER.filter((s) => settings.stores[s] && !STORES[s].notifyOnly)
+    .flatMap((s) => games[s] || [])
+    .filter((g) => g.status === 'available' && !claimed[g.key] && !ignored[g.key]).length;
+  if (!waiting) {
+    if (ask.pending) await patch({ autoClaimAsk: { ...ask, pending: null } });
+    return;
+  }
+  await patch({ autoClaimAsk: { ...ask, pending: { at: Date.now(), count: waiting } } });
+  // A scheduled check runs with the popup closed: say so once, not on every check.
+  if (!ask.pending && trigger !== 'manual') {
+    notify(
+      'fgc-autoclaim',
+      `${waiting} free game${waiting > 1 ? 's are' : ' is'} waiting`,
+      'Open Free Game Claimer to claim, or to let it claim automatically from now on.'
+    );
+  }
+}
+
+async function answerAutoClaimAsk(answer) {
+  const { autoClaimAsk: ask = {} } = await local.get('autoClaimAsk');
+  if (answer === 'on') {
+    const { settings } = await getAll();
+    await patch({ settings: { ...settings, autoClaim: true }, autoClaimAsk: { ...ask, pending: null } });
+    await log('Automatic claiming turned on');
+    runAll('manual', { force: true }); // claim what's waiting now; the popup shows the progress
+  } else if (answer === 'later') {
+    await patch({ autoClaimAsk: { ...ask, pending: null, snoozedUntil: Date.now() + ASK_SNOOZE_MS } });
+  } else if (answer === 'never') {
+    await patch({ autoClaimAsk: { ...ask, pending: null, never: true } });
+  } else {
+    return { ok: false };
+  }
+  return { ok: true };
 }
 
 // The game lists are read-modify-written by several stores at once (see runAll's early
@@ -731,6 +780,10 @@ api.notifications?.onClicked.addListener(async (id) => {
   if (id.startsWith('fgc-login-')) {
     const store = id.slice('fgc-login-'.length);
     if (STORES[store]) await api.tabs.create({ url: STORES[store].loginUrl });
+  } else if (id === 'fgc-autoclaim') {
+    try {
+      await api.action.openPopup(); // where supported; otherwise the badge shows the waiting games
+    } catch {}
   } else if (id.startsWith('fgc-attn-')) {
     try {
       await focusTab(Number(id.slice('fgc-attn-'.length)));

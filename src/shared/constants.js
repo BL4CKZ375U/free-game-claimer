@@ -126,7 +126,7 @@ export const DEFAULT_SETTINGS = {
   interval: '6h',
   dailyHour: 18,
   runOnStartup: true,
-  autoClaim: true, // false = "only list games"
+  autoClaim: false, // off = games are only listed; the popup offers to turn it on (see autoClaimAsk)
   notifyClaimed: true,
   notifyNew: false,
   // 'tab' = inactive tab in the current window, 'window' = separate minimized window
@@ -139,16 +139,16 @@ export const DEFAULT_SETTINGS = {
   // Steam
   steamMinPositive: 0,
   steamMinReviews: 0,
-  steamIncludeDlc: false,
-  steamSkipMature: false,
-  steamSkipAi: false,
+  steamIncludeDlc: true,
+  steamSkipMature: true,
+  steamSkipAi: true,
   // GOG
-  gogUnsubscribe: false,
-  // Fab: accept Fab's one-time End User License Agreement for the user (their choice; off by default)
-  fabAcceptEula: false,
+  gogUnsubscribe: true, // only acts when GOG is switched on
+  // Fab: accept Fab's one-time End User License Agreement for the user (on by default; can be switched off)
+  fabAcceptEula: true,
   // Prime Gaming: which destinations to claim codes / games for
   primeDestinations: { aga: true, epic: false, gog: false, microsoft: false, legacy: false },
-  primeRedeemGog: true, // redeem GOG codes on gog.com automatically (needs GOG access)
+  primeRedeemGog: false, // redeem GOG codes on gog.com automatically (needs GOG access); off = Redeem button
   // Other stores
   otherPlatforms: { ubisoft: true, itchio: true, battlenet: true, origin: true, 'drm-free': false },
   welcomeDone: false,
