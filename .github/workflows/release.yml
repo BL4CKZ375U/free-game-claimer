@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Version tag, e.g. v2.0.0. Created on the latest main if it does not exist; an existing tag is released again (checks and store submissions re-run).'
+        description: 'Version tag, e.g. v2.0.0. Created on the newest main commit with that version in package.json if it does not exist; an existing tag is released again (checks and store submissions re-run).'
         required: true
 
 permissions:
@@ -50,6 +50,15 @@ jobs:
             echo "Tag $TAG exists: releasing it again."
             git checkout -q "$TAG"
           else
+            # The newest commit on main whose package.json has this version, so an older
+            # version can still be released after main has moved on.
+            COMMIT=""
+            for c in $(git rev-list HEAD); do
+              v=$(git show "$c:package.json" 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).version)}catch{}})')
+              if [ "v$v" = "$TAG" ]; then COMMIT=$c; break; fi
+            done
+            if [ -z "$COMMIT" ]; then echo "::error::No commit on main has version ${TAG#v} in package.json"; exit 1; fi
+            git checkout -q "$COMMIT"
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git tag -a "$TAG" -m "Free Game Claimer ${TAG#v}"

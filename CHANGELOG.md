@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
 ## [Unreleased]
+### Changed
+- Release workflow: **Run workflow** with a version tag now tags the newest commit of `main` that has that version, not simply the latest commit, so an earlier version can be released after work on the next one has started.
+
 ### Added
 - docs/ROADMAP.md: future features, including new stores (Humble Bundle, itch.io claiming, STOVE, Meta Quest) and ideas from the competitor research.
 
