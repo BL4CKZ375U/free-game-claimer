@@ -14,7 +14,8 @@
     "check": "npm run build && npm run lint && npm run typecheck && npm run lint:firefox && npm test",
     "store-assets": "node tools/store-assets.cjs",
     "release-notes": "node tools/release-notes.mjs",
-    "site": "node tools/build-site.mjs"
+    "site": "node tools/build-site.mjs",
+    "canary": "node tools/canary.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

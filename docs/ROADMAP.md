@@ -14,7 +14,7 @@ What's left to do, so the owner and contributors can follow along. Finished work
 
 - [x] Check the library after a claim (2.0.2)
 - [ ] Store links on the website and README, once listings are approved (`site/links.json`)
-- [ ] Daily store check in CI: catch store site changes before users do
+- [x] Daily store check in CI: catch store site changes before users do
 - [ ] Translations: the store listing first, then the popup and notifications
 
 ## Future features (not scheduled yet)
@@ -44,5 +44,5 @@ From the competitor research in December 2026 (ideas only; their code is GPL and
 
 ## Project
 
-- [ ] Move the GitHub Actions to versions that don't run on Node 20 (deprecated by GitHub)
+- [x] Move the GitHub Actions to versions that don't run on Node 20 (deprecated by GitHub)
 - [ ] Store extras: a 1400×560 marquee image; publishing on Edge Add-ons
