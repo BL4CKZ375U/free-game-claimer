@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
 ## [Unreleased]
+### Added
+- Release from GitHub without a terminal: **Actions → Release → Run workflow** with a tag (e.g. `v2.0.0`) creates the tag on `main`'s latest commit and releases it.
 
 ## [2.0.0-rc.18] — 2026-12-23
 ### Added

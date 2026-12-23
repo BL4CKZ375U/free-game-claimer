@@ -58,16 +58,18 @@ Until a store's secrets are set, the release workflow skips that store with a no
 
 1. Make sure `CHANGELOG.md` has a section for the version, and that `package.json` has the version. The usual versioning rules apply.
 2. Commit and push to `main`, and wait for CI to pass.
-3. Tag and push the tag:
+3. Start the release, either way:
+   - **On GitHub:** go to **Actions → Release → Run workflow**, and enter the tag (`v2.0.0`). The workflow creates the tag on `main`'s latest commit.
+   - **From a terminal:**
 
-   ```sh
-   git tag v2.0.0
-   git push origin v2.0.0
-   ```
+     ```sh
+     git tag v2.0.0
+     git push origin v2.0.0
+     ```
 4. Watch **Actions → Release**. It runs the checks (about 5 minutes), creates the release, then submits to both stores.
 5. Each store emails you when its review is done. Users get the update automatically after that.
 
-If a store step fails, for example because a secret was wrong, fix the cause and run **Actions → Release → Run workflow** with the same tag. That reruns the checks and the store submissions; the GitHub release is kept and its files are replaced.
+If a store step fails, for example because a secret was wrong, fix the cause and run **Actions → Release → Run workflow** with the same tag. An existing tag isn't moved: the checks and the store submissions run again for it, and the GitHub release is kept with its files replaced.
 
 ## Notes
 

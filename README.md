@@ -149,7 +149,7 @@ GitHub Actions runs `npm run check` steps on every push and pull request.
 
 ## Releasing
 
-A tag push (`git tag v2.0.0 && git push origin v2.0.0`) runs every check, creates the GitHub release with both zips, and submits the version to the Chrome Web Store and Firefox Add-ons. Setup and details: [docs/PUBLISHING.md](docs/PUBLISHING.md). Store texts and images: [docs/STORE-LISTING.md](docs/STORE-LISTING.md), [docs/store/](docs/store/).
+A tag push (`git tag v2.0.0 && git push origin v2.0.0`), or **Actions → Release → Run workflow** on GitHub, runs every check, creates the GitHub release with both zips, and submits the version to the Chrome Web Store and Firefox Add-ons. Setup and details: [docs/PUBLISHING.md](docs/PUBLISHING.md). Store texts and images: [docs/STORE-LISTING.md](docs/STORE-LISTING.md), [docs/store/](docs/store/).
 
 ## License
 

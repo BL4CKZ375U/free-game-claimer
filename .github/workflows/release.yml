@@ -1,4 +1,6 @@
-# Release: runs when a version tag (v2.0.0, v2.0.1-rc.1, …) is pushed.
+# Release: runs when a version tag (v2.0.0, v2.0.1-rc.1, …) is pushed, or from
+# Actions → Release → Run workflow with a tag (created on main's latest commit if it
+# doesn't exist yet, so a release needs no terminal).
 #  1. Checks that the tag matches package.json and that CHANGELOG.md has its section.
 #  2. Runs every check (build, ESLint, types, Mozilla's linter, all tests).
 #  3. Creates the GitHub release with both zips and the changelog section as notes.
@@ -13,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Existing tag to release again, e.g. v2.0.0 (re-runs the checks and the store submissions)'
+        description: 'Version tag, e.g. v2.0.0. Created on the latest main if it does not exist; an existing tag is released again (checks and store submissions re-run).'
         required: true
 
 permissions:
@@ -35,7 +37,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.tag || github.ref }}
+          ref: ${{ github.event_name == 'push' && github.ref || 'main' }}
+          fetch-depth: 0
+
+      - name: Create the tag (Run workflow only, when it doesn't exist yet)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TAG: ${{ github.event.inputs.tag }}
+        run: |
+          case "$TAG" in v[0-9]*) ;; *) echo "::error::Tag must look like v2.0.0"; exit 1 ;; esac
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            echo "Tag $TAG exists: releasing it again."
+            git checkout -q "$TAG"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$TAG" -m "Free Game Claimer ${TAG#v}"
+            git push origin "$TAG"
+            echo "Created $TAG on $(git rev-parse --short HEAD)."
+          fi
 
       - uses: actions/setup-node@v4
         with:
