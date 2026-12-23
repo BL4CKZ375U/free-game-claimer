@@ -4,7 +4,9 @@
 FGC.run(async (task) => {
   const { waitFor, byText, click, text, sleep, isDisabled, visible } = FGC;
   const inFrame = window !== window.top;
-  if (task.mode !== 'claim') return inFrame ? null : { status: 'error', message: 'Unsupported mode' };
+  // 'verify' (after a claim): only reads the product page's button, never clicks.
+  if (task.mode !== 'claim' && task.mode !== 'verify') return inFrame ? null : { status: 'error', message: 'Unsupported mode' };
+  if (task.mode === 'verify' && inFrame) return null;
 
   const set = (list) => new Set(list.map((s) => s.toLowerCase()));
   // Signed-in accounts get Epic's pages in the account's language, whatever the URL says,
@@ -175,6 +177,12 @@ FGC.run(async (task) => {
     { timeout: 45_000, interval: 700 }
   );
 
+  if (task.mode === 'verify') {
+    // Anything but a clear "Get" or "In Library" is "can't tell", which never undoes a claim.
+    if (state === 'owned') return { status: 'owned' };
+    if (state === 'get') return { status: 'notOwned' };
+    return { status: 'error', message: `Could not check (${state || 'the page did not settle'})` };
+  }
   if (state === 'captcha') {
     await FGC.handleCaptcha();
     location.reload(); // the reloaded page runs this script again

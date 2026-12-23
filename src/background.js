@@ -16,6 +16,7 @@ import {
   safeLink,
 } from './shared/constants.js';
 import { discover } from './stores.js';
+import { verifySteam, verifyGogGiveaway } from './stores/verify.js';
 import { api, local, session, getAll, patch, log, updateStoreStatus, mergeSettings } from './background/storage.js';
 import { keepAlive, sleepAwake, pending, lookupTask, focusTab, closeClaimWindow, runTask } from './background/tabs.js';
 
@@ -234,7 +235,7 @@ async function handlePopupMessage(msg) {
 
 const RESULT_STATUSES = new Set([
   'ok', 'claimed', 'owned', 'notLoggedIn', 'noPrime', 'linkRequired', 'unavailable', 'external', 'notFree',
-  'needsAttention', 'timeout', 'cancelled', 'error',
+  'needsAttention', 'timeout', 'cancelled', 'error', 'notOwned',
 ]);
 
 /** A page script's result, reduced to known fields and plain values. */
@@ -641,6 +642,16 @@ async function claimItem(item) {
     }
   }
 
+  // The store said it worked: check the library before calling it claimed.
+  let check = 'skipped';
+  if (r.status === 'claimed') {
+    check = await verifyClaim(item);
+    if (check === 'notOwned') {
+      r.status = 'unconfirmed';
+      r.message = "The store reported success, but the game isn't in your library. It will be tried again.";
+    }
+  }
+
   switch (r.status) {
     case 'claimed':
     case 'owned':
@@ -653,9 +664,14 @@ async function claimItem(item) {
         how: r.status,
         note: r.message || '',
         at: Date.now(),
+        // true: seen in the library after the claim; false: couldn't check; absent: no check for this store.
+        ...(check === 'owned' ? { verified: true } : check === 'unknown' ? { verified: false } : {}),
       };
       delete attempts[item.key];
-      await log(`[${item.store}] ${r.status === 'claimed' ? 'claimed' : 'already in library'}: "${item.title}"`);
+      await log(
+        `[${item.store}] ${r.status === 'claimed' ? 'claimed' : 'already in library'}: "${item.title}"` +
+          (check === 'owned' ? ' (checked: in your library)' : check === 'unknown' ? " (couldn't double-check the library)" : '')
+      );
       if (r.status === 'claimed' && item.store === 'gog' && settings.gogUnsubscribe) await gogUnsubscribe();
       break;
     case 'notLoggedIn':
@@ -684,6 +700,31 @@ async function claimItem(item) {
   }
   await patch({ claimed, attempts });
   return r;
+}
+
+/**
+ * After a claim the store called a success: is it in the library? 'owned', 'notOwned',
+ * 'unknown' (couldn't tell: never undoes a claim) or 'skipped' (no check for this store).
+ */
+async function verifyClaim(item) {
+  try {
+    if (item.store === 'steam') return await verifySteam(item);
+    if (item.store === 'gog' && item.key.startsWith('gog:giveaway:')) return await verifyGogGiveaway();
+    if (item.store === 'epic' && isStoreUrl(item.url, 'epic')) {
+      await setRunning(`Checking ${item.title} is in your library…`);
+      // Epic's page can lag behind the order for a few seconds: look twice before saying no.
+      for (const delay of [3000, 15000]) {
+        await sleepAwake(delay);
+        const v = await runTask({ store: 'epic', mode: 'verify', url: item.url, item }, { timeout: 60_000 });
+        if (v.status === 'owned') return 'owned';
+        if (v.status !== 'notOwned') return 'unknown';
+      }
+      return 'notOwned';
+    }
+  } catch {
+    return 'unknown';
+  }
+  return 'skipped';
 }
 
 function claimOne(key) {

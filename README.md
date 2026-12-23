@@ -31,6 +31,7 @@ A browser extension for **Chrome** and **Firefox** (desktop and Android) that fi
 **The popup**
 * **Free Games**: grouped into *Free now*, *Upcoming* and *On other stores*, with a **NEW** tag for games found in the last day. Claimed and already-owned games move to a collapsed *Done* section, so *Free now* shows only what's left to do. Each game has **Claim now / Retry / Ignore** buttons and can be filtered by store.
 * **Codes to redeem**: Prime codes with **Copy**, **Redeem** (GOG, done for you) or **Open** (the store's redeem page), and **Done**.
+* **Checked claims**: after a store reports a claim, the extension checks the game is really in your library: Epic by reopening the game's page (read only), Steam and the GOG giveaway from their library lists. If the store says yes but the library says no, the game isn't counted as claimed and is tried again later. If the library can't be read (for example you were logged out), the claim stands, marked as not double-checked.
 * **Claimed**: your claim history grouped by month, with **search** and **CSV export**, plus an activity log and **Copy diagnostics** for bug reports. It copies to your clipboard only and leaves out cookies, account details and codes.
 * Toolbar badge: a count of games waiting to be claimed, codes to redeem, or **!** when a store needs you to log in or allow access.
 
@@ -155,6 +156,10 @@ https://bl4ckz375u.github.io/free-game-claimer/: the landing page, [privacy poli
 ## Releasing
 
 A tag push (`git tag v2.0.0 && git push origin v2.0.0`), or **Actions → Release → Run workflow** on GitHub, runs every check, creates the GitHub release with both zips, and submits the version to the Chrome Web Store and Firefox Add-ons. Setup and details: [docs/PUBLISHING.md](docs/PUBLISHING.md). Store texts and images: [docs/STORE-LISTING.md](docs/STORE-LISTING.md), [docs/store/](docs/store/).
+
+## Roadmap
+
+What's planned and what's waiting on whom: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## License
 

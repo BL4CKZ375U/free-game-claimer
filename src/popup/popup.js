@@ -516,6 +516,7 @@ function renderHistory() {
                 el('div', { class: 'meta', text: `${STORES[c.store]?.name || c.store} · ${new Date(c.at).toLocaleDateString()}` }),
                 el('div', { class: 'row-actions' },
                   el('span', { class: 'badge ok', text: c.how === 'owned' ? 'Already owned' : 'Claimed' }),
+                  c.verified === true ? el('span', { class: 'note', text: '✓ Checked in your library' }) : null,
                   c.note ? el('span', { class: 'note', text: c.note }) : null
                 )
               )

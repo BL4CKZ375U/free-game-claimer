@@ -63,7 +63,7 @@ async function steamDetails(appid) {
   }
 }
 
-async function steamOwnedApps() {
+export async function steamOwnedApps() {
   try {
     const json = await fetchJson(`https://store.steampowered.com/dynamicstore/userdata/?t=${Date.now()}`, { withCookies: true });
     return Array.isArray(json?.rgOwnedApps) && json.rgOwnedApps.length ? new Set(json.rgOwnedApps) : null;

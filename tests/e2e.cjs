@@ -45,8 +45,10 @@ const scenarios = {
         return route.fulfill({ status: 404, body: '' });
       });
     },
-    expect: (s) => s.claimed['steam:1234']?.how === 'claimed' && !(s.games.steam || []).some((g) => g.title === 'Paid Thing'),
+    expect: (s) => s.claimed['steam:1234']?.how === 'claimed' && s.claimed['steam:1234'].verified === true && !(s.games.steam || []).some((g) => g.title === 'Paid Thing'),
   },
+
+
 
   // Steam refuses the licence with its real "Oops, sorry!" page: unavailable, not retried.
   steamrefused: {
@@ -68,7 +70,7 @@ const scenarios = {
     async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false }); },
     async after(page, sw, st) { st.notes = Object.keys(await sw.evaluate(() => chrome.notifications.getAll())); },
     expect: (s, st) =>
-      s.claimed['epic:hollow-lantern']?.how === 'claimed' && st.notes.includes('fgc-claimed') &&
+      s.claimed['epic:hollow-lantern']?.how === 'claimed' && s.claimed['epic:hollow-lantern'].verified === true && st.notes.includes('fgc-claimed') &&
       s.games.epic.some((g) => g.title === 'Mystery game' && g.status === 'upcoming') && Object.keys(s.claimed).length === 1,
   },
 
@@ -84,6 +86,14 @@ const scenarios = {
     settings: { epicPace: false },
     async routes(ctx, st) { await epicRoutes(ctx, st, { paid: true, ja: true }); },
     expect: (s) => !s.claimed?.['epic:hollow-lantern'] && s.attempts['epic:hollow-lantern']?.status === 'notFree' && /¥2,050/.test(s.attempts['epic:hollow-lantern']?.message || ''),
+  },
+
+  // Epic says "Thanks for your order", but the game never shows in the library: not claimed, retried later.
+  epicunconfirmed: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, neverOwned: true }); },
+    expect: (s) => !s.claimed?.['epic:hollow-lantern'] && s.attempts['epic:hollow-lantern']?.status === 'unconfirmed' && s.attempts['epic:hollow-lantern'].count === 1,
   },
 
   epicpaid: {
@@ -148,15 +158,22 @@ const scenarios = {
         const req = route.request(); const u = new URL(req.url()); st.hits.push(`${req.method()} ${u.host}${u.pathname}`);
         if (u.host === 'catalog.gog.com') return route.fulfill({ json: { products: [] } });
         if (u.pathname === '/en/' || u.pathname === '/en') return route.fulfill(html(`<script id="gogcom-store-state" type="application/json">${JSON.stringify(state)}</script>`));
-        if (u.pathname === '/giveaway/status') return route.fulfill({ json: { isClaimed: st.claimed } });
+        if (u.pathname === '/giveaway/status') return st.noStatus && st.claimed ? route.fulfill({ status: 404, json: {} }) : route.fulfill({ json: { isClaimed: st.claimed } });
         if (u.pathname === '/giveaway/claim') { st.claimed = true; return route.fulfill({ json: {} }); }
         if (u.pathname.startsWith('/user/data/games')) return route.fulfill({ json: { owned: st.claimed ? [777] : [] } });
         if (u.pathname.startsWith('/en/game/quiet_harbor')) return route.fulfill(html('<h1>Quiet Harbor</h1>'));
         return route.fulfill({ status: 404, body: '' });
       });
     },
-    expect: (s) => s.claimed['gog:giveaway:quiet_harbor']?.how === 'claimed',
+    expect: (s) => s.claimed['gog:giveaway:quiet_harbor']?.how === 'claimed' && s.claimed['gog:giveaway:quiet_harbor'].verified === true,
   },
+  // GOG's giveaway status can't be read after the claim (404, as when the giveaway just ended): the claim stands, marked unchecked.
+  gognostatus: {
+    stores: ['gog'],
+    async routes(ctx, st) { await scenarios.gog.routes(ctx, st); st.noStatus = true; },
+    expect: (s) => s.claimed['gog:giveaway:quiet_harbor']?.how === 'claimed' && s.claimed['gog:giveaway:quiet_harbor'].verified === false,
+  },
+
 
   indiegala: {
     stores: ['indiegala'],
@@ -499,7 +516,7 @@ async function fabRoutes(ctx, st, { paid, eula, owned, two, stall, pricedData, c
   });
 }
 
-async function epicRoutes(ctx, st, { paid, base, flip, ja }) {
+async function epicRoutes(ctx, st, { paid, base, flip, ja, neverOwned }) {
   st.owned = false;
   await ctx.route(/epicgames\.com/, async (route) => {
     const req = route.request(); const u = new URL(req.url()); st.hits.push(`${req.method()} ${u.host}${u.pathname}`);
@@ -539,6 +556,11 @@ async function epicRoutes(ctx, st, { paid, base, flip, ja }) {
           window.addEventListener('message', (e) => { if (e.data === 'done') b.textContent = 'In Library'; });
         </script>`));
     }
+    // The order reaches "Epic": the game is in the library from now on (unless the scenario says it never arrives).
+    if (u.pathname === '/__fgc/ordered') {
+      if (!neverOwned) st.owned = true;
+      return route.fulfill({ status: 204, body: '' });
+    }
     if (u.pathname.startsWith('/store/purchase')) {
       const body = ja
         // Japanese account. Paid: the order button still says "add to library", so only the total can tell.
@@ -549,7 +571,7 @@ async function epicRoutes(ctx, st, { paid, base, flip, ja }) {
         ? `<h2>Checkout</h2><div class="order-summary"><span>Total</span><span>$19.99</span></div><button id="po">Place Order</button>`
         : `<h2>Checkout</h2><div class="order-summary"><span>Total</span><span>Free</span></div><button id="po">Add to Library</button>`;
       return route.fulfill(html(`${body}
-        <script>document.getElementById('po').onclick = () => { window.__clicked = true; setTimeout(() => {
+        <script>document.getElementById('po').onclick = () => { window.__clicked = true; fetch('/__fgc/ordered'); setTimeout(() => {
           document.body.innerHTML = '<h1>Thanks for your order!</h1>'; parent.postMessage('done', '*'); }, 700); };</script>`));
     }
     return route.fulfill({ status: 404, body: '' });

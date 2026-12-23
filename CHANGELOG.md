@@ -7,6 +7,17 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.0.2-rc.1] — 2026-12-23
+### Fixed
+- **A game is "Claimed" only once it's in your library.** Stores sometimes report a successful claim that never reaches the library: the most common complaint about similar extensions. After a claim, the extension now checks:
+  - **Epic:** reopens the game's store page in a background tab, read only, and looks for **In Library**. Epic's page can lag behind the order, so it looks twice, 15 s apart, before deciding.
+  - **Steam:** its page script already refused a claim that wasn't in your library list; the claim is now also recorded as checked.
+  - **GOG giveaway:** asks GOG's giveaway status, twice if needed.
+  - If the store said yes but the library clearly says no, the game isn't marked claimed. The activity log says so, and the claim is retried under the usual rules.
+  - If the library can't be read (logged out, store busy), the claim stands, marked as not double-checked. A failed check never undoes a claim.
+  - Checked claims show **✓ Checked in your library** in the Claimed tab.
+  - No new permissions, sites or cookie use: the checks reuse the library lookups the extension already makes.
+
 ## [2.0.1] — 2026-12-23
 
 Everything from 2.0.1-rc.1 to rc.4, tested live in Chrome. Their entries below have the details.
