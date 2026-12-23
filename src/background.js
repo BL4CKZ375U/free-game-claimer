@@ -47,11 +47,20 @@ async function getAll() {
 
 const patch = (obj) => local.set(obj);
 
-async function log(msg, level = 'info') {
+// Log writes are read-modify-write on storage: run them one at a time, or two lines
+// arriving together (e.g. a page script's note and its "needs you") lose one.
+let logQueue = Promise.resolve();
+function log(msg, level = 'info') {
   console[level === 'error' ? 'warn' : 'log']('[FGC]', msg);
-  const { log: entries = [] } = await local.get('log');
-  entries.push({ at: Date.now(), level, msg: String(msg).slice(0, 500) });
-  await local.set({ log: entries.slice(-300) });
+  const entry = { at: Date.now(), level, msg: String(msg).slice(0, 500) };
+  logQueue = logQueue
+    .then(async () => {
+      const { log: entries = [] } = await local.get('log');
+      entries.push(entry);
+      await local.set({ log: entries.slice(-300) });
+    })
+    .catch(() => {});
+  return logQueue;
 }
 
 async function updateStoreStatus(store, status, message = '') {

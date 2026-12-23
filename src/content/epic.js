@@ -130,11 +130,19 @@ FGC.run(async (task) => {
 
   // Wait for the page to settle into a known state.
   let state = null;
+  let signedOutSince = 0;
   await waitFor(
     () => {
       if (FGC.detectCaptcha()) return (state = 'captcha');
       const nav = document.querySelector('egs-navigation');
-      if (nav?.getAttribute('isloggedin') === 'false') return (state = 'signedOut');
+      // The header can say "logged out" for a moment while the page loads: only
+      // believe it when it still says so 5 s later (signed out, the page shows "Get" too).
+      if (nav?.getAttribute('isloggedin') === 'false') {
+        if (!signedOutSince) signedOutSince = Date.now();
+        return Date.now() - signedOutSince > 5000 ? (state = 'signedOut') : null;
+      } else {
+        signedOutSince = 0;
+      }
       const gate = document.querySelector('section[data-testid="content-gate"]');
       if (gate && visible(gate)) return (state = 'gate');
       if (document.querySelector('[data-testid="content-gate-loading"]')) return null;

@@ -9,11 +9,32 @@ FGC.run(async (task) => {
   // freebies.indiegala.com shows .header-top-notlogged inside .header-top-user when signed
   // out, and a product page's "ADD TO LIBRARY" is then a login link
   // (.developer-product-download-button-login).
-  const loginState = () => {
-    if (document.querySelector('.developer-product-download-button-login')) return false;
+  // Three signals, most reliable first: the page's own server-written
+  // `const userIsLogged = true|false`, the header, then the "log in to add" button.
+  const signals = () => {
+    let script = null;
+    for (const s of document.querySelectorAll('script:not([src])')) {
+      const m = s.textContent.match(/\buserIsLogged\s*=\s*(true|false)\b/);
+      if (m) {
+        script = m[1] === 'true';
+        break;
+      }
+    }
     const user = document.querySelector('.header-top-user');
-    if (user) return !user.querySelector('.header-top-notlogged');
-    return document.querySelector('#main-menu-user > .logged') ? true : null;
+    const header = user ? !user.querySelector('.header-top-notlogged') : document.querySelector('#main-menu-user > .logged') ? true : null;
+    const loginButton = !!document.querySelector('.developer-product-download-button-login');
+    return { script, header, loginButton };
+  };
+  const loginState = () => {
+    const s = signals();
+    if (s.script !== null) return s.script;
+    if (s.header !== null) return s.header;
+    return s.loginButton ? false : null;
+  };
+  const describeSignals = () => {
+    const s = signals();
+    const yn = (v) => (v === null ? 'not found' : v ? 'logged in' : 'logged out');
+    return `page script: ${yn(s.script)}, header: ${yn(s.header)}, "log in to add" button: ${s.loginButton ? 'shown' : 'not shown'}`;
   };
 
   /* --------------------------------------------------- scan (fallback) */
@@ -55,8 +76,17 @@ FGC.run(async (task) => {
   await waitFor(() => document.querySelector('.header-top-user, #main-menu-user, h1'), { timeout: 30000 });
   if (await FGC.handleCaptcha()) await sleep(2000);
   if (loginState() === false) {
-    const how = document.querySelector('.developer-product-download-button-login') ? 'the page shows the "log in to add" button' : 'the page header shows you as logged out';
-    return { status: 'notLoggedIn', message: `IndieGala's freebies page says you're logged out (${how})` };
+    // Reload once first: a session started on www.indiegala.com can take a page load
+    // to reach freebies.indiegala.com.
+    const key = `fgc-ig-reloaded:${location.pathname}`;
+    if (!sessionStorage.getItem(key)) {
+      sessionStorage.setItem(key, '1');
+      FGC.log('the page looks logged out; reloading it once');
+      location.reload();
+      return null; // the reloaded page runs this script again
+    }
+    sessionStorage.removeItem(key);
+    return { status: 'notLoggedIn', message: `IndieGala's freebies page says you're logged out (${describeSignals()})` };
   }
   // An ended or unknown freebie answers with IndieGala's 404 page, but so does the site
   // during outages: an error (retried), not a permanent "unavailable".

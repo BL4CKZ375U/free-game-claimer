@@ -36,6 +36,7 @@ FGC.run(async (task) => {
   }
   async function checkout(root = document.body, until = Date.now() + 3 * 60_000) {
     let clickedAt = 0;
+    let clicks = 0;
     while (Date.now() < until) {
       await FGC.handleCaptcha();
       if (DONE.test(text(document.body))) return { status: 'claimed' };
@@ -45,9 +46,12 @@ FGC.run(async (task) => {
         const scope = (confirm || placeOrder).closest('[role="dialog"], form, main, section') || root;
         const kind = orderIs(scope) || orderIs(root);
         if (kind === 'paid') return { status: 'notFree', message: 'The Fab checkout shows a price' };
-        if (confirm && kind === 'free' && Date.now() - clickedAt > 10_000) {
+        // At most twice, 20 s apart: pressing again and again re-triggers Fab's
+        // security check (hCaptcha) instead of helping.
+        if (confirm && kind === 'free' && clicks < 2 && Date.now() - clickedAt > 20_000) {
           clickedAt = Date.now();
-          FGC.log('confirming the free order');
+          clicks++;
+          FGC.log(clicks === 1 ? 'confirming the free order' : 'confirming the free order again');
           click(confirm);
         }
       }
@@ -261,11 +265,16 @@ FGC.run(async (task) => {
   if (!add) {
     if (login === null && (await signedIn()) === false) return { status: 'notLoggedIn', message: NOT_LOGGED_IN };
     // Labelled buttons only (icon buttons have no text); aria-labels count.
-    const labels = [...document.querySelectorAll('aside button, aside a[role="button"], main aside button')]
+    const greyed = byText('button', /^(buy now|add to cart|add to my library)$/i).filter(isDisabled).map(text);
+    if (greyed.length) {
+      return { status: 'error', message: `Fab shows ${greyed.join(' / ')} greyed out (an earlier order may still be pending; will check again later)` };
+    }
+    // Buttons and links with a visible label, wherever the purchase panel is.
+    const labels = [...new Set([...document.querySelectorAll('main button, main a, aside button, aside a, [role="button"]')]
       .filter(visible)
-      .map((b) => (text(b) || b.getAttribute('aria-label') || '').slice(0, 30))
-      .filter(Boolean)
-      .slice(0, 6)
+      .map((b) => (text(b) || b.getAttribute('aria-label') || '').trim())
+      .filter((t) => t.length > 1 && t.length < 30))]
+      .slice(0, 10)
       .join(', ');
     return { status: 'error', message: `No free claim button found on the page (buttons: ${labels || 'none'})` };
   }
@@ -352,12 +361,23 @@ FGC.run(async (task) => {
   FGC.log(viaCheckout ? 'clicking Buy now (free checkout)' : 'adding to library');
   click(add);
 
-  const until = Date.now() + 4 * 60_000;
+  let until = Date.now() + 4 * 60_000;
+  const clickedAt = Date.now();
+  let captchaAsked = false;
   let stallLogged = false;
   let eulaTried = false; // tick it at most once; if that fails, hand over to the user
   while (Date.now() < until) {
     await FGC.handleCaptcha();
     if (ownedShown() || DONE.test(text(document.body))) return { status: 'claimed' };
+    // Fab's checkout can bring up an hCaptcha (seen live, Dec 2026). Its frame is on the
+    // page even when small or hidden, so: frame present and no result 20 s after the
+    // click means the order is waiting on it. Only you can answer it.
+    if (!captchaAsked && Date.now() - clickedAt > 20_000 && document.querySelector('iframe[src*="hcaptcha.com"]')) {
+      captchaAsked = true;
+      FGC.log('Fab is showing a security check (hCaptcha): please solve it in the opened tab');
+      FGC.attention('captcha');
+      until = Math.max(until, Date.now() + 10 * 60_000);
+    }
     // Fab's one-time licence agreement (live, Dec 2026): a required "I have read and agree to
     // the Fab End User License Agreement" checkbox, with Accept disabled until it is ticked.
     // Agreeing to terms is the user's decision: the box is never ticked for them.

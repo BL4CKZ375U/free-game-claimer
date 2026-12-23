@@ -7,6 +7,18 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.0.0-rc.12] — 2026-12-23
+### Fixed
+- IndieGala: you were reported as logged out while the freebies page showed your account.
+  - The extension now trusts IndieGala's own server-written login flag (`userIsLogged`) and the page header over the "log in to add" button.
+  - When the page still looks logged out, it reloads it once before giving up.
+  - The log lists all three signals.
+- Fab: an hCaptcha security check during the checkout went unnoticed. The extension kept pressing **Add to library** every 10 s until it timed out.
+  - Now it presses it at most twice. If an hCaptcha frame is on the page and the order hasn't finished, it brings the tab to the front, asks you to solve the check and waits up to 10 minutes.
+- Fab: when **Buy now** / **Add to cart** stay greyed out, the log says so, and the listing is checked again later. Before, it logged "No free claim button found" with blank labels. The button list in the log now includes real labels from anywhere on the page.
+- Epic: the page header can briefly say "logged out" while the page loads. That alone no longer stops Epic claims: it has to say so for 5 seconds.
+- Log lines that arrived at the same moment could overwrite each other, so one was lost. Log writes now happen one at a time.
+
 ## [2.0.0-rc.11] — 2026-12-21
 ### Added
 - `docs/RESEARCH-2.md`: follow-up research from Fab's docs, the Unreal Engine forums and add-on store reviews.
