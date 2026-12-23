@@ -39,9 +39,11 @@ From the competitor research in December 2026 (ideas only; their code is GPL and
 
 ## Testing
 
+- [x] The library check after an Epic claim, live (2.0.2-rc.1)
 - [ ] Prime Gaming with a Prime account (only mock-tested so far)
+- [x] A Fab claim, live (December 2026)
 - [ ] Fab's hCaptcha prompt, live
-- [ ] The **Allow all** setup on a fresh install
+- [x] The **Allow all** setup on a fresh install (Chromium, all 7 stores, December 2026)
 
 ## Project
 
