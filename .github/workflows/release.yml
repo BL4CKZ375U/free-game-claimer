@@ -97,6 +97,8 @@ jobs:
       - run: npm run lint:firefox
       - run: npx playwright install --with-deps chromium
       - run: npm test
+        env:
+          FGC_TEST_JOBS: 2 # as in CI: fewer Chromium crashes on GitHub's machines
 
       - name: Release notes from CHANGELOG.md
         run: node tools/release-notes.mjs "${{ steps.version.outputs.version }}" > release-notes.md
