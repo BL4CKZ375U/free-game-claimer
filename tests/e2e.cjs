@@ -395,12 +395,18 @@ const scenarios = {
     during(ctx, st) {
       ctx.on('response', (r) => {
         if (st.blanked || r.request().resourceType() !== 'document' || !/\/app\/1234/.test(r.url())) return;
-        // r.frame() throws when the response comes before its frame exists: find the tab by URL then.
-        let page;
-        try { page = r.frame().page(); } catch { page = ctx.pages().find((p) => /\/app\/1234/.test(p.url())) || null; }
-        if (!page) return; // try again on the next response
         st.blanked = true;
-        page.goto('about:blank').catch(() => {});
+        // r.frame() throws when the response comes before its frame exists: then find the tab by URL.
+        let page;
+        try { page = r.frame().page(); } catch {}
+        (async () => {
+          for (let i = 0; !page && i < 40; i++) {
+            page = ctx.pages().find((p) => /\/app\/1234/.test(p.url()));
+            if (!page) await new Promise((res) => setTimeout(res, 50));
+          }
+          if (page) await page.goto('about:blank').catch(() => {});
+          else st.blanked = false;
+        })();
       });
     },
     expect: (s, st) => st.blanked && s.claimed['steam:1234']?.how === 'claimed',

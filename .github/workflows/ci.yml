@@ -42,4 +42,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Tests (mocked stores + security checks)
+        # Two browsers at a time: with three, Chromium crashed now and then on GitHub's machines.
+        env:
+          FGC_TEST_JOBS: 2
         run: npm test

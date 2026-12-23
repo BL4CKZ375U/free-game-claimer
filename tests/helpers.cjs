@@ -31,8 +31,7 @@ function launchOptions(ext) {
     headless: true,
     channel: 'chromium', // the new headless mode, which runs extensions
     serviceWorkers: 'allow',
-    // The last two avoid Chromium tab crashes on small CI machines ("Target crashed").
-    args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, '--disable-dev-shm-usage', '--disable-gpu'],
+    args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
   };
 }
 
