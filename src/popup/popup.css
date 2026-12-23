@@ -206,6 +206,7 @@ main { flex: 1; overflow-y: auto; }
 
 /* ---- toolbar */
 .toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.log .toolbar { flex-wrap: wrap; }
 .toolbar input[type="search"] {
   flex: 1; min-width: 0; background: var(--panel-2); color: var(--text);
   border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font: inherit;
@@ -342,3 +343,5 @@ input[type="range"] { accent-color: var(--accent); width: 130px; }
   cursor: pointer;
 }
 .ask .link:hover, .ask .link:focus-visible { color: var(--text); }
+
+.banner .ghosty { background: transparent; color: inherit; border: 1px solid currentColor; opacity: .8; }

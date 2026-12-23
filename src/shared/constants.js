@@ -211,6 +211,10 @@ export function safeRedeemUrl(url, destination) {
 }
 
 /** An https link that is safe to open in a normal tab for the user (no javascript:, data:, file: …). */
+/** The project's GitHub repo and website (opened only when the user clicks a link to them). */
+export const REPO_URL = 'https://github.com/BL4CKZ375U/free-game-claimer';
+export const SITE_URL = 'https://bl4ckz375u.github.io/free-game-claimer/';
+
 export const safeLink = (url) => parseHttps(url)?.href || null;
 
 /** Cover images are shown only from https URLs. */

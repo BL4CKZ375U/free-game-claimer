@@ -6,7 +6,7 @@ Free Game Claimer is a **local-only** extension. It's built so you can trust it 
 
 * **Nothing leaves your browser.** There's no server, no account, no analytics, no telemetry, no crash reporting, no update pings and no remote configuration. The developer receives nothing, ever.
 * **It never touches your login cookies or passwords.** The extension has no `cookies` permission. Store login cookies (such as Steam's `steamLoginSecure`) are HttpOnly, so no script can read them. The browser attaches them only to requests sent to the store that set them.
-* **Diagnostics stay with you.** **Copy diagnostics** puts a text report on your clipboard and nowhere else. Game codes and URL query strings are removed from it. You decide whether to paste it anywhere.
+* **Diagnostics stay with you.** **Copy diagnostics** puts a text report on your clipboard and nowhere else. Game codes and URL query strings are removed from it. You decide whether to paste it anywhere. **Report a problem** copies the same report and opens GitHub's empty issue form: nothing is added to the link, and nothing is posted unless you paste it and submit.
 * **Your data stays in the browser's local extension storage.** That covers settings, the list of games, your claim history, Prime codes and the activity log. **Settings → Reset** clears it, and uninstalling the extension removes all of it.
 
 ## Which sites it talks to, and why

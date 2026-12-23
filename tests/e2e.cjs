@@ -8,7 +8,7 @@ const { WORK, testBuild, launchOptions } = require('./helpers.cjs');
 
 const scenario = process.argv[2];
 
-const html = (body) => ({ contentType: 'text/html', body: `<!doctype html><html><head><title>t</title></head><body>${body}</body></html>` });
+const html = (body) => ({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html><head><title>t</title></head><body>${body}</body></html>` });
 const now = Date.now();
 const iso = (d) => new Date(now + d * 864e5).toISOString();
 
@@ -70,6 +70,20 @@ const scenarios = {
     expect: (s, st) =>
       s.claimed['epic:hollow-lantern']?.how === 'claimed' && st.notes.includes('fgc-claimed') &&
       s.games.epic.some((g) => g.title === 'Mystery game' && g.status === 'upcoming') && Object.keys(s.claimed).length === 1,
+  },
+
+  // Epic in Japanese (signed-in accounts get the account's language).
+  epicja: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, ja: true }); },
+    expect: (s) => s.claimed['epic:hollow-lantern']?.how === 'claimed',
+  },
+  epicjapaid: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: true, ja: true }); },
+    expect: (s) => !s.claimed?.['epic:hollow-lantern'] && s.attempts['epic:hollow-lantern']?.status === 'notFree' && /¥2,050/.test(s.attempts['epic:hollow-lantern']?.message || ''),
   },
 
   epicpaid: {
@@ -485,7 +499,7 @@ async function fabRoutes(ctx, st, { paid, eula, owned, two, stall, pricedData, c
   });
 }
 
-async function epicRoutes(ctx, st, { paid, base, flip }) {
+async function epicRoutes(ctx, st, { paid, base, flip, ja }) {
   st.owned = false;
   await ctx.route(/epicgames\.com/, async (route) => {
     const req = route.request(); const u = new URL(req.url()); st.hits.push(`${req.method()} ${u.host}${u.pathname}`);
@@ -513,9 +527,10 @@ async function epicRoutes(ctx, st, { paid, base, flip }) {
         <aside><button data-testid="purchase-cta-button">${st.owned ? 'In Library' : 'Loading'}</button></aside>
         <script>
           const b = document.querySelector('[data-testid="purchase-cta-button"]');
-          setTimeout(() => { if (b.textContent === 'Loading') b.textContent = 'Get'; }, 800);
+          const GET = ${ja ? "'入手する'" : "'Get'"};
+          setTimeout(() => { if (b.textContent === 'Loading') b.textContent = GET; }, 800);
           b.addEventListener('click', () => {
-            if (b.textContent !== 'Get') return;
+            if (b.textContent !== GET) return;
             const f = document.createElement('iframe');
             f.src = 'https://www.epicgames.com/store/purchase?offers=1-ns1-off1';
             f.style.width = '600px'; f.style.height = '400px';
@@ -525,7 +540,10 @@ async function epicRoutes(ctx, st, { paid, base, flip }) {
         </script>`));
     }
     if (u.pathname.startsWith('/store/purchase')) {
-      const body = base
+      const body = ja
+        // Japanese account. Paid: the order button still says "add to library", so only the total can tell.
+        ? `<h2>購入手続き</h2><div class="order-summary"><span>合計</span><span>${paid ? '¥2,050' : '無料'}</span></div><button id="po">ライブラリに追加</button>`
+        : base
         ? `<h2>Checkout</h2><div class="payment-alert--ERROR">You must own the base game to purchase this add-on.</div><button id="po" disabled>Place Order</button>`
         : paid
         ? `<h2>Checkout</h2><div class="order-summary"><span>Total</span><span>$19.99</span></div><button id="po">Place Order</button>`

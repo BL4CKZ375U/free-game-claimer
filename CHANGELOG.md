@@ -6,11 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
 ## [Unreleased]
+
+## [2.0.1-rc.3] — 2026-12-23
 ### Added
 - Website on GitHub Pages (https://bl4ckz375u.github.io/free-game-claimer/): a landing page with install and support sections, the privacy policy and the changelog. The two policy pages are built from PRIVACY.md and CHANGELOG.md, so the text has one source. `npm run site` builds it, and `.github/workflows/pages.yml` publishes it. The store listings' homepage, support and privacy URLs point here.
 
+- **Report a problem** (Claimed → Activity log): copies the diagnostics to your clipboard and opens a GitHub problem-report form for you to paste them into. Nothing is added to the link, so nothing about you leaves the browser unless you post it.
+- **What's new**: after an update, the popup shows one dismissible line with a link to the changelog. Not shown on a fresh install, and not while the "Claim automatically?" question is showing.
+- Issue forms on GitHub: problem report and feature request.
+- A manifest guard in the tests (`tests/manifest-guard.cjs`): the build fails if it asks for a permission, a site or a network destination that isn't in `tests/manifest-baseline.json`. A new required permission would disable the extension for existing users until they accept it, and a new network destination would weaken the privacy lock, so either has to be a deliberate change.
+- Website support section: answers about keeping the browser open, Epic logouts and security checks, and Firefox containers.
+
 ### Changed
 - The manifest's homepage link points to the website.
+
+### Fixed
+- Epic checkout in other languages: signed-in accounts get Epic's pages in the account's language, whatever the link says. The labels now cover all 16 of Epic's store languages. The price check now reads "Total" in all of them (it knew only English, German and Italian), recognises "free" in each, and reads Arabic-script digits, so a priced checkout in any language is refused.
 
 ## [2.0.1-rc.2] — 2026-12-23
 ### Added

@@ -165,6 +165,23 @@ const check = (name, ok, detail = '') => {
   await page.waitForTimeout(700);
   check('Ask card hides once claiming automatically is on', (await card.count()) === 0);
 
+  // "What's new" after an update: one line, dismissible.
+  await sw.evaluate(() => chrome.storage.local.set({ whatsNew: { version: '9.9.9', at: Date.now() } }));
+  await page.waitForTimeout(700);
+  const wn = page.locator('#banners .banner', { hasText: 'Updated to 9.9.9.' });
+  check('"What\'s new" shows after an update', (await wn.count()) === 1);
+  await wn.getByRole('button', { name: 'Dismiss' }).click();
+  await page.waitForTimeout(700);
+  check('"What\'s new" goes away when dismissed', (await wn.count()) === 0 && !(await sw.evaluate(() => chrome.storage.local.get('whatsNew'))).whatsNew);
+
+  // "Report a problem": opens the empty GitHub form; nothing about the user in the link.
+  await page.click('.tabs button[data-tab="history"]');
+  await page.locator('details.log summary').click();
+  const [report] = await Promise.all([ctx.waitForEvent('page'), page.getByRole('button', { name: 'Report a problem' }).click()]);
+  const reportUrl = report.url();
+  check('"Report a problem" opens the GitHub form with nothing added', reportUrl === 'https://github.com/BL4CKZ375U/free-game-claimer/issues/new?template=problem-report.yml', reportUrl);
+  await report.close();
+
   await ctx.close();
   fs.rmSync(profile, { recursive: true, force: true });
   const failed = results.filter((r) => !r).length;

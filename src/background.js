@@ -51,9 +51,13 @@ async function setupAlarm(settings, { reset = false } = {}) {
 
 const runSoon = (delayMinutes = 1) => api.alarms.create(ALARM_SOON, { delayInMinutes: delayMinutes });
 
-api.runtime.onInstalled.addListener(async ({ reason }) => {
+api.runtime.onInstalled.addListener(async ({ reason, previousVersion }) => {
   const { settings } = await getAll();
   await patch({ settings });
+  // "What's new" in the popup, once, after an update to a new version (not on install).
+  const m = api.runtime.getManifest();
+  const version = /** @type {any} */ (m).version_name || m.version;
+  if (reason === 'update' && previousVersion && previousVersion !== m.version) await patch({ whatsNew: { version, at: Date.now() } });
   await setupAlarm(settings, { reset: true });
   // Leave time to log in to the stores before the first automatic check.
   if (reason === 'install') await runSoon(10);
@@ -211,6 +215,9 @@ async function handlePopupMessage(msg) {
       const error = await notify('fgc-test', 'Notifications work', 'This is how Free Game Claimer tells you about claims, logins and security checks.');
       return error ? { ok: false, error: error.slice(0, 160) } : { ok: true };
     }
+    case 'fgc:dismissWhatsNew':
+      await local.remove('whatsNew');
+      return { ok: true };
     case 'fgc:autoClaimAnswer':
       return answerAutoClaimAsk(msg.answer);
     case 'fgc:resetHistory':

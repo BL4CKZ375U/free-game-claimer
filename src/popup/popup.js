@@ -11,6 +11,8 @@ import {
   originsFor,
   safeLink,
   safeImage,
+  REPO_URL,
+  SITE_URL,
 } from '../shared/constants.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
@@ -85,6 +87,7 @@ async function loadState() {
     lastRun: s.lastRun || null,
     running: s.running || null,
     autoClaimAsk: s.autoClaimAsk || {},
+    whatsNew: s.whatsNew || null,
     log: s.log || [],
   };
   for (const store of STORE_ORDER) {
@@ -240,6 +243,16 @@ function renderBanners() {
   if (allow) box.append(allow);
   const ask = autoClaimCard();
   if (ask) box.append(ask);
+  else if (state.whatsNew?.version) {
+    // One card at a time: "What's new" waits while the auto-claim question is showing.
+    box.append(
+      el('div', { class: 'banner info' },
+        el('span', { text: `Updated to ${state.whatsNew.version}.` }),
+        el('button', { text: "What's new", onclick: () => { openTab(`${SITE_URL}changelog/`); send({ type: 'fgc:dismissWhatsNew' }); } }),
+        el('button', { class: 'ghosty', text: 'Dismiss', 'aria-label': "Dismiss the What's new note", onclick: () => send({ type: 'fgc:dismissWhatsNew' }) })
+      )
+    );
+  }
   for (const s of STORE_ORDER) {
     if (!state.settings.stores[s] || !access[s]) continue;
     const st = state.storeStatus[s]?.status;
@@ -770,6 +783,24 @@ async function copyDiagnostics() {
   $('copyDiagNote').textContent = 'Copied to your clipboard only. No cookies, logins, account details or codes are included.';
 }
 
+/**
+ * "Report a problem": copies the diagnostics, then opens GitHub's empty problem-report
+ * form for you to paste them into. Nothing is put in the link: what you post, and
+ * whether you post it, stays your choice.
+ */
+async function reportProblem() {
+  let copied = true;
+  try {
+    await copyDiagnostics();
+  } catch {
+    copied = false; // the clipboard can refuse; the form still opens
+  }
+  openTab(`${REPO_URL}/issues/new?template=problem-report.yml`);
+  $('copyDiagNote').textContent = copied
+    ? 'Diagnostics copied. Paste them into the form that just opened, and read them before posting: the issue is public.'
+    : 'The clipboard was refused. Click Copy diagnostics, then paste into the form that just opened.';
+}
+
 /* --------------------------------------------------------------- boot */
 
 function bindTabs() {
@@ -791,6 +822,7 @@ $('historySearch').addEventListener('input', (e) => {
 });
 $('exportBtn').addEventListener('click', exportCsv);
 $('copyDiagBtn').addEventListener('click', copyDiagnostics);
+$('reportBtn').addEventListener('click', reportProblem);
 
 (async () => {
   bindTabs();

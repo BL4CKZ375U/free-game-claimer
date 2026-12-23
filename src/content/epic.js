@@ -7,19 +7,36 @@ FGC.run(async (task) => {
   if (task.mode !== 'claim') return inFrame ? null : { status: 'error', message: 'Unsupported mode' };
 
   const set = (list) => new Set(list.map((s) => s.toLowerCase()));
+  // Signed-in accounts get Epic's pages in the account's language, whatever the URL says,
+  // so the labels cover the store's 16 languages (en, de, es, fr, it, pl, pt-BR, ru, tr,
+  // zh-CN, zh-Hant, ja, ko, ar, th). A label missing here means no click, never a wrong one;
+  // a paid-order or "Total" label added here only makes the price check stricter.
   const L = {
-    get: set(['Get', 'Holen', 'Obtener', 'Obtenir', 'Ottieni', 'Zdobądź', 'Obter', 'Получить', 'Al', '获取', '獲取', '入手', '받기']),
+    get: set([
+      'Get', 'Holen', 'Erhalten', 'Obtener', 'Obtenir', 'Ottieni', 'Zdobądź', 'Pobierz', 'Obter', 'Получить', 'Al', 'Ücretsiz Al',
+      '获取', '獲取', '取得', '入手', '入手する', '받기', 'احصل عليه', 'รับ',
+    ]),
     owned: set([
       'In Library', 'Owned', 'In der Bibliothek', 'En la biblioteca', 'Dans la bibliothèque', 'Nella libreria',
-      'W bibliotece', 'Na Biblioteca', 'В библиотеке', 'Kütüphanede', '已在库中', '在收藏庫中', 'ライブラリに所有', '라이브러리에 있음',
+      'W bibliotece', 'Na Biblioteca', 'В библиотеке', 'Kütüphanede', '已在库中', '库中', '在收藏庫中', 'ライブラリに所有',
+      'ライブラリ内', '라이브러리에 있음', 'في المكتبة', 'อยู่ในคลัง',
     ]),
-    buyNow: set(['Buy Now', 'Jetzt kaufen', 'Comprar ahora', 'Acheter', 'Compra ora', 'Kup teraz', 'Compre agora', 'Купить сейчас']),
+    buyNow: set([
+      'Buy Now', 'Jetzt kaufen', 'Comprar ahora', 'Acheter', 'Acheter maintenant', 'Compra ora', 'Acquista ora', 'Kup teraz',
+      'Compre agora', 'Comprar agora', 'Купить сейчас', 'Şimdi Satın Al', '立即购买', '立即購買', '今すぐ購入', '지금 구매',
+      'اشترِ الآن', 'ซื้อเลย',
+    ]),
     freeOrder: set([
       'Add to Library', 'Zur Bibliothek hinzufügen', 'Añadir a la biblioteca', 'Agregar a la biblioteca',
       'Ajouter à la bibliothèque', 'Aggiungi alla libreria', 'Dodaj do biblioteki', 'Adicionar à Biblioteca',
       'Добавить в библиотеку', 'Kütüphaneye Ekle', '添加到库', '新增至收藏庫', 'ライブラリに追加', '라이브러리에 추가',
+      'إضافة إلى المكتبة', 'เพิ่มไปยังคลัง',
     ]),
-    paidOrder: set(['Place Order', 'Bestellung aufgeben', 'Realizar pedido', 'Passer la commande', 'Effettua ordine', 'Złóż zamówienie']),
+    paidOrder: set([
+      'Place Order', 'Bestellung aufgeben', 'Realizar pedido', 'Passer la commande', 'Effettua ordine', 'Złóż zamówienie',
+      'Fazer pedido', 'Разместить заказ', 'Оформить заказ', 'Sipariş Ver', '下订单', '下單', '下訂單', '注文する', '주문하기',
+      'تقديم الطلب', 'สั่งซื้อ',
+    ]),
     accept: set(['I Accept', 'I Agree', 'Accept', 'Continue', 'Yes, continue', 'Got it']),
   };
   const label = (el) => text(el).toLowerCase();
@@ -41,22 +58,26 @@ FGC.run(async (task) => {
   // The value next to a "Total" label: its own row first, then one level up.
   const totalRow = (el) => {
     for (let node = el.parentElement, i = 0; node && i < 2; node = node.parentElement, i++) {
-      const rest = text(node).replace(text(el), '').trim();
+      // Arabic-script digits read as 0-9, so a price in them still counts as a price.
+      const rest = text(node).replace(text(el), '').trim()
+        .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660))
+        .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x6f0));
       if (rest) return rest.slice(0, 40);
     }
     return '';
   };
-  const totalLabels = () =>
-    [...document.querySelectorAll('body *')].filter((el) => !el.children.length && /^(total|gesamt|totale)$/i.test(text(el)));
+  const TOTAL = /^(total|totale|gesamt|gesamtsumme|summe|razem|suma|итого|всего|toplam|合計|合计|总计|總計|총계|합계|الإجمالي|المجموع|ยอดรวม|รวม)[:：]?$/i;
+  const FREE_WORD = /^(free|kostenlos|gratis|gratuit|gratuito|grátis|darmowe|bezpłatnie|za darmo|бесплатно|ücretsiz|免费|免費|無料|무료|مجاني|مجانًا|ฟรี)$/i;
+  const totalLabels = () => [...document.querySelectorAll('body *')].filter((el) => !el.children.length && TOTAL.test(text(el)));
   const paidTotal = () => {
     for (const el of totalLabels()) {
       const rest = totalRow(el);
-      if (/^free$/i.test(rest)) continue;
+      if (FREE_WORD.test(rest)) continue;
       if (/[1-9]/.test(rest.replace(/[^\d]/g, ''))) return rest.match(/[^\s\d]*\s?\d[\d.,\s]*\S*/)?.[0].trim() || rest;
     }
     return false;
   };
-  const freeTotal = () => totalLabels().some((el) => /^(free|\D*0+([.,]0+)?\D*)$/i.test(totalRow(el)));
+  const freeTotal = () => totalLabels().some((el) => FREE_WORD.test(totalRow(el)) || /^\D*0+([.,]0+)?\D*$/.test(totalRow(el)));
 
   async function checkout() {
     const end = Date.now() + 4 * 60_000;
