@@ -11,7 +11,7 @@ A browser extension for **Chrome** and **Firefox** (desktop and Android) that fi
 | **GOG** | The homepage giveaway and 100%-off catalog games | GOG's own giveaway request, or **Add to library** on the game page |
 | **IndieGala** | freebies.indiegala.com | IndieGala's own "add to library" request, with the page's button as a fallback |
 | **Prime Gaming** (Luna) | Games on the claims page, including regional sites (UK, DE, FR, IT, ES, CA, NL, BE, PL, SE) | Claims games for the Amazon Games app in place. Games that come as a **GOG / Microsoft / Legacy Games code** are claimed and the code is saved; GOG codes can be redeemed automatically |
-| **Fab** (Unreal assets) — *experimental* | fab.com limited-time free assets | Picks the free personal licence and completes Fab's $0 checkout (never a priced one) |
+| **Fab** (Unreal assets) | fab.com limited-time free assets | Picks the free personal licence and completes Fab's $0 checkout (never a priced one) |
 | **Other stores** — *list only* | Free games on Ubisoft, itch.io, Battle.net, EA and DRM-free sites, from the GamerPower giveaway feed | Lists them with a link. Claim them on the store yourself |
 
 ## Features
@@ -90,7 +90,7 @@ While claiming, store pages open in a background tab (or a minimized window, see
 * **The browser has to be open** for scheduled checks to run.
 * **Epic** sometimes demands a captcha, especially for many claims in a row. Solve it when the notification appears.
   If your Epic account has parental controls, you'll be asked for the PIN.
-* **Prime Gaming** needs an active Prime membership.
+* **Prime Gaming** needs an active Prime membership. Prime claiming hasn't been tested live yet (no Prime account was available); report what you see with **Copy diagnostics**.
   Epic-destined Prime games need your Epic account linked on Amazon. If linking is needed, the tab stays open for you.
 * **Fab** support is new and may need updates as the site changes. Fab uses your Epic account, but you have to sign in on fab.com itself; being logged in to the Epic store isn't enough. The first Fab claim shows Fab's licence agreement once: accept it yourself, or turn on *Accept Fab's licence agreement for me* under Fab in Settings.
 * Store websites change their layouts. If a store stops working, **Claimed → Activity log** shows where it stopped, and **Copy diagnostics** gives you a report to paste into an issue. The per-store logic lives in `src/content/<store>.js`.
@@ -99,7 +99,7 @@ While claiming, store pages open in a background tab (or a minimized window, see
 ## Versioning
 
 Versions follow [Semantic Versioning](https://semver.org/): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
-* **Release candidates** are numbered `2.0.0-rc.1`, `2.0.0-rc.2`, … until a candidate passes [docs/TESTING.md](docs/TESTING.md). It is then released as `2.0.0`.
+* **Release candidates** are numbered like `2.1.0-rc.1`, `2.1.0-rc.2`, … until one passes [docs/TESTING.md](docs/TESTING.md). It is then released as `2.1.0`. After a release: PATCH (`2.0.1`) for fixes, MINOR (`2.1.0`) for features, MAJOR for breaking changes.
 * **The single source of truth** is `version` in `package.json`.
   * Browsers only accept numbers in a manifest's `version`, so the build writes the numeric part (`2.0.0`) there.
   * Chrome also gets the full name (`2.0.0-rc.4`), which shows on `chrome://extensions`.

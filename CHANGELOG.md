@@ -6,8 +6,67 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
 ## [Unreleased]
-### Added
-- Release from GitHub without a terminal: **Actions → Release → Run workflow** with a tag (e.g. `v2.0.0`) creates the tag on `main`'s latest commit and releases it.
+
+## [2.0.0] — 2026-12-23
+
+First release of 2.0.0: everything since 1.0.0, finished over 18 release candidates. Their entries below record each step.
+
+> **Tested live** with real accounts in Chrome (in Firefox: the setup, login detection and an owned-game check):
+> - Claims on Epic (checkout included), Steam, GOG and IndieGala.
+> - Fab's $0 checkout and its licence agreement.
+> - Owned-game detection, the "logged out" and **I've logged in, continue** flow, scheduled runs, early lists, the **Allow all** setup and the Done section.
+>
+> **Not tested live:**
+> - Prime Gaming claiming (no Prime account; only the "no Prime membership" message).
+> - Fab's hCaptcha prompt (no captcha came up). Both are covered by mocked tests.
+
+### Stores
+- **Epic Games Store:** the weekly free games (current and upcoming), 100%-off sales, and optionally the weekly Android and iOS games.
+  - Claims go through the real checkout, which is never confirmed when it shows a price.
+  - Add-ons that need a base game you don't own are marked unavailable.
+- **Steam:** free-to-keep games, and DLC if you want them, with filters for reviews, adult content and generative-AI disclosures.
+  - Refused licences and rate limits are recognised.
+- **GOG:** the homepage giveaway and 100%-off games. An optional opt-out from GOG's marketing emails after a claim.
+- **IndieGala:** freebies, with login detection from IndieGala's own page data.
+- **Prime Gaming** (on Amazon Luna, regional sites included): claims for the destinations you choose. Codes are saved, and GOG codes can be redeemed automatically.
+- **Fab:** the limited-time free Unreal Engine assets.
+  - Claims go through the $0 checkout.
+  - An optional setting accepts Fab's licence agreement for you. It's off by default.
+  - Owned assets are recognised, and Fab's two-week rotation is handled.
+- **Other stores** (Ubisoft, itch.io, Battle.net, EA): listed for you to claim yourself.
+
+### Features
+- Schedules: every 1, 3, 6 or 12 hours, daily at a chosen hour, at browser start, or manual only.
+- A check looks up every store's list at once, and the popup shows the lists within seconds. Claims then go store by store, with pauses between claims (Epic 30–90 s, Fab 10–25 s) that count down live in the popup.
+- Popup:
+  - **Free now** shows only what's left to do; claimed and owned games move to a collapsed **Done** section.
+  - **Upcoming**, **On other stores** and **Ignored** sections, store chips, a **NEW** tag, and **Claim now / Retry / Ignore** on each game.
+  - A **Claimed** history with search and CSV export.
+  - **Copy diagnostics**, which copies to your clipboard only.
+- Store setup: switch on the stores you want, then **Allow all** asks once for all their sites.
+- Logged out of a store: a **Log in** button, and **I've logged in, continue**, which checks that store again right away.
+- When a page needs you (a security check, a licence agreement, a login), the tab comes to the front and waits up to 10 minutes.
+- Notifications and a toolbar badge for claims, codes, and stores that need you.
+- Firefox for Android (142 or newer).
+
+### Reliability
+- Retry rules per failure type: up to 3 attempts, then a fresh round after 24 h. Unavailable, not-free and refused items aren't retried. Closing a claim tab yourself doesn't count as a failure.
+- A claim tab left blank by a cancelled page load is sent to the store again.
+- Claim tabs are kept loaded when Chrome's Memory Saver is on.
+- The test suite runs 30 scenarios against mocked stores, plus security and popup checks, on every push.
+
+### Security and privacy
+- No account, no servers, no analytics. A Content-Security-Policy lets the extension connect to the store sites only.
+- Store scripts run only in tabs the extension opened. Websites and other extensions can't message it, and page scripts can't use popup commands or reach other tabs.
+- Background requests carry no cookies, except the Steam and GOG checks of your own library.
+- Site access only for the stores you switch on. No `cookies`, `tabs`, `webRequest` or history permission.
+- See [PRIVACY.md](PRIVACY.md).
+
+### Project
+- MIT license.
+- GitHub Actions: CI on every push, and a release workflow. A tag, or **Actions → Release → Run workflow**, creates the GitHub release and submits to the Chrome Web Store and Firefox Add-ons.
+- Store listing texts and images in docs/; setup guide in docs/PUBLISHING.md.
+- README: Fab is no longer marked experimental; Prime's untested status is noted.
 
 ## [2.0.0-rc.18] — 2026-12-23
 ### Added
