@@ -41,3 +41,11 @@ for bx, by in [(690, 640), (640, 700), (740, 700), (690, 760)][:2] + [(740, 700)
 for size in (16, 32, 48, 128):
     img.resize((size, size), Image.LANCZOS).save(out / f"icon-{size}.png")
 print("icons written to", out)
+
+# Store icon (Chrome Web Store, addons.mozilla.org): 128x128 with the artwork at 96x96
+# and 16 px of transparent padding on each side, as the Chrome Web Store asks.
+if len(sys.argv) > 2:
+    store = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+    store.paste(img.resize((96, 96), Image.LANCZOS), (16, 16))
+    store.save(Path(sys.argv[2]) / "icon-128.png")
+    print("store icon written to", sys.argv[2])

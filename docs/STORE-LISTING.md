@@ -1,6 +1,10 @@
 # Store listing texts
 
-Paste these into the Chrome Web Store dashboard and addons.mozilla.org (AMO). Images are in [docs/store/](store/), made with `npm run store-assets`.
+Paste these into the Chrome Web Store dashboard and addons.mozilla.org (AMO). Images are in [docs/store/](store/):
+
+- `icon-128.png`: the store icon, 128×128 with 16 px of transparent padding (`npm run icons`).
+- `screenshot-1.png` to `screenshot-4.png`: 1280×800 screenshots (`npm run store-assets`).
+- `promo-small.png`: the 440×280 small promo tile (`npm run store-assets`).
 
 ## Name
 
