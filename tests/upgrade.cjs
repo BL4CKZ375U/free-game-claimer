@@ -86,9 +86,18 @@ const SAVED = {
   const src = path.join(WORK, 'upgrade-src');
   fs.rmSync(src, { recursive: true, force: true });
   fs.mkdirSync(src, { recursive: true });
-  execFileSync('sh', ['-c', `git -C "${ROOT}" archive ${old} | tar -x -C "${src}"`]);
-  fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(src, 'node_modules'), 'dir');
-  execFileSync('node', ['tools/build.mjs'], { cwd: src, stdio: 'ignore' });
+  // Through a file and a relative path: GNU tar reads "C:" in a Windows path as a host name.
+  git('archive', `--output=${path.join(WORK, 'upgrade-src.tar')}`, old);
+  execFileSync('tar', ['-xf', '../upgrade-src.tar'], { cwd: src });
+  fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(src, 'node_modules'), 'junction'); // a junction needs no admin rights on Windows
+  try {
+    execFileSync('node', ['tools/build.mjs'], { cwd: src, stdio: 'pipe' });
+  } catch (e) {
+    // Versions up to 2.0.1 zip with `zip`, which Windows lacks. The Chrome folder is complete
+    // by then, and it's all this test needs.
+    const onlyZipMissing = process.platform === 'win32' && String(e.stderr).includes('spawnSync zip ENOENT');
+    if (!onlyZipMissing || !fs.existsSync(path.join(src, 'dist', 'chrome', 'manifest.json'))) throw e;
+  }
 
   const profile = path.join(WORK, 'profile-upgrade');
   fs.rmSync(profile, { recursive: true, force: true });

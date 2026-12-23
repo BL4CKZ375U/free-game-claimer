@@ -103,6 +103,18 @@ const targets = {
   },
 };
 
+// Windows has no `zip`, but ships bsdtar, which writes zips. It's called by its full path
+// because Git Bash puts GNU tar, which can't, first. Entries are named one by one so they
+// have no "./" prefix.
+function makeZip(zip, dir) {
+  if (process.platform !== 'win32') {
+    execFileSync('zip', ['-qr', '-X', zip, '.'], { cwd: dir });
+    return;
+  }
+  const tar = join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
+  execFileSync(tar, ['--format', 'zip', '-cf', zip, ...fsSync.readdirSync(dir)], { cwd: dir });
+}
+
 rmSync(dist, { recursive: true, force: true });
 for (const [name, manifest] of Object.entries(targets)) {
   const out = join(dist, name);
@@ -111,6 +123,6 @@ for (const [name, manifest] of Object.entries(targets)) {
   writeFileSync(join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   const zip = join(dist, `free-game-claimer-${name}-${pkg.version}.zip`);
   if (existsSync(zip)) rmSync(zip);
-  execFileSync('zip', ['-qr', '-X', zip, '.'], { cwd: out });
+  makeZip(zip, out);
   console.log(`built ${name} ${pkg.version} (manifest ${coreVersion}): ${out}  →  ${zip}`);
 }

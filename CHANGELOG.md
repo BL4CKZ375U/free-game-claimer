@@ -8,6 +8,7 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 ## [Unreleased]
 ### Fixed
 - Release workflow: **Run workflow** accepts the version with or without the leading "v" (`2.0.1` or `v2.0.1`). Typing `2.0.1` was refused before.
+- `npm run build` and the update test work on Windows, which has no `zip` command.
 
 ### Added
 - Store image: a 1400×560 marquee (`docs/store/promo-marquee.png`, made by `npm run store-assets`) for the Chrome Web Store, used if the listing is featured. It leaves out the popup's row of store names.
