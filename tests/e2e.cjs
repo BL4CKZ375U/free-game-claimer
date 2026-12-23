@@ -326,6 +326,29 @@ const scenarios = {
     expect: (s, st) => st.blanked && s.claimed['steam:1234']?.how === 'claimed',
   },
 
+  // Every store's list shows as soon as it's found, before that store's turn to claim.
+  earlylists: {
+    stores: ['steam', 'gog', 'indiegala'],
+    async routes(ctx, st) {
+      await scenarios.steam.routes(ctx, st);
+      await scenarios.gog.routes(ctx, st);
+      await scenarios.indiegala.routes(ctx, st);
+    },
+    async during(ctx, st, sw) {
+      // At the moment Steam (first in line) starts claiming, what does the popup have?
+      for (let i = 0; i < 200 && !st.snapshot; i++) {
+        const { log = [], games = {} } = await sw.evaluate(() => chrome.storage.local.get(['log', 'games']));
+        if (log.some((l) => /claiming "Pixel Orchard"/.test(l.msg))) {
+          st.snapshot = Object.fromEntries(Object.entries(games).map(([k, v]) => [k, v.length]));
+        }
+        await new Promise((r) => setTimeout(r, 100));
+      }
+    },
+    expect: (s, st) => st.snapshot?.gog > 0 && st.snapshot?.indiegala > 0
+      && s.claimed['steam:1234']?.how === 'claimed' && s.claimed['indiegala:lantern-keeper']?.how === 'claimed'
+      && Object.keys(s.claimed).some((k) => k.startsWith('gog:')),
+  },
+
   fabpaid: {
     stores: ['fab'],
     async routes(ctx, st) { await fabRoutes(ctx, st, { paid: true }); },
@@ -514,7 +537,7 @@ if (scenario === '--list') {
   page.on('pageerror', (e) => errors.push(`popup: ${e.message}`));
   await page.goto(`chrome-extension://${id}/popup/popup.html`);
   await page.click('#runBtn');
-  if (sc.during) sc.during(ctx, st);
+  if (sc.during) sc.during(ctx, st, sw);
   const t0 = Date.now();
   let s;
   while (Date.now() - t0 < (sc.maxWait || 120000)) {
@@ -538,6 +561,7 @@ if (scenario === '--list') {
   try { ok = !!sc.expect(s, st); } catch (e) { console.log("expect threw:", e.message); }
   if (st.gap !== undefined) console.log('gap between Fab claims:', st.gap, 's');
   if (sc.after) console.log('after:', JSON.stringify({ reply: st.reply, firstStatus: st.firstStatus, buttonShown: st.buttonShown, buttonText: st.buttonText }));
+  if (st.snapshot) console.log('lists when Steam started claiming:', JSON.stringify(st.snapshot));
   if (st.spread !== undefined) console.log('first contact spread across stores:', st.spread, 'ms');
   if (sc.probe) console.log('probe:', JSON.stringify({ boxTicked: st.boxTicked, title: st.title, clicks: st.clicks }));
   console.log(`[${scenario}] ${ok ? 'PASS' : 'FAIL'}`);

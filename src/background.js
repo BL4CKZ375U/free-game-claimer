@@ -297,18 +297,18 @@ function runAll(trigger, { force = false, only = null } = {}) {
     // sites, with no tabs. Claims, scan tabs and the pauses between claims stay one
     // at a time, in store order, as before.
     ctx.discovered = new Map();
+    ctx.listed = new Set(); // stores whose turn has written their list
     const stores = (only || STORE_ORDER).filter((s) => settings.stores[s]);
     await Promise.all(
       stores.map(async (store) => {
         if (!(await hasAccess(store))) return;
-        ctx.discovered.set(
-          store,
+        const found = (async () => discover[store](settings))().then(
           // async wrapper: some lookups (Prime, Fab) answer straight away, not with a promise
-          (async () => discover[store](settings))().then(
-            (value) => ({ value }),
-            (error) => ({ error })
-          )
+          (value) => ({ value }),
+          (error) => ({ error })
         );
+        ctx.discovered.set(store, found);
+        found.then((f) => showEarly(store, f, ctx)).catch(() => {});
       })
     );
 
@@ -358,6 +358,40 @@ function runAll(trigger, { force = false, only = null } = {}) {
       );
     }
   });
+}
+
+// The game lists are read-modify-written by several stores at once (see runAll's early
+// lists): one write at a time, or a store's list could overwrite another's.
+let gamesQueue = Promise.resolve();
+function writeStoreList(store, items) {
+  // Links and images from feeds and pages: https only, nothing else is kept.
+  for (const item of items) {
+    item.url = safeLink(item.url);
+    item.image = safeImage(item.image);
+  }
+  const list = dedupe(items.filter((i) => i.url));
+  const write = gamesQueue.then(async () => {
+    const { games = {} } = await local.get('games');
+    games[store] = list;
+    await patch({ games });
+  });
+  gamesQueue = write.catch(() => {});
+  return write.then(() => list);
+}
+
+/**
+ * Shows a store's list in the popup as soon as its lookup is done, before its turn
+ * to claim comes (claims still go store by store). Page scans (Prime, Fab) only come
+ * at the store's turn: until then their previous scan stays listed.
+ */
+async function showEarly(store, found, ctx) {
+  if (found.error || ctx.listed.has(store)) return;
+  const { games = {}, seen = {} } = await local.get(['games', 'seen']);
+  if (ctx.listed.has(store)) return; // its turn came meanwhile: that list is newer
+  const previousScanned = found.value.scan ? (games[store] || []).filter((i) => i.scanned) : [];
+  const items = (found.value.items || []).map((i) => ({ ...i, firstSeen: seen[i.key] || Date.now() }));
+  if (!items.length && !previousScanned.length) return;
+  await writeStoreList(store, items.concat(previousScanned));
 }
 
 function canTryAgain(attempt) {
@@ -426,14 +460,8 @@ async function processStore(store, settings, ctx) {
   }
   await patch({ seen });
 
-  // Links and images from feeds and pages: https only, nothing else is kept.
-  for (const item of items) {
-    item.url = safeLink(item.url);
-    item.image = safeImage(item.image);
-  }
-  const { games = {} } = await local.get('games');
-  games[store] = dedupe(items.filter((i) => i.url));
-  await patch({ games });
+  const list = await writeStoreList(store, items);
+  ctx.listed?.add(store);
 
   if (stop) return;
   if (loginBackoff) {
@@ -447,7 +475,7 @@ async function processStore(store, settings, ctx) {
   // Claim button on a game (claimOne) is the only way to claim then.
   if (!settings.autoClaim) return;
 
-  for (const item of games[store]) {
+  for (const item of list) {
     const fresh = await getAll();
     if (item.status !== 'available' || fresh.claimed[item.key] || fresh.ignored[item.key]) continue;
     if (!canTryAgain(fresh.attempts[item.key])) continue;

@@ -7,6 +7,12 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.0.0-rc.16] — 2026-12-23
+### Changed
+- Every store's list now shows in the popup as soon as it's found, within seconds of a check starting. Before, it showed only when that store's turn to claim came.
+  - Claims still go store by store, in the same order, with the same pauses.
+  - Prime and Fab are scanned in a claim tab: their lists update on their turn, and their previous scan stays listed until then.
+
 ## [2.0.0-rc.15] — 2026-12-23
 ### Changed
 - Setting up stores: switching a store on no longer asks for site access straight away. The browser's prompt closed the popup, so you had to reopen it for every store.
