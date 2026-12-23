@@ -142,7 +142,7 @@ Node 22. `npm ci` installs the dev tools: ESLint, TypeScript (type checking only
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Type-checks the JavaScript |
 | `npm run lint:firefox` | Mozilla's add-on linter on the Firefox build |
-| `npm test` | Runs every end-to-end scenario and the security checks in headless Chromium, after a build. No real store is contacted: every store site is mocked. `npm test -- fab epic` runs only those |
+| `npm test` | Runs every end-to-end scenario and the security checks in headless Chromium, after a build. No real store is contacted: every store site is mocked. It also installs the last released version, fills it with saved data, updates it to this build and checks nothing was lost. `npm test -- fab epic` runs only those |
 | `npm run check` | All of the above, in order |
 | `npm run canary` | Checks the live stores still answer the way the extension expects (Epic, Steam, GOG, IndieGala, other stores). Runs daily on GitHub as **Store check**; a failed run emails you |
 

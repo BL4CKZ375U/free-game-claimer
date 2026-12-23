@@ -31,7 +31,8 @@ From the competitor research in December 2026 (ideas only; their code is GPL and
 - [ ] Prime Gaming codes redeemed on Microsoft and Legacy Games (only GOG codes are redeemed today)
 - [ ] A banner on the store page during a security check, and resuming the claim after Cloudflare reloads the page
 - [ ] Skip Epic games not sold in your region before opening a claim tab
-- [ ] Release safety: a test that updates from the store version with real saved data, and a staged Chrome rollout (10% first) with rollback steps
+- [x] Release safety: a test that updates from the last release with real saved data
+- [ ] Release safety: a staged Chrome rollout (10% first) with rollback steps
 - [ ] GitHub automation: an alert issue when several problem reports name the same problem, and removing scam "download this fix" comments
 - [ ] A gentle "rate us" prompt after several successful claims (one card at a time, never on first use)
 - [ ] A way to run it on a server (Docker), proposed in the other project
