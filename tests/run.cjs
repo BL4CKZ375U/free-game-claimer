@@ -64,8 +64,14 @@ function run(name, file, args) {
   const retried = [];
   if (jobs > 1) {
     for (const r of results.filter((x) => !x.ok)) {
-      const again = await run(r.name, e2e, [r.name]);
+      let again = await run(r.name, e2e, [r.name]);
       console.log(`${again.ok ? 'PASS' : 'FAIL'}  ${r.name.padEnd(14)} ${String(again.secs).padStart(3)} s  (run again, alone)`);
+      // Chromium itself crashing ("Target crashed", thrown inside Playwright) says nothing
+      // about the extension: one more try, only for that. A failed check still fails.
+      if (!again.ok && /Error: Target crashed/.test(again.out)) {
+        again = await run(r.name, e2e, [r.name]);
+        console.log(`${again.ok ? 'PASS' : 'FAIL'}  ${r.name.padEnd(14)} ${String(again.secs).padStart(3)} s  (browser crashed; run once more)`);
+      }
       if (again.ok) retried.push(r.name);
       results[results.indexOf(r)] = again;
     }
