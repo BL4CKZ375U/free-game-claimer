@@ -77,6 +77,40 @@ const scenarios = {
     async routes(ctx, st) { await itchRoutes(ctx, st, { price: 499 }); },
     expect: (s, st) => !s.claimed['itch:101'] && s.attempts['itch:101']?.status === 'notFree' && !st.claims && !st.paid && !st.downloads,
   },
+  // "Not free" was about the old sale: the same game in a later sale is claimed.
+  itchnewsale: {
+    stores: ['itch'],
+    async routes(ctx, st) { st.o = { price: 499 }; await itchRoutes(ctx, st, st.o); },
+    async after(page, sw, st, waitIdle) {
+      st.first = (await sw.evaluate(() => chrome.storage.local.get('attempts'))).attempts['itch:101'];
+      const again = async () => {
+        await page.evaluate(() => chrome.runtime.sendMessage({ type: 'fgc:runNow' }));
+        await new Promise((r) => setTimeout(r, 500));
+        await waitIdle();
+      };
+      await again();
+      st.sameSale = st.hits.filter((h) => h.endsWith('/lantern-bay')).length;
+      Object.assign(st.o, { sale: 9002, price: 0 });
+      await again();
+    },
+    expect: (s, st) => st.first?.status === 'notFree' && st.first.saleId === '9001' && st.sameSale === 1 && s.claimed['itch:101']?.how === 'claimed',
+  },
+  // A page that isn't the game's (too many requests, an outage) is tried again later.
+  itchbroken: {
+    stores: ['itch'],
+    async routes(ctx, st) { await itchRoutes(ctx, st, { broken: true }); },
+    expect: (s, st) => s.attempts['itch:101']?.status === 'error' && s.attempts['itch:101'].count === 1 && !st.claims,
+  },
+  // GamerPower lists the same itch.io game: shown once.
+  itchtwice: {
+    stores: ['itch', 'other'],
+    async routes(ctx, st) {
+      await itchRoutes(ctx, st);
+      const g = (id, title) => ({ id, title, platforms: 'PC, Itch.io', status: 'Active', end_date: 'N/A', open_giveaway_url: `https://www.gamerpower.com/open/${id}` });
+      await ctx.route(/gamerpower\.com/, (r) => r.fulfill({ json: [g(1, 'Lantern Bay (itch.io) Giveaway'), g(2, 'Paper Moon (itch.io) Giveaway')] }));
+    },
+    expect: (s) => s.claimed['itch:101'] && s.games.other.map((x) => x.title).join() === 'Paper Moon',
+  },
   // Free on the game page, but the price box says otherwise: the box wins.
   itchpaidbox: {
     stores: ['itch'],
@@ -117,10 +151,17 @@ const scenarios = {
       await page.evaluate(() => chrome.runtime.sendMessage({ type: 'fgc:runNow' }));
       await new Promise((r) => setTimeout(r, 500));
       await waitIdle();
+      st.second = st.tries();
+      st.saved = await sw.evaluate(() => chrome.storage.local.get(null));
+      st.limitOver = true; // "Claim now" works meanwhile, and a claim ends the pause
+      await page.evaluate(() => chrome.runtime.sendMessage({ type: 'fgc:claim', key: 'epic:hollow-lantern' }));
+      await new Promise((r) => setTimeout(r, 500));
+      await waitIdle();
     },
     expect: (s, st) =>
-      !Object.keys(s.claimed || {}).length && s.attempts['epic:hollow-lantern']?.status === 'limited' && s.attempts['epic:hollow-lantern'].count === 1 &&
-      s.epicLimitUntil > Date.now() + 23 * 3_600_000 && st.first === 1 && st.tries() === 1,
+      !Object.keys(st.saved.claimed || {}).length && st.saved.attempts['epic:hollow-lantern']?.status === 'limited' && st.saved.attempts['epic:hollow-lantern'].count === 1 &&
+      st.saved.epicLimitUntil > Date.now() + 23 * 3_600_000 && st.first === 1 && st.second === 1 &&
+      s.claimed['epic:hollow-lantern']?.how === 'claimed' && s.epicLimitUntil === undefined,
   },
   // IndieGala's daily wheel: one spin, confirmed by the reloaded page, never in the claim history.
   // A second check on the same day doesn't open it again.
@@ -162,7 +203,8 @@ const scenarios = {
     stores: ['indiegala'],
     settings: { autoClaim: false, indiegalaWheel: true },
     async routes(ctx, st) { st.loggedOut = true; await wheelRoutes(ctx, st); },
-    expect: (s, st) => !st.spins && s.storeStatus.indiegala?.status === 'notLoggedIn',
+    // A slow page looks the same: the store itself isn't marked as logged out.
+    expect: (s, st) => !st.spins && s.wheel?.status === 'notLoggedIn' && s.storeStatus.indiegala?.status === 'ok',
   },
   // STOVE is list-only: one search without cookies, and no tab.
   stove: {
@@ -745,7 +787,7 @@ async function itchRoutes(ctx, st, o = {}) {
   st.end = new Date(Date.now() + 5 * 86_400_000).toISOString().replace(/\.\d+Z$/, 'Z');
   st.owned = !!o.owned;
   const game = 'https://paper-owl.itch.io/lantern-bay';
-  const data = `<script>init({"id":101,"min_price":499,"actual_price":${o.price ?? 0}});</script>`;
+  const data = () => `<script>init({"id":101,"min_price":499,"actual_price":${o.price ?? 0}});</script>`;
   const panel = o.loggedOut ? '<div class="user_panel_widget"><a href="https://itch.io/login">Log in</a></div>' : '';
   const buy = `<a href="${game}/purchase" class="button buy_btn">Download or claim</a>`;
   await ctx.route(/itch\.(io|zone)/, async (route) => {
@@ -754,21 +796,22 @@ async function itchRoutes(ctx, st, o = {}) {
     if (u.host === 'itch.io' && u.pathname === '/sales') {
       if (u.searchParams.has('page')) return route.fulfill(html('<p>No more</p>'));
       return route.fulfill(html(`<div data-game_id="101" class="game_cell"><a class="title game_link" href="${game}">Lantern Bay</a>
-        <a class="price_tag meta_tag sale" title="Pay $0 or more for this game" href="/s/9001/winter-sale"><div class="price_value">$0</div><div class="sale_tag">-100%</div></a></div>`));
+        <a class="price_tag meta_tag sale" title="Pay $0 or more for this game" href="/s/${o.sale || 9001}/winter-sale"><div class="price_value">$0</div><div class="sale_tag">-100%</div></a></div>`));
     }
-    if (u.host === 'itch.io' && u.pathname === '/s/9001/winter-sale') {
+    if (u.host === 'itch.io' && /^\/s\/\d+\/winter-sale$/.test(u.pathname)) {
       return route.fulfill(html(`<h1 class="promotion_title">Winter</h1><span class="percent_off">100%</span><span class="promotion_dates">ends <abbr>${st.end}</abbr></span>`));
     }
     if (u.host !== 'paper-owl.itch.io') return route.fulfill({ status: 404, body: '' });
+    if (u.pathname === '/lantern-bay' && o.broken) return route.fulfill({ ...html('<h1>Too many requests</h1>'), status: 429 });
     if (u.pathname === '/lantern-bay') {
       const banner = st.owned ? '<div class="purchase_banner">You own this game <span class="ownership_reason">Claimed</span></div>' : '';
-      return route.fulfill(html(`${panel}${banner}<h1>Lantern Bay</h1>${buy}${data}`));
+      return route.fulfill(html(`${panel}${banner}<h1>Lantern Bay</h1>${buy}${data()}`));
     }
     if (u.pathname === '/lantern-bay/purchase') {
       if (req.method() === 'POST') { st.paid = true; return route.fulfill(html('PAID')); }
       return route.fulfill(html(`<form class="buy_form" method="post" action="${game}/purchase" data-opts='{"logged_in":${!o.loggedOut}}'>
         <a href="" class="direct_download_btn" onclick="event.preventDefault();location.href='${game}/download/key123'">No thanks, just take me to the downloads</a>
-        <input name="price" type="text" value="${o.box || '$0.00'}"><button type="button">$1.00</button><input type="email" name="email"><button type="submit">Pay with PayPal</button></form>${data}`));
+        <input name="price" type="text" value="${o.box || '$0.00'}"><button type="button">$1.00</button><input type="email" name="email"><button type="submit">Pay with PayPal</button></form>${data()}`));
     }
     if (u.pathname === '/lantern-bay/claim-key') {
       st.claims = (st.claims || 0) + 1;
@@ -813,7 +856,7 @@ const bannerOk = (s, st) =>
   st.attnShown === true && !/^⚠/.test(st.titleAfter || '') &&
   s.log.filter((l) => /needs you: captcha/.test(l.msg)).length === 1 && s.log.some((l) => /thanks, carrying on/.test(l.msg));
 
-async function epicRoutes(ctx, st, { paid, base, limit, flip, ja, neverOwned, region, cloudflare, frameCaptcha }) {
+async function epicRoutes(ctx, st, { paid, base, limit = false, flip, ja, neverOwned, region, cloudflare, frameCaptcha }) {
   st.owned = false;
   if (frameCaptcha) await ctx.route(/hcaptcha\.com/, (r) => r.fulfill(html('captcha')));
   await ctx.route(/epicgames\.com/, async (route) => {
@@ -882,7 +925,7 @@ async function epicRoutes(ctx, st, { paid, base, limit, flip, ja, neverOwned, re
       const body = ja
         // Japanese account. Paid: the order button still says "add to library", so only the total can tell.
         ? `<h2>購入手続き</h2><div class="order-summary"><span>合計</span><span>${paid ? '¥2,050' : '無料'}</span></div><button id="po">ライブラリに追加</button>`
-        : limit
+        : limit && !st.limitOver
         ? `<h2>Checkout</h2><p>You are currently unable to download any more free games at this time. Please try again later.</p>`
         : base
         ? `<h2>Checkout</h2><div class="payment-alert--ERROR">You must own the base game to purchase this add-on.</div><button id="po" disabled>Place Order</button>`

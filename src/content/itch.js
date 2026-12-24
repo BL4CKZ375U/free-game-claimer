@@ -41,8 +41,9 @@ FGC.run(async (task) => {
     const buyLink = () => /** @type {HTMLAnchorElement | null} */ (document.querySelector('a.buy_btn[href$="/purchase"]'));
     await waitFor(() => owned() || buyLink(), { timeout: 20000 });
     if (owned()) return { status: 'owned' };
-    if (!buyLink()) return { status: 'unavailable', message: 'No free offer on the game page (it may have ended)' };
     const p = prices();
+    // "Unavailable" is final for this sale, so only a page that is surely the game's may say it.
+    if (!buyLink()) return p ? { status: 'unavailable', message: 'No free offer on the game page (it may have ended)' } : { status: 'error', message: 'The game page did not load' };
     if (p && p[1] !== 0) return notFree();
     location.href = `${location.origin}${GAME}/purchase`;
     return null; // this script runs again on the next page

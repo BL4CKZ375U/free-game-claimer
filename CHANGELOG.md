@@ -7,6 +7,14 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.1.0-rc.5] — 2026-12-24
+### Fixed
+- An itch.io game whose earlier sale had ended was never claimed in a later sale. A game page that didn't load no longer counts as "not available".
+- A daily or weekly check that was due while the browser was closed could be lost.
+- IndieGala's wheel: a slow page no longer marks IndieGala as logged out.
+- The pause after Epic's "no more free games" ends as soon as a claim works again.
+- An itch.io game listed by both itch.io and Other stores is shown once. itch.io games that failed before are tried after the others.
+
 ## [2.1.0-rc.4] — 2026-12-24
 ### Added
 - **IndieGala's daily Wheel of Fortune**, as an option under IndieGala (off by default, never switched on by the store's own switch): one free spin a day in a background tab, by clicking IndieGala's own button. It counts only once a fresh page shows the wheel as used. The prize is in the notification and the log, not in the claim history.

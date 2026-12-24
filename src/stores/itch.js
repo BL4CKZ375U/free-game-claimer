@@ -138,7 +138,8 @@ export async function discoverItch(settings, known = []) {
   }
 
   const sales = new Map(); // sale page -> what it says
-  for (const k of known) if (k.saleUrl && k.endDate) sales.set(k.saleUrl, { rate: 100, endDate: k.endDate, game: null });
+  // An end date that has passed is looked up again: the sale may have been extended.
+  for (const k of known) if (k.saleUrl && Date.parse(k.endDate) > Date.now()) sales.set(k.saleUrl, { rate: 100, endDate: k.endDate, game: null });
   let lookups = 0;
   for (const { saleUrl } of items.values()) {
     if (sales.has(saleUrl)) continue;

@@ -51,7 +51,7 @@ Every other background request is made **without cookies** (`credentials: 'omit'
 
 To claim a game, the page script in the claim tab reads what a normal click would use:
 * **Steam:** the CSRF `sessionid`, from the page's own free-license form or the `sessionid` cookie. It's sent back only to `store.steampowered.com` in the same request the page's own button makes.
-* **IndieGala:** the CSRF token, sent only to `indiegala.com` in the page's own "add to library" request.
+* **IndieGala:** the CSRF token, sent only to `indiegala.com` in the page's own "add to library" request. The daily wheel (off unless you switch it on) opens IndieGala's showcase page in a tab of its own and clicks the wheel's button; the script reads only whether you're logged in, whether the wheel is ready, and the prize's name.
 * **Prime Gaming:** game codes shown after claiming. They're saved only to local storage, shown in the popup, and (if you enable it) typed into GOG's redeem page.
 
 These values never leave the store they came from.

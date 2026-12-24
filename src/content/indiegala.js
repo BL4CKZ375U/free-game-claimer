@@ -83,6 +83,7 @@ FGC.run(async (task) => {
     await waitFor(menu, { timeout: 10000 });
     if (!menu()) return { status: 'unavailable', message: 'No wheel on the page' };
     // "Congrats!" shows even when the spin failed, so only the menu of a fresh page counts.
+    await waitFor(ready, { timeout: 5000 }); // in case the link is added a little later
     if (spun !== null) return ready() ? { status: 'error', message: 'IndieGala did not confirm the spin' } : { status: 'claimed', prize: spun };
     if (!ready()) return { status: 'owned' };
     const button = () => /** @type {HTMLElement | null} */ (document.querySelector('.fortune-wheel-outer button'));

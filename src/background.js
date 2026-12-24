@@ -24,19 +24,13 @@ import { storedText, storeName, storeShort, t, tn } from './shared/i18n.js';
 import { discover } from './stores.js';
 import { verifySteam, verifyGogGiveaway } from './stores/verify.js';
 import { api, local, session, getAll, patch, log, updateStoreStatus, mergeSettings } from './background/storage.js';
+import { missedCheck, plannedTime } from './background/schedule.js';
 import { keepAlive, sleepAwake, pending, lookupTask, focusTab, closeClaimWindow, runTask } from './background/tabs.js';
 
 const ALARM_PERIODIC = 'fgc-check';
 const ALARM_SOON = 'fgc-soon';
 
 /* -------------------------------------------------------------- schedule */
-
-function nextDailyTime(hour) {
-  const d = new Date();
-  d.setHours(hour, 0, 0, 0);
-  if (d.getTime() <= Date.now() + 60_000) d.setDate(d.getDate() + 1);
-  return d.getTime();
-}
 
 async function setupAlarm(settings, { reset = false } = {}) {
   const minutes = INTERVALS[settings.interval]?.minutes || 0;
@@ -46,18 +40,18 @@ async function setupAlarm(settings, { reset = false } = {}) {
     return;
   }
   if (settings.interval === 'weekly') {
-    const at = new Date(nextDailyTime(Number(settings.dailyHour) || 0));
-    at.setDate(at.getDate() + ((settings.weeklyDay - at.getDay() + 7) % 7));
-    // Set again also when summer time moved the hour.
-    if (existing && existing.periodInMinutes === minutes && Math.abs(existing.scheduledTime - at.getTime()) < 60_000 && !reset) return;
-    await api.alarms.create(ALARM_PERIODIC, { when: at.getTime(), periodInMinutes: minutes });
+    // The hour is compared too: summer time moves it. One that's due or overdue is left to fire.
+    const at = existing && new Date(existing.scheduledTime);
+    const same = at && at.getDay() === settings.weeklyDay && at.getHours() === settings.dailyHour;
+    if (existing && existing.periodInMinutes === minutes && same && !reset) return;
+    await api.alarms.create(ALARM_PERIODIC, { when: plannedTime(settings), periodInMinutes: minutes });
     return;
   }
   if (settings.interval === 'daily') {
     const hour = Number(settings.dailyHour) || 0;
     const sameHour = existing && new Date(existing.scheduledTime).getHours() === hour;
     if (existing && existing.periodInMinutes === 1440 && sameHour && !reset) return;
-    await api.alarms.create(ALARM_PERIODIC, { when: nextDailyTime(hour), periodInMinutes: 1440 });
+    await api.alarms.create(ALARM_PERIODIC, { when: plannedTime(settings), periodInMinutes: 1440 });
     return;
   }
   if (existing && existing.periodInMinutes === minutes && !reset) return;
@@ -84,9 +78,8 @@ api.runtime.onStartup.addListener(async () => {
   await setupAlarm(settings);
   // A check that was due while the browser was closed is made up for, also with "at browser
   // start" off (Firefox forgets alarms, and a weekly one would be a week late).
-  const { lastRun } = await local.get('lastRun');
-  const period = (INTERVALS[settings.interval]?.minutes || 0) * 60_000;
-  const missed = period > 0 && lastRun?.at > 0 && Date.now() - lastRun.at > period;
+  const { lastFull } = await local.get('lastFull');
+  const missed = missedCheck(settings, lastFull);
   if (settings.interval !== 'manual' && (settings.runOnStartup || settings.interval === 'startup' || missed)) await runSoon(1);
 });
 
@@ -268,6 +261,7 @@ async function handlePopupMessage(msg) {
       return answerRateAsk(msg.answer);
     case 'fgc:resetHistory':
       await patch({ claimed: {}, attempts: {}, storeStatus: {}, log: [], seen: {} });
+      await local.remove('epicLimitUntil');
       updateBadge();
       return { ok: true };
     case 'fgc:refreshBadge':
@@ -351,6 +345,7 @@ function runAll(trigger, { force = false, only = null } = {}) {
     const { settings, games: lists } = await getAll();
     const ctx = { force, claimed: [], newItems: [], lastEpicClaimAt: 0, lastFabClaimAt: 0, lastItchClaimAt: 0, itchTabs: 0 };
     await setRunning(t('checkingStores'));
+    if (!only) await patch({ lastFull: Date.now() });
     await log(only ? `Checking ${only.map((s) => STORES[s].name).join(', ')} again (you logged in)` : `Check started (${trigger === 'manual' ? 'manual' : 'scheduled'})`);
 
     // Look up every store's list at once: these are background requests to different
@@ -559,6 +554,12 @@ async function processStore(store, settings, ctx) {
     items = items.concat(previousScanned);
   }
 
+  // The same game from GamerPower and from itch.io's own list: once is enough.
+  if (store === 'other' && settings.stores.itch) {
+    const own = new Set([...(state.games.itch || []), ...Object.values(state.claimed).filter((c) => c.store === 'itch')].map((i) => slugify(i.title)));
+    items = items.filter((i) => !(/itch\.io/.test(i.note) && own.has(slugify(i.title))));
+  }
+
   // When each item was first seen, for "New" tags and notifications.
   const { seen = {} } = await local.get('seen');
   const firstRun = Object.keys(seen).length === 0;
@@ -577,6 +578,14 @@ async function processStore(store, settings, ctx) {
     if (key.startsWith(`${store}:`) && !current.has(key) && Date.now() - at > SEEN_KEEP_MS) delete seen[key];
   }
   await patch({ seen });
+
+  // "Ended" or "not free" was about an earlier sale of the same itch.io game: try the new one.
+  const { attempts } = await getAll();
+  const oldSale = items.filter((i) => i.saleId && attempts[i.key]?.saleId && attempts[i.key].saleId !== i.saleId);
+  if (oldSale.length) {
+    for (const i of oldSale) delete attempts[i.key];
+    await patch({ attempts });
+  }
 
   const list = await writeStoreList(store, items);
   ctx.listed?.add(store);
@@ -600,7 +609,9 @@ async function processStore(store, settings, ctx) {
     }
   }
 
-  for (const item of list) {
+  // itch.io lists more than one check claims: games that failed before go last, or they could take every turn.
+  const failed = (i) => (store === 'itch' && state.attempts[i.key] ? 1 : 0);
+  for (const item of [...list].sort((a, b) => failed(a) - failed(b))) {
     const fresh = await getAll();
     if (item.status !== 'available' || fresh.claimed[item.key] || fresh.ignored[item.key]) continue;
     if (!canTryAgain(fresh.attempts[item.key])) continue;
@@ -737,6 +748,7 @@ async function claimItem(item) {
 
   // More tries only make it worse; "Claim now" still works.
   if (r.status === 'limited') await patch({ epicLimitUntil: Date.now() + EPIC_LIMIT_MS });
+  else if (r.status === 'claimed' && item.store === 'epic') await local.remove('epicLimitUntil');
 
   switch (r.status) {
     case 'claimed':
@@ -784,6 +796,8 @@ async function claimItem(item) {
       await log(`[${item.store}] failed "${item.title}": ${r.message || r.status}`, 'error');
     }
   }
+  // Which sale it was about: a later sale of the same itch.io game starts afresh (see processStore).
+  if (item.saleId && attempts[item.key]) attempts[item.key].saleId = item.saleId;
   await patch({ claimed, attempts });
   return r;
 }
@@ -865,8 +879,10 @@ async function spinWheel(settings) {
   // Not the home page: its newsletter form has a captcha that could look like a security check.
   const r = await runTask({ store: 'indiegala', mode: 'wheel', url: 'https://www.indiegala.com/showcase' }, { timeout: 90_000 });
   if (r.status === 'notLoggedIn') {
-    await next(6, r.status);
-    return markLoggedOut('indiegala', r.message);
+    // Not taken as the store's login state: a slow page looks the same, and freebies check it themselves.
+    await next(1, r.status);
+    await log("[indiegala] wheel: the page didn't show you as logged in", 'error');
+    return;
   }
   if (r.status === 'claimed') {
     await next(20, r.status);
