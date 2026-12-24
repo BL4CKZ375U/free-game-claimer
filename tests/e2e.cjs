@@ -376,6 +376,14 @@ const scenarios = {
     expect: (s, st) => bannerOk(s, st) && st.bannerGone === true,
   },
 
+  // Both in one claim: the second check asks for the user again.
+  epictwochecks: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, cloudflare: true, frameCaptcha: 19_000 }); },
+    expect: (s) => s.claimed['epic:hollow-lantern']?.how === 'claimed' && ['needs you: captcha', 'thanks, carrying on'].every((t) => s.log.filter((l) => l.msg.includes(t)).length === 2),
+  },
+
   fabrotation: {
     stores: ['fab'],
     async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, pricedData: true }); },
