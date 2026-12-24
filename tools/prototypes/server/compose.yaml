@@ -1,0 +1,41 @@
+# PROTOTYPE, not published and not yet run. Read README.md first.
+name: fgc-server-prototype
+
+services:
+  browser:
+    build: .
+    container_name: fgc-server-prototype
+    # Fixed, because Chromium's profile lock contains the host name.
+    hostname: fgc
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s # time for Chromium to save its logins
+    environment:
+      # No default: Compose refuses to start until .env sets it.
+      VNC_PASSWORD: ${VNC_PASSWORD:?Set VNC_PASSWORD in .env first, see README.md}
+      TZ: ${TZ:-Etc/UTC}
+    ports:
+      # This computer only. Don't change it to 0.0.0.0: whoever opens this page controls a
+      # browser that is logged in to your stores. For another device, use an SSH tunnel.
+      - "127.0.0.1:6080:6080"
+    volumes:
+      - profile:/data
+      - type: bind
+        source: ${FGC_EXTENSION:-../../../dist/chrome}
+        target: /extension # a fixed path keeps the extension's ID, and so its saved data
+        read_only: true
+        bind:
+          create_host_path: false
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+      # Docker's own default profile plus the four calls Chromium's sandbox needs.
+      # Made by make-seccomp.mjs. Without the file, the container doesn't start.
+      - seccomp=./seccomp.json
+    shm_size: 1gb # Docker's 64 MB default crashes Chromium tabs
+    mem_limit: 2g
+    pids_limit: 1000
+
+volumes:
+  # Your store logins live here, unencrypted. Treat it like a password.
+  profile:
