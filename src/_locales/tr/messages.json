@@ -587,6 +587,18 @@
   "noteSteam": {
     "message": "Steam sözleşmesi otomatik araçları yasaklar ve Valve bu nedenle hesapları kısıtlayabilir veya kapatabilir. Riski size aittir"
   },
+  "riskTitle": {
+    "message": "$1 açılsın mı?"
+  },
+  "riskSteam": {
+    "message": "Steam sözleşmesi bunun gibi otomatik araçları yasaklar. Valve bu nedenle hesabınızı önceden haber vermeden kısıtlayabilir veya kapatabilir ve oyunlarınıza erişiminizi kaybedebilirsiniz."
+  },
+  "cancel": {
+    "message": "İptal"
+  },
+  "allowAnyway": {
+    "message": "Yine de izin ver"
+  },
   "noteFab": {
     "message": "Deneysel · Epic girişinizi kullanır"
   },

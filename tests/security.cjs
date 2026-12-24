@@ -85,10 +85,10 @@ const check = (name, ok, detail = '') => {
   check('Page scripts cannot read session storage (task data)', replies.storage !== undefined && !String(replies.storage).startsWith('readable'), replies.storage);
 
   // 4. The popup's own commands still work, and settings are sanitized.
-  const saved = await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fgc:saveSettings', settings: { interval: 'bogus', dailyHour: 99, tabMode: 'evil', evilKey: 'x', stores: { epic: 'yes', steam: false } } }));
+  const saved = await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fgc:saveSettings', settings: { interval: 'bogus', dailyHour: 99, tabMode: 'evil', evilKey: 'x', stores: { epic: 'yes', steam: true } } }));
   const s = (await sw.evaluate(() => chrome.storage.local.get('settings'))).settings;
   check('Popup can save settings', saved?.ok === true);
-  check('Saved settings are sanitized', s.interval === '6h' && s.dailyHour === 23 && s.tabMode === 'tab' && !('evilKey' in s) && s.stores.epic === true && s.stores.steam === false, JSON.stringify({ i: s.interval, h: s.dailyHour, t: s.tabMode, e: s.stores.epic }));
+  check('Saved settings are sanitized', s.interval === '6h' && s.dailyHour === 23 && s.tabMode === 'tab' && !('evilKey' in s) && s.stores.epic === true && s.stores.steam === true, JSON.stringify({ i: s.interval, h: s.dailyHour, t: s.tabMode, e: s.stores.epic }));
 
   // 5. A stored game with a foreign link is never opened or scripted.
   await sw.evaluate(async () => {

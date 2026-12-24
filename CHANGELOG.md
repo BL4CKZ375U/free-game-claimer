@@ -7,6 +7,13 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.1.0-rc.3] — 2026-12-24
+### Added
+- The Steam warning dialog from 2.0.2-rc.6, in all 13 languages.
+
+### Changed
+- Steam is off by default on new installs, and settings changed during a check are saved (both from 2.0.2-rc.6).
+
 ## [2.1.0-rc.2] — 2026-12-24
 ### Added
 - The Steam warning from 2.0.2-rc.5, in all 13 languages.
@@ -25,6 +32,14 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ### Changed
 - The status line shows the time of the next check ("next 18:30") when it's an hour or more away, instead of the hours left.
+
+## [2.0.2-rc.6] — 2026-12-24
+### Changed
+- **Steam is off by default on new installs**, because its agreement bans automated tools. Existing users keep the setting they have.
+- Switching Steam on first shows a warning that Valve can restrict or close the account, with **Cancel** and a red **Allow anyway**.
+
+### Fixed
+- Settings changed while a check was running weren't saved.
 
 ## [2.0.2-rc.5] — 2026-12-24
 ### Added

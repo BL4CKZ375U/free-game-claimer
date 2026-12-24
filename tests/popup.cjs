@@ -28,6 +28,8 @@ const check = (name, ok, detail = '') => {
     if (settings) break;
     await new Promise((r) => setTimeout(r, 200));
   }
+  const fresh = await sw.evaluate(async () => (await chrome.storage.local.get('settings')).settings.stores);
+  check('A new install starts with Epic only', Object.keys(fresh).filter((k) => fresh[k]).join() === 'epic', JSON.stringify(fresh));
   await sw.evaluate(async () => {
     await chrome.alarms.clearAll();
     const { settings } = await chrome.storage.local.get('settings');
@@ -87,6 +89,31 @@ const check = (name, ok, detail = '') => {
 
   const steamRow = await page.locator('#settingsRoot .store-block > label.row', { hasText: 'Steam' }).first().textContent();
   check('Settings warn about Steam and automation', /bans automated tools/.test(steamRow) && /own risk/.test(steamRow), steamRow.trim().slice(0, 60));
+
+  // Switching Steam on needs a yes to its warning; switching it off doesn't.
+  const steamSwitch = page.locator('#settingsRoot .store-block > label.row', { hasText: 'Steam' }).first().locator('input.switch');
+  const steamOn = () => sw.evaluate(async () => (await chrome.storage.local.get('settings')).settings.stores.steam);
+  const risk = page.locator('dialog.risk');
+  await steamSwitch.click();
+  await page.waitForTimeout(400);
+  check('Steam switches off without a question, also during a check', (await steamOn()) === false && (await risk.count()) === 0);
+  await steamSwitch.click();
+  await risk.waitFor();
+  const focused = await page.evaluate(() => document.activeElement?.textContent);
+  check('Switching Steam on warns first', /restrict or close your account/.test(await risk.textContent()) && (await steamOn()) === false && focused === 'Cancel', `focus: ${focused}`);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
+  check('Esc leaves Steam off', (await steamOn()) === false && (await risk.count()) === 0 && !(await steamSwitch.isChecked()));
+  await steamSwitch.click();
+  await risk.getByText('Cancel').click();
+  await page.waitForTimeout(400);
+  check('Cancel leaves Steam off', (await steamOn()) === false && !(await steamSwitch.isChecked()));
+  await steamSwitch.click();
+  await risk.waitFor();
+  if (process.env.FGC_SHOTS) await page.screenshot({ path: path.join(process.env.FGC_SHOTS, 'risk.png') });
+  await risk.locator('.risk-allow').click();
+  await page.waitForTimeout(400);
+  check('"Allow anyway" switches Steam on', (await steamOn()) === true && (await steamSwitch.isChecked()));
 
   // With every switched-on store allowed, Settings shows no stray text (rc.15 showed "null").
   await sw.evaluate(async () => {

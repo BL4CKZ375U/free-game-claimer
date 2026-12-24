@@ -587,6 +587,18 @@
   "noteSteam": {
     "message": "Il contratto di Steam vieta gli strumenti automatici e Valve può limitare o chiudere gli account per questo motivo. Usalo a tuo rischio"
   },
+  "riskTitle": {
+    "message": "Attivare $1?"
+  },
+  "riskSteam": {
+    "message": "Il contratto di Steam vieta gli strumenti automatici come questo. Valve può limitare o chiudere il tuo account senza preavviso e potresti perdere l'accesso ai tuoi giochi."
+  },
+  "cancel": {
+    "message": "Annulla"
+  },
+  "allowAnyway": {
+    "message": "Consenti comunque"
+  },
   "noteFab": {
     "message": "Sperimentale · usa il tuo accesso a Epic"
   },

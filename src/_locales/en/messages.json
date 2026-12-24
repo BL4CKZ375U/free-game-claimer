@@ -665,6 +665,20 @@
   "noteSteam": {
     "message": "Steam's agreement bans automated tools, and Valve can restrict or close accounts for it. Use at your own risk"
   },
+  "riskTitle": {
+    "message": "Turn on $1?",
+    "description": "Title of a warning dialog. $1 is the store"
+  },
+  "riskSteam": {
+    "message": "Steam's agreement forbids automated tools like this one. Valve can restrict or close your account for it without notice, and you could lose access to your games."
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "allowAnyway": {
+    "message": "Allow anyway",
+    "description": "Red button that switches the store on despite the warning"
+  },
   "noteFab": {
     "message": "Experimental · uses your Epic login"
   },

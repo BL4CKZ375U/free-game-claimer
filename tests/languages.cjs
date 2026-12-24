@@ -95,6 +95,18 @@ async function testLanguage(lang) {
       check(`${lang}: everything fits on "${tab}"`, !wide.length, wide.slice(0, 4).join(' | '));
       if (process.env.FGC_SHOTS) await page.screenshot({ path: path.join(process.env.FGC_SHOTS, `${lang}-${tab}.png`), fullPage: true });
     }
+    // The warning before Steam is switched on (it's on in the sample data: off first).
+    const steam = page.locator('#settingsRoot .store-block > label.row', { hasText: own.noteSteam.message }).locator('input.switch');
+    await steam.click();
+    await page.waitForTimeout(400);
+    await steam.click();
+    const risk = page.locator('dialog.risk');
+    await risk.waitFor();
+    const parts = await risk.evaluate((d) => [...d.querySelectorAll('h2, p, button')].map((n) => n.textContent));
+    const want = [own.riskTitle.message.replace('$1', 'Steam'), own.riskSteam.message, own.cancel.message, own.allowAnyway.message];
+    const fits = await risk.evaluate((d) => d.getBoundingClientRect().left >= 0 && d.getBoundingClientRect().right <= innerWidth && d.scrollWidth <= d.clientWidth);
+    check(`${lang}: the Steam warning`, parts.join('|') === want.join('|') && fits, fits ? parts[0] : 'too wide');
+    if (process.env.FGC_SHOTS) await page.screenshot({ path: path.join(process.env.FGC_SHOTS, `${lang}-risk.png`) });
     check(`${lang}: no errors`, !errors.length, errors.join(' | '));
   } finally {
     await ctx.close();

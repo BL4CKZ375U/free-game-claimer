@@ -21,10 +21,10 @@ What's left to do, so the owner and contributors can follow along. Finished work
 ## Future features (not scheduled yet)
 
 ### New stores
-- [ ] Later: Humble Bundle. Its robots.txt forbids automated tools, so at most list its giveaways from another source ([research](research/humble-bundle.md))
+- [ ] Later: Humble Bundle. Its robots.txt forbids automated tools and there's no list of giveaways; list them from another source. If claiming is ever built: off by default, behind the red "Allow anyway" warning Steam has ([research](research/humble-bundle.md))
 - [x] itch.io: list and claim paid games that are 100% off (2.1.0). Add it to the store listing and its translations before releasing
 - [ ] STOVE: list its limited-time free games, then claim them once the checkout is checked with an account ([research](research/stove.md))
-- [ ] Later: Meta Quest. Meta's terms forbid automated access, and there's no public list of offers ([research](research/meta-quest.md))
+- [ ] Later: Meta Quest. Meta's terms forbid automated access (accounts can be disabled) and there's no public list of offers; list them from another source. If claiming is ever built: off by default, behind the same warning ([research](research/meta-quest.md))
 
 ### Seen in a similar extension, missing here
 From the competitor research in December 2026 (ideas only; their code is GPL and isn't copied).

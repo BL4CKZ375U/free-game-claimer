@@ -587,6 +587,18 @@
   "noteSteam": {
     "message": "L'accord de souscription Steam interdit les outils automatisés, et Valve peut restreindre ou fermer des comptes pour cette raison. À utiliser à vos risques"
   },
+  "riskTitle": {
+    "message": "Activer $1 ?"
+  },
+  "riskSteam": {
+    "message": "L'accord de souscription Steam interdit les outils automatisés comme celui-ci. Valve peut restreindre ou fermer votre compte sans préavis, et vous pourriez perdre l'accès à vos jeux."
+  },
+  "cancel": {
+    "message": "Annuler"
+  },
+  "allowAnyway": {
+    "message": "Autoriser quand même"
+  },
   "noteFab": {
     "message": "Expérimental · utilise votre connexion Epic"
   },

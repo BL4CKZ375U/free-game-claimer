@@ -587,6 +587,18 @@
   "noteSteam": {
     "message": "El acuerdo de Steam prohíbe las herramientas automatizadas, y Valve puede restringir o cerrar cuentas por ello. Úsalo bajo tu propia responsabilidad"
   },
+  "riskTitle": {
+    "message": "¿Activar $1?"
+  },
+  "riskSteam": {
+    "message": "El acuerdo de Steam prohíbe las herramientas automatizadas como esta. Valve puede restringir o cerrar tu cuenta por ello sin previo aviso, y podrías perder el acceso a tus juegos."
+  },
+  "cancel": {
+    "message": "Cancelar"
+  },
+  "allowAnyway": {
+    "message": "Permitir de todos modos"
+  },
   "noteFab": {
     "message": "Experimental · usa tu sesión de Epic"
   },

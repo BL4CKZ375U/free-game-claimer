@@ -575,6 +575,18 @@
   "noteSteam": {
     "message": "Steam 协议禁止使用自动化工具，Valve 可能因此限制或关闭帐户。使用风险自负"
   },
+  "riskTitle": {
+    "message": "要开启 $1 吗？"
+  },
+  "riskSteam": {
+    "message": "Steam 协议禁止使用此类自动化工具。Valve 可能会在不事先通知的情况下限制或关闭你的帐户，你可能会无法再访问自己的游戏。"
+  },
+  "cancel": {
+    "message": "取消"
+  },
+  "allowAnyway": {
+    "message": "仍然允许"
+  },
   "noteFab": {
     "message": "实验性功能 · 使用你的 Epic 登录"
   },

@@ -21,7 +21,8 @@ Checked on 2026-12-24, without an account. **SEEN** means seen on a public page.
 
 - **SEEN** [meta.com/experiences](https://www.meta.com/experiences/) answers a plain request, but its HTML holds **no apps and no prices**. Scripts load them afterwards from Meta's internal requests, which aren't documented. We didn't try to call those.
 - **SEEN** One app page does have JSON-LD with `"price": 0`, title and image. It has **no original price and no end date**.
-- So an always-free app and a temporarily free one look the same. Example: ["Bull hit: all FREE for limited time!"](https://www.meta.com/en-gb/experiences/bull-hit-all-free-for-limited-time/9638789212799032/) says so only in its *title*, which the developer writes. It can't be trusted as a sign of a sale.
+- So in that data an always-free app and a temporarily free one look the same. **The page as shown in a browser can tell them apart** (checked once on 2026-12-24, signed out, at the owner's request): [Sharknado VR](https://www.meta.com/en-gb/experiences/pcvr/sharknado-vr/2065958466801059/), a PC VR (Rift) app, showed **Get** next to a crossed-out $1.99. No end date was found. So one known page could be checked for a sale, but finding such pages still needs a list.
+- Example of an unclear one: ["Bull hit: all FREE for limited time!"](https://www.meta.com/en-gb/experiences/bull-hit-all-free-for-limited-time/9638789212799032/) says so only in its *title*, which the developer writes. It can't be trusted as a sign of a sale.
 - To know that a price dropped, we'd have to store the prices of many app pages and compare them. That is exactly the automated collection Meta forbids.
 
 There is **no prototype**, because discovery doesn't work without a login or internal requests.

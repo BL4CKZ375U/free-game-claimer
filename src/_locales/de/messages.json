@@ -587,6 +587,18 @@
   "noteSteam": {
     "message": "Die Steam-Nutzungsvereinbarung verbietet automatisierte Tools, und Valve kann Konten deswegen einschränken oder schließen. Nutzung auf eigenes Risiko"
   },
+  "riskTitle": {
+    "message": "$1 einschalten?"
+  },
+  "riskSteam": {
+    "message": "Die Steam-Nutzungsvereinbarung verbietet automatisierte Tools wie dieses. Valve kann dein Konto deswegen ohne Vorwarnung einschränken oder schließen, und du könntest den Zugriff auf deine Spiele verlieren."
+  },
+  "cancel": {
+    "message": "Abbrechen"
+  },
+  "allowAnyway": {
+    "message": "Trotzdem erlauben"
+  },
   "noteFab": {
     "message": "Experimentell · nutzt deine Epic-Anmeldung"
   },
