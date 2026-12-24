@@ -9,6 +9,8 @@ import {
   EPIC_PAUSE_MS,
   FAB_PAUSE_MS,
   PRIME_DESTINATIONS,
+  RATE_SNOOZE_MS,
+  RATE_MAX_ASKS,
   originsFor,
   isStoreUrl,
   safeRedeemUrl,
@@ -244,6 +246,8 @@ async function handlePopupMessage(msg) {
       return { ok: true };
     case 'fgc:autoClaimAnswer':
       return answerAutoClaimAsk(msg.answer);
+    case 'fgc:rateAnswer':
+      return answerRateAsk(msg.answer);
     case 'fgc:resetHistory':
       await patch({ claimed: {}, attempts: {}, storeStatus: {}, log: [], seen: {} });
       updateBadge();
@@ -441,6 +445,16 @@ async function answerAutoClaimAsk(answer) {
   } else {
     return { ok: false };
   }
+  return { ok: true };
+}
+
+/** The popup's "rate us" card: only "Not now" lets it ask again, and only once more. */
+async function answerRateAsk(answer) {
+  if (!['rate', 'later', 'never'].includes(answer)) return { ok: false };
+  const { rateAsk: ask = {} } = await local.get('rateAsk');
+  const asked = (ask.asked || 0) + 1;
+  const again = answer === 'later' && asked < RATE_MAX_ASKS;
+  await patch({ rateAsk: again ? { asked, snoozedUntil: Date.now() + RATE_SNOOZE_MS } : { asked, never: true } });
   return { ok: true };
 }
 

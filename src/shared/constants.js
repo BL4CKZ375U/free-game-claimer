@@ -167,6 +167,19 @@ export const FAB_PAUSE_MS = [10_000, 25_000];
 // Items first seen within this window get a "New" tag.
 export const NEW_TAG_MS = 24 * 60 * 60 * 1000;
 
+// "Rate us" card in the popup: only after this many games claimed by the extension, and this
+// long after the first of them. "Not now" waits, and it asks at most this many times.
+export const RATE_MIN_CLAIMS = 5;
+export const RATE_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
+export const RATE_SNOOZE_MS = 60 * 24 * 60 * 60 * 1000;
+export const RATE_MAX_ASKS = 2;
+// Each browser store's review page for this extension. Empty until the store has approved
+// it: while a browser's link is empty, the card never shows there.
+export const REVIEW_URLS = {
+  chrome: '', // https://chromewebstore.google.com/detail/<id>/reviews
+  firefox: '', // https://addons.mozilla.org/firefox/addon/<slug>/reviews/
+};
+
 export const originsFor = (store) => STORES[store]?.origins || [];
 
 /* ------------------------------------------------------------ URL safety */

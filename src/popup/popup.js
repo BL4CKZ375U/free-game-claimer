@@ -8,12 +8,16 @@ import {
   NEW_TAG_MS,
   OTHER_PLATFORMS,
   PRIME_DESTINATIONS,
+  RATE_MAX_ASKS,
+  REVIEW_URLS,
   originsFor,
   safeLink,
   safeImage,
   REPO_URL,
   SITE_URL,
 } from '../shared/constants.js';
+import { IS_FIREFOX } from '../background/storage.js';
+import { rateCardDue } from './rate.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
 const local = /** @type {FgcStorageArea} */ (api.storage.local);
@@ -88,6 +92,7 @@ async function loadState() {
     running: s.running || null,
     autoClaimAsk: s.autoClaimAsk || {},
     whatsNew: s.whatsNew || null,
+    rateAsk: s.rateAsk || {},
     log: s.log || [],
   };
   for (const store of STORE_ORDER) {
@@ -165,6 +170,53 @@ function autoClaimCard() {
       el('button', { class: 'run', text: 'Turn on and claim now', onclick: () => answer('on', 'Automatic claiming is on. You can turn it off in Settings.') }),
       el('button', { class: 'ghost', text: 'Not now', title: 'Ask again in a few days', onclick: () => answer('later', "OK, I'll ask again in a few days. Claim single games with their Claim button.") }),
       el('button', { class: 'link', text: "Don't ask again", onclick: () => answer('never', 'OK, I won\'t ask again. "Claim automatically" is in Settings → Schedule.') })
+    )
+  );
+}
+
+/* ------------------------------------------------------------ rate us */
+
+const REVIEW_URL = IS_FIREFOX ? REVIEW_URLS.firefox : REVIEW_URLS.chrome;
+let rateNote = ''; // what was chosen, shown until the popup closes
+
+/** A store that needs you or had errors, or a claim that failed and isn't done yet. */
+function somethingWrong() {
+  if (missingAccess().length) return true;
+  if (enabledStores().some((s) => ['notLoggedIn', 'noPrime', 'error'].includes(state.storeStatus[s]?.status))) return true;
+  return visibleGames().some((g) => {
+    const a = state.attempts[g.key];
+    // These three are the store's answer, not a failure.
+    return a && !['unavailable', 'external', 'notFree'].includes(a.status) && !state.claimed[g.key] && !state.ignored[g.key];
+  });
+}
+
+/**
+ * Asks for a store review, rarely and only when all is well (see rateCardDue). Everyone
+ * gets the same neutral question and the same link: the stores forbid steering ratings.
+ */
+function rateCard() {
+  if (rateNote) return el('div', { class: 'banner info', role: 'status' }, el('span', { text: rateNote }));
+  const clear = !state.running && !somethingWrong();
+  if (!rateCardDue({ url: REVIEW_URL, claimed: state.claimed, ask: state.rateAsk, clear, now: Date.now() })) return null;
+  const answer = (a, note) => {
+    rateNote = note;
+    send({ type: 'fgc:rateAnswer', answer: a }); // before the new tab, which can close the popup
+    if (a === 'rate') openTab(REVIEW_URL);
+    renderBanners();
+  };
+  const lastAsk = (state.rateAsk.asked || 0) + 1 >= RATE_MAX_ASKS;
+  return el('section', { class: 'ask', role: 'region', 'aria-labelledby': 'rateTitle' },
+    el('h3', { id: 'rateTitle', text: 'Rate Free Game Claimer?' }),
+    el('p', { text: "An honest review helps other people decide whether to use it. This opens the browser store's review page in a new tab." }),
+    el('div', { class: 'ask-actions' },
+      el('button', { class: 'run', text: 'Rate it', onclick: () => answer('rate', 'The review page is open in a new tab.') }),
+      el('button', {
+        class: 'ghost',
+        text: 'Not now',
+        title: lastAsk ? "You won't be asked again" : 'Ask once more in 60 days',
+        onclick: () => answer('later', lastAsk ? "OK, I won't ask again." : "OK, I'll ask once more in 60 days."),
+      }),
+      el('button', { class: 'link', text: "Don't ask again", onclick: () => answer('never', "OK, I won't ask again.") })
     )
   );
 }
@@ -277,6 +329,11 @@ function renderBanners() {
     } else if (st === 'noPrime') {
       box.append(el('div', { class: 'banner' }, el('span', { text: 'Your Amazon account has no Prime membership, so Prime Gaming offers can\'t be claimed.' })));
     }
+  }
+  // Last and least: only when no other card or banner is showing.
+  if (!box.childElementCount) {
+    const rate = rateCard();
+    if (rate) box.append(rate);
   }
 }
 

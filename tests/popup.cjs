@@ -3,6 +3,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
+const { pathToFileURL } = require('url');
 const { ROOT, WORK, launchOptions } = require('./helpers.cjs');
 
 const results = [];
@@ -191,6 +192,115 @@ const check = (name, ok, detail = '') => {
   await page.waitForTimeout(300);
   const reportUrl = (await page.evaluate(() => window.__opened)).join(' ');
   check('"Report a problem" opens the GitHub form with nothing added', reportUrl === 'https://github.com/BL4CKZ375U/free-game-claimer/issues/new?template=problem-report.yml', reportUrl);
+
+  // "Rate us" card. First the decision alone, at its limits.
+  const DAY = 86_400_000;
+  const { rateCardDue } = await import(pathToFileURL(path.join(ext, 'popup', 'rate.js')).href);
+  const now = Date.now();
+  const history = (n, age, how = 'claimed') => Object.fromEntries(Array.from({ length: n }, (_, i) => [`epic:${how}-${i}`, {
+    key: `epic:${how}-${i}`, store: 'epic', title: `${how} ${i}`, how, at: i ? now : now - age, // only the first is old
+  }]));
+  const due = (o = {}) => rateCardDue({ url: 'https://example.com/', claimed: history(5, 7 * DAY), ask: {}, clear: true, now, ...o });
+  check('Rate: due at exactly 5 claims and 7 days', due() === true);
+  check('Rate: not due with 4 claims', !due({ claimed: history(4, 30 * DAY) }));
+  check('Rate: games already owned do not count', !due({ claimed: { ...history(4, 30 * DAY), ...history(9, 30 * DAY, 'owned') } }));
+  check('Rate: an old owned game does not start the 7 days', !due({ claimed: { ...history(5, DAY), ...history(1, 30 * DAY, 'owned') } }));
+  check('Rate: not due 1 ms before 7 days', !due({ claimed: history(5, 7 * DAY - 1) }));
+  check('Rate: not due without a link, or when something else shows', !due({ url: '' }) && !due({ clear: false }));
+  check('Rate: "Not now" ends exactly on time; "never" stays', !due({ ask: { snoozedUntil: now + 1 } }) && due({ ask: { snoozedUntil: now } }) && !due({ ask: { never: true } }));
+
+  // Then the popup itself. Each case starts from a state where the card is due.
+  const rate = page.getByRole('region', { name: 'Rate Free Game Claimer?' });
+  const rateState = async (extra = {}) => {
+    await sw.evaluate(async (s) => {
+      const { settings } = await chrome.storage.local.get('settings');
+      await chrome.storage.local.remove(['whatsNew', 'rateAsk']);
+      await chrome.storage.local.set({ settings: { ...settings, autoClaim: true, welcomeDone: true }, ...s });
+    }, { claimed: history(5, 8 * DAY), games: { epic: [game('rate-me')] }, attempts: {}, ignored: {}, storeStatus: {}, autoClaimAsk: {}, running: null, ...extra });
+    await page.reload();
+    await page.locator('#settingsRoot h2').first().waitFor({ state: 'attached' });
+    await page.evaluate(() => {
+      window.__opened = [];
+      chrome.tabs.create = (o) => { window.__opened.push(o.url); return Promise.resolve({}); }; // no real site in tests
+    });
+  };
+  const rateAsk = async () => (await sw.evaluate(() => chrome.storage.local.get('rateAsk'))).rateAsk;
+
+  // The shipped link is still empty, so the same state is tried without and with one:
+  // the link is put into this test's own copy of the extension.
+  const constants = path.join(ext, 'shared', 'constants.js');
+  const shipped = fs.readFileSync(constants, 'utf8');
+  const withLink = (url) => {
+    const out = shipped.replace(/(REVIEW_URLS = \{\s*chrome: )'[^']*'/, `$1'${url}'`);
+    if (!out.includes(`chrome: '${url}'`)) throw new Error('REVIEW_URLS not found in constants.js');
+    fs.writeFileSync(constants, out);
+  };
+  const REVIEWS = 'https://chromewebstore.google.com/detail/test/reviews';
+  withLink('');
+  await rateState();
+  check('Rate card never shows while the link is empty', (await rate.count()) === 0);
+  withLink(REVIEWS);
+  await rateState();
+  check('Rate card shows when due', (await rate.count()) === 1 && (await page.locator('#banners > *').count()) === 1);
+  check('Rate card offers rate, not now, and never', (await rate.getByRole('button').allTextContents()).join('|') === "Rate it|Not now|Don't ask again");
+  await page.screenshot({ path: path.join(WORK, 'popup-rate.png') });
+
+  // Another card, a problem or too few claims: no rate card. `shows` proves the other one is there.
+  const { settings: base } = await sw.evaluate(() => chrome.storage.local.get('settings'));
+  const failed1 = { 'epic:rate-me': { count: 1, at: now, status: 'error', message: 'x' } };
+  for (const [name, extra, shows] of [
+    ['with 4 claims', { claimed: history(4, 8 * DAY) }],
+    ['under 7 days', { claimed: history(5, 6 * DAY) }],
+    ['during a check', { running: { startedAt: now, message: 'Checking stores…' } }],
+    ['while a failed claim waits', { attempts: failed1 }],
+    ['when a store had errors', { storeStatus: { epic: { status: 'error', at: now } } }],
+    ['with a login banner', { storeStatus: { epic: { status: 'notLoggedIn', at: now } } }, /not logged in to Epic/],
+    ["with the What's new line", { whatsNew: { version: '9.9.9', at: now } }, /Updated to 9\.9\.9/],
+    ['with the auto-claim question', { settings: { ...base, autoClaim: false }, autoClaimAsk: { pending: { at: now, count: 1 } } }, /Claim free games automatically/],
+    ['with the site access box', { settings: { ...base, stores: { ...base.stores, gog: true } } }, /GOG needs access/],
+    ['with the welcome box', { settings: { ...base, welcomeDone: false } }, /Welcome!/],
+  ]) {
+    await rateState({ settings: base, ...extra });
+    const banners = (await page.locator('#banners').textContent()) || '';
+    check(`Rate card hidden ${name}`, (await rate.count()) === 0 && (shows ? shows.test(banners) : banners === ''), banners.slice(0, 50));
+  }
+
+  // The buttons.
+  const press = async (name) => {
+    await rate.getByRole('button', { name }).click();
+    await page.waitForTimeout(500); // past the re-render that the stored answer causes
+    return (await page.locator('#banners [role="status"]').textContent().catch(() => '')) || '';
+  };
+  await rateState({ settings: base });
+  await press('Rate it');
+  let opened = (await page.evaluate(() => window.__opened)).join(' ');
+  check('"Rate it" opens the review page and never asks again', opened === REVIEWS && (await rateAsk())?.never === true && (await rate.count()) === 0, opened);
+
+  await rateState();
+  const before = Date.now();
+  let note = await press('Not now');
+  let ask = await rateAsk();
+  opened = (await page.evaluate(() => window.__opened)).join(' ');
+  check('"Not now" waits 60 days', ask?.asked === 1 && !ask.never && ask.snoozedUntil >= before + 60 * DAY && ask.snoozedUntil <= Date.now() + 60 * DAY && /60 days/.test(note) && !opened, `${JSON.stringify(ask)} ${note}`);
+  await page.reload();
+  await page.locator('#settingsRoot h2').first().waitFor({ state: 'attached' });
+  check('…and the card stays away meanwhile', (await rate.count()) === 0);
+  await rateState({ rateAsk: { asked: 1, snoozedUntil: now - 1 } });
+  check('After 60 days it asks once more', (await rate.count()) === 1);
+  note = await press('Not now');
+  check('A second "Not now" is for good', (await rateAsk())?.never === true && /won't ask again/.test(note), note);
+
+  await rateState();
+  note = await press("Don't ask again");
+  check('"Don\'t ask again" is for good', (await rateAsk())?.never === true && /won't ask again/.test(note), note);
+
+  // Reset forgets the claims, not the answer; an unknown answer changes nothing.
+  const replies = await page.evaluate(async () => [
+    await chrome.runtime.sendMessage({ type: 'fgc:resetHistory' }),
+    await chrome.runtime.sendMessage({ type: 'fgc:rateAnswer', answer: 'https://evil.example/' }),
+  ]);
+  ask = await rateAsk();
+  check('Reset keeps the answer, and unknown answers are refused', replies[0]?.ok === true && replies[1]?.ok === false && ask?.never === true && ask.asked === 1, JSON.stringify([replies, ask]));
 
   await ctx.close();
   fs.rmSync(profile, { recursive: true, force: true });
