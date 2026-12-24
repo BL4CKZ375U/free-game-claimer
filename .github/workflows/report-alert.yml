@@ -1,0 +1,37 @@
+# Problem-report alert: opens one issue labelled "alert" when three or more people report the
+# same store with the same extension version within 48 hours. See tools/github/report-alert.mjs.
+# Issue text is untrusted: the script reads it from the event and the API, never from this file.
+name: Problem-report alert
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+
+permissions: {}
+
+# One run at a time, so two reports at once can't open two alerts. A waiting run can be replaced
+# by a newer one: that's fine, because every run looks at all recent reports.
+concurrency:
+  group: report-alert
+  cancel-in-progress: false
+
+jobs:
+  check:
+    # The alert itself is written by a bot, and must not start another run.
+    if: github.event.issue.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write # open or update the alert
+    steps:
+      - uses: actions/checkout@v7 # the default branch
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Look for several reports of the same problem
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/github/report-alert.mjs

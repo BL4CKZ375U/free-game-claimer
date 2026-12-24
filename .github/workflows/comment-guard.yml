@@ -1,0 +1,38 @@
+# Scam-comment guard: hides "download this fix" comments that link to malware. It only hides,
+# and the reason is in the run's log. See tools/github/comment-guard.mjs for the rules.
+# Comment text is untrusted: the script reads it from the event file, never from this file.
+name: Scam-comment guard
+
+on:
+  issue_comment:
+    types: [created, edited]
+
+permissions: {}
+
+# Per comment: a shared group would skip comments when several arrive at once.
+concurrency:
+  group: comment-guard-${{ github.event.comment.id }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    # Issues only (this event also fires for pull requests), and only writers with no role here.
+    if: >-
+      !github.event.issue.pull_request && github.event.comment.user.type == 'User' &&
+      !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR", "CONTRIBUTOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write # hide a comment
+    steps:
+      - uses: actions/checkout@v7 # the default branch
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Check the comment
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/github/comment-guard.mjs

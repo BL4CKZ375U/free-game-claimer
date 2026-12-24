@@ -82,6 +82,44 @@ Until a store's secrets are set, the release workflow skips that store with a no
 
 If a store step fails, for example because a secret was wrong, fix the cause and run **Actions → Release → Run workflow** with the same tag. An existing tag isn't moved: the checks and the store submissions run again for it, and the GitHub release is kept with its files replaced.
 
+## Staged Chrome rollout and rollback
+
+A staged rollout gives an update to a small share of Chrome users first, so a bad version reaches few people. Facts checked in December 2026 against Google's pages on [updating](https://developer.chrome.com/docs/webstore/update), [rolling back](https://developer.chrome.com/docs/webstore/rollback) and the [store API](https://developer.chrome.com/docs/webstore/api/reference/rest/v2/publishers.items/setPublishedDeployPercentage).
+
+**The percentage only applies once there are enough users.** Google offers it only for updates to an item with more than 10,000 seven-day active users. Until then every update goes to everyone, and the safety net is a release candidate tested by hand, then the rollback below, which has no user minimum in Google's docs.
+
+### Rolling out to 10% first (over 10,000 users only)
+
+1. Release as usual. The release workflow sets no percentage, so the store uses the one saved in the dashboard. Check it before the review finishes: the field is locked while a version is in review.
+2. If it isn't 10%, open the item in the [developer dashboard](https://chrome.google.com/webstore/devconsole) and, on its **Store listing** page, choose **⋮ → Cancel review**. The version becomes a draft again. On the **Distribution** tab, set **Percentage rollout** to 10, then submit it for review again.
+3. Once it's published, wait two or three days and watch:
+   - new [problem reports](https://github.com/BL4CKZ375U/free-game-claimer/issues), and issues labelled `alert` (several people with the same problem);
+   - the store's reviews and support tab, and the uninstall numbers in the dashboard;
+   - **Actions → Store check**, to tell a store's own change from a bug in the new version.
+4. If all is well, raise it on the **Package** tab (**Published to a percentage of users**), for example to 50%, then 100% a few days later. This needs no new review.
+
+Good to know:
+
+- The percentage can only go up. To stop a bad version, roll back or publish a fix.
+- Only one partial rollout runs at a time. Publishing another version stops the earlier one from reaching more users.
+- After a version was taken down or got a warning, the next one must go to 100%.
+- The pinned `chrome-webstore-upload-cli` 4.0.2 has `--deploy-percentage 10` for submitting a version. It has no command to raise the percentage later: use the dashboard. The release workflow doesn't use the option.
+
+### Rolling back (any number of users)
+
+1. In the dashboard, open **Build → Package** and click **Roll back to previous version**.
+2. Enter a **new, higher version number** and a reason. The store publishes the old files again under that number: going back from `2.1.0` to `2.0.2` can be published as `2.1.1`.
+3. It needs no review and is live in the store within about a minute. Browsers then pick it up with their normal update check.
+4. The number is now used, so the fix needs a higher one (here `2.1.2`). Note the rollback in `CHANGELOG.md`.
+
+What to expect:
+
+- During a partial rollout, it goes back to the last version that was at 100%.
+- A version waiting for review or for publishing is discarded, and has to be submitted again.
+- Rolling back twice returns to the version you left: it switches between the last two.
+- The old version has to work with data the new one saved. Test that before a release that changes saved data, and again before rolling back.
+- It changes the Chrome Web Store only. Firefox and the GitHub release need their own fix.
+
 ## Notes
 
 - **Store reviews:** the extension automates actions on other companies' sites, with the user's own logins. Reviewers may ask about it. The [privacy policy](../PRIVACY.md) and the permission justifications explain what it does. Each store's own terms are the user's responsibility; the README says so.
