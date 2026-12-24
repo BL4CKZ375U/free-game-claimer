@@ -4,7 +4,7 @@
 interface FgcTask {
   id: string;
   store: string;
-  mode: 'claim' | 'scan' | 'redeem' | 'unsubscribe' | 'verify';
+  mode: 'claim' | 'scan' | 'redeem' | 'unsubscribe' | 'verify' | 'wheel';
   url: string;
   title?: string;
   data?: any;

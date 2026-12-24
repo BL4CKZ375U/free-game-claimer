@@ -7,6 +7,20 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.1.0-rc.4] — 2026-12-24
+### Added
+- **IndieGala's daily Wheel of Fortune**, as an option under IndieGala (off by default, never switched on by the store's own switch): one free spin a day in a background tab, by clicking IndieGala's own button. It counts only once a fresh page shows the wheel as used. The prize is in the notification and the log, not in the claim history.
+- **More under Other stores** (list-only): Meta Quest & VR, Humble Bundle, Android, iOS, PlayStation, Xbox and Nintendo Switch, from the same GamerPower feed. VR and Humble Bundle are on for everyone who uses Other stores; the rest are off until you pick them.
+- **A weekly check**: once a week on a day and time you pick (Thursday by default, when Epic changes its weekly games).
+- When Epic says an account can't take more free games for now, automatic Epic claims stop for 24 hours instead of trying the next game. **Claim now** still works.
+- **STOVE, list-only** (off by default): paid games that are free for a while, with their end dates and a link. Games rated 19+ are skipped unless you switch that off. New optional site access, asked for only when STOVE is switched on: `https://api.onstove.com/*` (its public search, without cookies). Covers load from STOVE's image host.
+- Store listing texts in 7 more languages (all 13 now), with itch.io; machine-assisted, to be checked by native speakers.
+
+### Changed
+- The "Rate" card doesn't send Edge users to the Chrome Web Store.
+- A check that was due while the browser was closed is made up for a minute after it starts, also with "Also check when the browser starts" off.
+- Other stores no longer lists key giveaways (a limited number of keys, usually for tasks or a newsletter).
+
 ## [2.1.0-rc.3] — 2026-12-24
 ### Added
 - The Steam warning dialog from 2.0.2-rc.6, in all 13 languages.

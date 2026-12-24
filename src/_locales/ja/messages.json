@@ -392,6 +392,9 @@
   "optSkipMature": {
     "message": "ヌードや性的な内容を含むゲームをスキップ"
   },
+  "optSkipAdult": {
+    "message": "成人向け（19+）のゲームをスキップ"
+  },
   "optSkipAi": {
     "message": "生成AIを使用したゲームをスキップ"
   },
@@ -406,6 +409,15 @@
   },
   "optGogMailHint": {
     "message": "無料配布を受け取ると、配信に登録されるためです"
+  },
+  "optWheel": {
+    "message": "毎日のルーレットを回す"
+  },
+  "optWheelHint": {
+    "message": "無料、1日1回。賞品はIndieGalaが決めます。自動化はIndieGalaの規約に反する可能性があります"
+  },
+  "wheelSpun": {
+    "message": "IndieGalaのルーレット：当選"
   },
   "optFabEula": {
     "message": "Fabの使用許諾契約に代わりに同意する"
@@ -464,6 +476,9 @@
   "every_daily": {
     "message": "1日1回、時刻を指定"
   },
+  "every_weekly": {
+    "message": "週に1回…"
+  },
   "every_startup": {
     "message": "ブラウザーの起動時のみ"
   },
@@ -481,6 +496,12 @@
   },
   "checkEvery": {
     "message": "無料配布の確認"
+  },
+  "onDay": {
+    "message": "曜日"
+  },
+  "onDayHint": {
+    "message": "無料期間が1週間未満のゲームは見逃すことがあります"
   },
   "atHour": {
     "message": "時刻"
@@ -592,6 +613,9 @@
   },
   "noteItch": {
     "message": "itch.ioの全サイトへのアクセスが必要です（制作者ごとにサイトが異なるため）"
+  },
+  "noteStove": {
+    "message": "一覧と通知のみ：STOVEでご自身で受け取ってください"
   },
   "noteOther": {
     "message": "Ubisoft、itch.io、Battle.netなど · 一覧表示と通知のみ"
@@ -706,6 +730,9 @@
   },
   "noteEnded": {
     "message": "この無料配布は終了したようです"
+  },
+  "noteEpicLimit": {
+    "message": "Epicは現在このアカウントに無料ゲームをこれ以上提供していません。明日再試行します"
   },
   "noteDownloadOnly": {
     "message": "ダウンロードのみ：ライブラリには追加できません"

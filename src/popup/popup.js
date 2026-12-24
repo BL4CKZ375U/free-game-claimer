@@ -175,7 +175,7 @@ function autoClaimCard() {
 
 /* ------------------------------------------------------------ rate us */
 
-const REVIEW_URL = IS_FIREFOX ? REVIEW_URLS.firefox : REVIEW_URLS.chrome;
+const REVIEW_URL = IS_FIREFOX ? REVIEW_URLS.firefox : / Edg\//.test(navigator.userAgent) ? REVIEW_URLS.edge : REVIEW_URLS.chrome;
 let rateNote = ''; // what was chosen, shown until the popup closes
 
 /** A store that needs you or had errors, or a claim that failed and isn't done yet. */
@@ -676,6 +676,10 @@ function storeOptions(key) {
         ),
         flag('primeRedeemGog', t('optRedeemGog'), t('optRedeemGogHint'))
       );
+    case 'indiegala':
+      return subGroup(flag('indiegalaWheel', t('optWheel'), t('optWheelHint')));
+    case 'stove':
+      return subGroup(flag('stoveSkipAdult', t('optSkipAdult')));
     case 'other':
       return subGroup(
         ...Object.entries(OTHER_PLATFORMS).map(([k, name]) =>
@@ -763,6 +767,13 @@ function renderSettings() {
     )
   );
   hour.addEventListener('change', () => { s.dailyHour = Number(hour.value); save(true); });
+  const day = el('select', {},
+    // 2 January 2000 was a Sunday.
+    ...Array.from({ length: 7 }, (_, d) =>
+      el('option', { value: String(d), selected: d === Number(s.weeklyDay), text: new Date(2000, 0, 2 + d).toLocaleDateString(LANG.replace('_', '-'), { weekday: 'long' }) })
+    )
+  );
+  day.addEventListener('change', () => { s.weeklyDay = Number(day.value); save(true); });
   const tabMode = el('select', {},
     el('option', { value: 'tab', text: t('inTab'), selected: s.tabMode === 'tab' }),
     el('option', { value: 'window', text: t('inWindow'), selected: s.tabMode === 'window' })
@@ -773,7 +784,8 @@ function renderSettings() {
     el('h2', { text: t('schedule') }),
     el('div', { class: 'group-box' },
       el('label', { class: 'row' }, el('span', {}, t('checkEvery')), interval),
-      s.interval === 'daily' ? el('label', { class: 'row' }, el('span', {}, t('atHour')), hour) : null,
+      s.interval === 'weekly' ? el('label', { class: 'row' }, el('span', {}, t('onDay'), el('small', { text: t('onDayHint') })), day) : null,
+      s.interval === 'daily' || s.interval === 'weekly' ? el('label', { class: 'row' }, el('span', {}, t('atHour')), hour) : null,
       s.interval !== 'manual' && s.interval !== 'startup'
         ? toggle(t('checkOnStart'), null, s.runOnStartup, (v) => { s.runOnStartup = v; save(); })
         : null,

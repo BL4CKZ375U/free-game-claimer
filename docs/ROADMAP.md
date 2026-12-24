@@ -21,14 +21,16 @@ What's left to do, so the owner and contributors can follow along. Finished work
 ## Future features (not scheduled yet)
 
 ### New stores
-- [ ] Later: Humble Bundle. Its robots.txt forbids automated tools and there's no list of giveaways; list them from another source. If claiming is ever built: off by default, behind the red "Allow anyway" warning Steam has ([research](research/humble-bundle.md))
-- [x] itch.io: list and claim paid games that are 100% off (2.1.0). Add it to the store listing and its translations before releasing
-- [ ] STOVE: list its limited-time free games, then claim them once the checkout is checked with an account ([research](research/stove.md))
-- [ ] Later: Meta Quest. Meta's terms forbid automated access (accounts can be disabled) and there's no public list of offers; list them from another source. If claiming is ever built: off by default, behind the same warning ([research](research/meta-quest.md))
+- [x] Humble Bundle and Meta Quest & VR giveaways, listed under Other stores from GamerPower's feed (2.1.0). It has few of them; no better public list was found ([research](research/more-sources.md))
+- [ ] Later: claiming on Humble Bundle. Its robots.txt forbids automated tools and there's no list of giveaways; list them from another source. If claiming is ever built: off by default, behind the red "Allow anyway" warning Steam has ([research](research/humble-bundle.md))
+- [x] itch.io: list and claim paid games that are 100% off (2.1.0).
+- [x] STOVE: list its limited-time free games (2.1.0)
+- [ ] STOVE: claim them, once the checkout is checked with an account. Its consent boxes are the open question ([research](research/stove.md))
+- [ ] Later: claiming on Meta Quest. Meta's terms forbid automated access (accounts can be disabled) and there's no public list of offers; list them from another source. If claiming is ever built: off by default, behind the same warning ([research](research/meta-quest.md))
 
 ### Seen in a similar extension, missing here
 From the competitor research in December 2026 (ideas only; their code is GPL and isn't copied).
-- [ ] IndieGala's daily Wheel of Fortune: opt-in, off by default, after a logged-in check ([research](research/indiegala-wheel.md))
+- [x] IndieGala's daily Wheel of Fortune: opt-in, off by default (2.1.0; [research](research/indiegala-wheel.md))
 - [x] Researched and skipped: activating Steam keys automatically ([why](research/steam-keys.md)), and redeeming codes on Microsoft and Legacy Games ([why](research/prime-code-redeeming.md)). Copy and Open stay
 - [x] A banner on the store page during a security check, and resuming the claim after Cloudflare reloads the page (2.0.2)
 - [x] Skip Epic games not sold in your region before opening a claim tab (2.0.2)
@@ -37,7 +39,7 @@ From the competitor research in December 2026 (ideas only; their code is GPL and
 - [x] GitHub automation: an alert issue when several problem reports name the same problem, and hiding scam "download this fix" comments
 - [x] A gentle "rate us" prompt after several successful claims (2.0.2; off until `REVIEW_URLS` in `src/shared/constants.js` has the store links)
 - [ ] A way to run it on a server (Docker): researched, the prototype was never run; decide after a trial at home ([research](research/server-mode.md))
-- [ ] Publishing on Edge Add-ons: the steps and a draft release job are ready ([research](research/edge-addons.md)); needs a Partner Center account and 7 more listing translations
+- [ ] Publishing on Edge Add-ons: the steps and a draft release job are ready ([research](research/edge-addons.md)); needs a Partner Center account and native checks of the listing translations
 
 ## Testing
 

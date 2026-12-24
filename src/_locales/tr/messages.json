@@ -404,6 +404,9 @@
   "optSkipMature": {
     "message": "Çıplaklık veya cinsel içerik bulunan oyunları atla"
   },
+  "optSkipAdult": {
+    "message": "Yalnızca yetişkinlere yönelik (19+) oyunları atla"
+  },
   "optSkipAi": {
     "message": "Üretken yapay zekâ kullanan oyunları atla"
   },
@@ -418,6 +421,15 @@
   },
   "optGogMailHint": {
     "message": "Dağıtılan bir oyunu almak sizi bu e-postalara abone eder"
+  },
+  "optWheel": {
+    "message": "Günlük çarkıfeleği çevir"
+  },
+  "optWheelHint": {
+    "message": "Ücretsiz, günde bir kez; ödülü IndieGala belirler. Otomatikleştirmek IndieGala koşullarına aykırı olabilir"
+  },
+  "wheelSpun": {
+    "message": "IndieGala çarkı: kazandınız"
   },
   "optFabEula": {
     "message": "Fab lisans sözleşmesini benim yerime kabul et"
@@ -476,6 +488,9 @@
   "every_daily": {
     "message": "Günde bir kez, saat…"
   },
+  "every_weekly": {
+    "message": "Haftada bir…"
+  },
   "every_startup": {
     "message": "Yalnızca tarayıcı açılınca"
   },
@@ -493,6 +508,12 @@
   },
   "checkEvery": {
     "message": "Ücretsiz oyunları ara"
+  },
+  "onDay": {
+    "message": "Gün"
+  },
+  "onDayHint": {
+    "message": "Bir haftadan kısa süre ücretsiz olan oyunlar kaçırılabilir"
   },
   "atHour": {
     "message": "Saat"
@@ -604,6 +625,9 @@
   },
   "noteItch": {
     "message": "Tüm itch.io sitelerine erişim gerekir: her geliştiricinin kendi sitesi var"
+  },
+  "noteStove": {
+    "message": "Yalnızca liste ve bildirim: STOVE üzerinden kendiniz alın"
   },
   "noteOther": {
     "message": "Ubisoft, itch.io, Battle.net… · yalnızca liste ve bildirim"
@@ -724,6 +748,9 @@
   },
   "noteEnded": {
     "message": "Bu teklif sona ermiş görünüyor"
+  },
+  "noteEpicLimit": {
+    "message": "Epic şu an bu hesaba başka ücretsiz oyun vermiyor. Yarın yeniden denenecek"
   },
   "noteDownloadOnly": {
     "message": "Yalnızca indirme: bu teklif kütüphanenize eklenemez"

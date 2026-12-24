@@ -1,4 +1,4 @@
-// Offline test of the STOVE prototype. Run it directly: node tests/prototypes/stove.cjs
+// STOVE's list, read from a made-up answer.
 // The fixture is made up: same fields as a real answer, invented games.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -8,7 +8,7 @@ const NOW = Date.parse('2030-01-10T00:00:00Z');
 const load = () => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'stove-search.json'), 'utf8'));
 
 (async () => {
-  const { parseStove, stoveSearchUrl } = await import('../../tools/prototypes/stove.mjs');
+  const { parseStove, stoveSearchUrl } = await import('../src/stores/stove.js');
 
   const items = parseStove(load(), { now: NOW });
   assert.deepEqual(items.map((i) => i.id), ['900001', '900002'], 'only paid base games that are free for a limited time');
@@ -16,20 +16,20 @@ const load = () => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', '
     key: 'stove:900001',
     store: 'stove',
     id: '900001',
-    productId: '900001',
     title: 'Sample Quest',
     url: 'https://store.onstove.com/en/games/900001',
     image: 'https://images.example/900001.png',
     description: 'Made-up text for the test.',
     endDate: '2030-01-20T00:00:00.000Z',
-    status: 'available',
+    status: 'manual',
     note: '100% off sale',
   });
   assert.equal(items[1].image, 'https://images.example/900002-square.png', 'falls back to the square image');
 
-  const all = parseStove(load(), { now: NOW, includePermanent: true });
-  assert.deepEqual(all.map((i) => i.id), ['900001', '900002', '900003']);
-  assert.equal(all[2].endDate, null, 'a year-2999 end date is not shown as a deadline');
+  const adult = load();
+  for (const p of adult.value.contents) if (p.product_no === 900001) p.ratings = [{ rating: '19' }]; // it's in the answer twice
+  assert.deepEqual(parseStove(adult, { now: NOW, skipAdult: true }).map((i) => i.id), ['900002'], '19+ games can be skipped');
+  assert.equal(parseStove(adult, { now: NOW }).length, 2);
 
   assert.deepEqual(parseStove({ code: 0, value: { contents: [] } }, { now: NOW }), [], 'no offers is a valid answer');
   assert.throws(() => parseStove({ code: 97999, message: 'INTERNAL SERVER ERROR', value: {} }), /97999/);
@@ -39,7 +39,7 @@ const load = () => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', '
   assert.equal(url.host, 'api.onstove.com');
   assert.equal(url.searchParams.get('price.max'), '0');
 
-  console.log('STOVE prototype: ok');
+  console.log('STOVE: PASS');
 })().catch((e) => {
   console.error(e);
   process.exit(1);

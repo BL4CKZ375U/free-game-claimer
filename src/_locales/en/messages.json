@@ -467,6 +467,9 @@
   "optSkipMature": {
     "message": "Skip games with nudity or sexual content"
   },
+  "optSkipAdult": {
+    "message": "Skip games rated for adults only (19+)"
+  },
   "optSkipAi": {
     "message": "Skip games that use generative AI"
   },
@@ -481,6 +484,16 @@
   },
   "optGogMailHint": {
     "message": "Claiming a giveaway subscribes you to them"
+  },
+  "optWheel": {
+    "message": "Spin the daily Wheel of Fortune"
+  },
+  "optWheelHint": {
+    "message": "Free, once a day; IndieGala picks the prize. Automating it may go against IndieGala's terms"
+  },
+  "wheelSpun": {
+    "message": "IndieGala's wheel: you won",
+    "description": "Notification title; the prize is the text below it"
   },
   "optFabEula": {
     "message": "Accept Fab's licence agreement for me"
@@ -542,6 +555,10 @@
   "every_daily": {
     "message": "Once a day at…"
   },
+  "every_weekly": {
+    "message": "Once a week on…",
+    "description": "The day and time are picked in the menus below it"
+  },
   "every_startup": {
     "message": "Only when the browser starts"
   },
@@ -563,6 +580,13 @@
   "checkEvery": {
     "message": "Check for giveaways",
     "description": "Followed by a menu such as \"Every 6 hours\""
+  },
+  "onDay": {
+    "message": "Day",
+    "description": "Followed by a menu with the days of the week"
+  },
+  "onDayHint": {
+    "message": "Games that are free for less than a week can be missed"
   },
   "atHour": {
     "message": "At",
@@ -684,6 +708,9 @@
   },
   "noteItch": {
     "message": "Needs access to all itch.io sites: each creator has their own"
+  },
+  "noteStove": {
+    "message": "List & notify only: claim them on STOVE yourself"
   },
   "noteOther": {
     "message": "Ubisoft, itch.io, Battle.net… · list & notify only"
@@ -817,6 +844,9 @@
   },
   "noteEnded": {
     "message": "This offer seems to have ended"
+  },
+  "noteEpicLimit": {
+    "message": "Epic isn't giving this account more free games for now. Trying again tomorrow"
   },
   "noteDownloadOnly": {
     "message": "Download only: this offer can't be added to your library"

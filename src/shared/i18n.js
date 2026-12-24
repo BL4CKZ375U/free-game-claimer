@@ -46,6 +46,7 @@ export const STORED_TEXTS = [
   ['No free offer on the game page (it may have ended)', 'noteEnded'],
   ['This sale is download only: it cannot be added to a library', 'noteDownloadOnly'],
   ['itch.io did not confirm the claim', 'noteNotConfirmed'],
+  ["Epic isn't giving this account more free games for now. Trying again tomorrow", 'noteEpicLimit'],
   ['Not available in your region', 'noteRegion'],
   ['The checkout did not finish', 'noteCheckoutUnfinished'],
   ['Epic gate not passed', 'noteAgeCheck'],

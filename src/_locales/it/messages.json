@@ -404,6 +404,9 @@
   "optSkipMature": {
     "message": "Salta i giochi con nudità o contenuti sessuali"
   },
+  "optSkipAdult": {
+    "message": "Salta i giochi solo per adulti (19+)"
+  },
   "optSkipAi": {
     "message": "Salta i giochi che usano l'IA generativa"
   },
@@ -418,6 +421,15 @@
   },
   "optGogMailHint": {
     "message": "Il riscatto di un gioco in regalo ti iscrive a queste email"
+  },
+  "optWheel": {
+    "message": "Gira la ruota della fortuna giornaliera"
+  },
+  "optWheelHint": {
+    "message": "Gratis, una volta al giorno; il premio lo sceglie IndieGala. Automatizzarla potrebbe violare i termini di IndieGala"
+  },
+  "wheelSpun": {
+    "message": "Ruota di IndieGala: hai vinto"
   },
   "optFabEula": {
     "message": "Accetta il contratto di licenza di Fab per me"
@@ -476,6 +488,9 @@
   "every_daily": {
     "message": "Una volta al giorno alle…"
   },
+  "every_weekly": {
+    "message": "Una volta a settimana di…"
+  },
   "every_startup": {
     "message": "Solo all'avvio del browser"
   },
@@ -493,6 +508,12 @@
   },
   "checkEvery": {
     "message": "Cerca giochi in regalo"
+  },
+  "onDay": {
+    "message": "Giorno"
+  },
+  "onDayHint": {
+    "message": "Potresti perdere i giochi gratuiti per meno di una settimana"
   },
   "atHour": {
     "message": "Alle"
@@ -604,6 +625,9 @@
   },
   "noteItch": {
     "message": "Richiede l'accesso a tutti i siti itch.io: ogni autore ha il suo"
+  },
+  "noteStove": {
+    "message": "Solo elenco e notifiche: riscattali tu su STOVE"
   },
   "noteOther": {
     "message": "Ubisoft, itch.io, Battle.net… · solo elenco e notifiche"
@@ -724,6 +748,9 @@
   },
   "noteEnded": {
     "message": "Questa offerta sembra terminata"
+  },
+  "noteEpicLimit": {
+    "message": "Per ora Epic non concede altri giochi gratuiti a questo account. Nuovo tentativo domani"
   },
   "noteDownloadOnly": {
     "message": "Solo download: questa offerta non si può aggiungere alla tua libreria"

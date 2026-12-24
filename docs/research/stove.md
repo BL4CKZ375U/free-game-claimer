@@ -2,7 +2,7 @@
 
 Checked on 2026-12-24, without an account. Every point is marked **SEEN** (on a public page or in a public answer), **CODE** (read in the store's own public page scripts and texts, not seen happening) or **GUESS** (needs a login to confirm).
 
-**Recommendation: build it, in two steps.** List the games first; the prototype already does that. Add claiming once someone with an account has walked through the checklist below. Effort: **S** for listing, **M** for claiming.
+**Recommendation: build it, in two steps.** List the games first; done. **Listing was built in 2.1.0** (`src/stores/stove.js`). Add claiming once someone with an account has walked through the checklist below. Effort: **S** for listing, **M** for claiming.
 
 ## Terms on automation (read in a browser, 2026-12-24)
 
@@ -67,7 +67,7 @@ X-Nation: US
 | DLC | `product_detail_type: "DLC"` |
 | Bundle | `product_type: "COLLECTION"`. One shows price 0 **and** original price 0 with a 20% discount, so "price is 0" alone is not safe |
 
-The prototype (`tools/prototypes/stove.mjs`) keeps only the first kind. It treats an end date more than a year away as "for good".
+`src/stores/stove.js` keeps only the first kind. It treats an end date more than a year away as "for good".
 
 ## Claiming
 

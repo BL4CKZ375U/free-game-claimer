@@ -115,6 +115,25 @@ const check = (name, ok, detail = '') => {
   await page.waitForTimeout(400);
   check('"Allow anyway" switches Steam on', (await steamOn()) === true && (await steamSwitch.isChecked()));
 
+  // Once a week: the next check is on the picked day and hour, also after the browser restarts.
+  await page.locator('#interval').selectOption('weekly');
+  await page.waitForTimeout(400);
+  const menus = page.locator('#settingsRoot .group-box').first().locator('select');
+  await menus.nth(1).selectOption('2');
+  await page.waitForTimeout(300);
+  await menus.nth(2).selectOption('7');
+  await page.waitForTimeout(400);
+  const alarm = () => sw.evaluate(async () => {
+    const a = await chrome.alarms.get('fgc-check');
+    const d = new Date(a.scheduledTime);
+    return { day: d.getDay(), hour: d.getHours(), minute: d.getMinutes(), period: a.periodInMinutes, days: (d.getTime() - Date.now()) / 86_400_000 };
+  });
+  const w = await alarm();
+  check('The weekly check is on Tuesday at 7', w.day === 2 && w.hour === 7 && w.minute === 0 && w.period === 10080 && w.days > 0 && w.days <= 7, JSON.stringify(w));
+  await page.locator('#interval').selectOption('6h');
+  await page.waitForTimeout(400);
+  check('Back to every 6 hours', (await alarm()).period === 360);
+
   // With every switched-on store allowed, Settings shows no stray text (rc.15 showed "null").
   await sw.evaluate(async () => {
     const { settings } = await chrome.storage.local.get('settings');

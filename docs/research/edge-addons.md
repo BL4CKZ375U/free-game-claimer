@@ -41,17 +41,15 @@ Our texts are in [STORE-LISTING.md](../STORE-LISTING.md), and the images in [doc
 
 ### The language gap
 
-The package has 13 languages, so Partner Center should ask for 13 descriptions. We have six: English, German, French, Spanish, Brazilian Portuguese and Japanese. **Missing: Arabic, Italian, Korean, Polish, Russian, Turkish and Simplified Chinese.**
+The package has 13 languages, so Partner Center should ask for 13 descriptions. We have all 13 since 2.1.0, in [store-listing/](../store-listing/). The seven newer ones (Arabic, Italian, Korean, Polish, Russian, Turkish and Simplified Chinese), like the older ones, still need a check by native speakers. Pasting English under another language goes against policy 1.7, which wants the description in each declared language. [6]
 
-Write the seven missing ones, checked by native speakers. Partner Center also has a **Remove** button per language, but the docs don't say whether it works for a language that's in the package. Pasting English under another language goes against policy 1.7, which wants the description in each declared language. [6]
-
-The same policy says to state the limits of a translation. The popup is in English only, so add this line to every translated description, in that language: *"The extension's own window and notifications are in English."*
+The popup and notifications are in the same 13 languages from 2.1.0 on. The activity log stays in English.
 
 ### Notes for certification (draft)
 
 > Free Game Claimer lists free giveaways on game stores and, if the user turns that on, claims them in the user's own signed-in session.
 >
-> To test without an account: open the popup and click "Check now". The current Epic and Steam giveaways are listed. "Claim automatically" is off by default.
+> To test without an account: open the popup and click "Check now". The current Epic giveaways are listed. "Claim automatically" is off by default.
 >
 > Claiming needs the tester's own account on a store. We can't provide a shared test account, because the stores tie accounts to one person and ask for security checks on new devices. Without a login, "Claim now" reports that the store needs a login.
 >
@@ -76,7 +74,7 @@ Policy 1.3.1 wants a test account, or a clear reason why there is none. [6]
 Differences to know about:
 
 - **It's a separate extension with its own ID.** People who loaded the zip by hand, or installed from the Chrome Web Store in Edge, don't move over, and their history stays with the old copy.
-- **The "Rate" card** treats every non-Firefox browser as Chrome (`REVIEW_URL` in `src/popup/popup.js`). Edge users would be sent to the Chrome Web Store. Fix that before turning the card on in an Edge release.
+- **The "Rate" card** needs an Edge link of its own: `REVIEW_URLS.edge` in `src/shared/constants.js`. While it's empty, Edge users aren't asked (built in 2.1.0).
 - **Edge for Android:** the API list has no Android support for `windows`. Our code checks that it exists first. Don't promise Android until someone has tried it.
 
 ## Review rules that could bite

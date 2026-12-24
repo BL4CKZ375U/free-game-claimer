@@ -392,6 +392,9 @@
   "optSkipMature": {
     "message": "跳过含有裸露或色情内容的游戏"
   },
+  "optSkipAdult": {
+    "message": "跳过仅限成人（19+）的游戏"
+  },
   "optSkipAi": {
     "message": "跳过使用生成式 AI 的游戏"
   },
@@ -406,6 +409,15 @@
   },
   "optGogMailHint": {
     "message": "领取赠送的游戏会让你订阅这些邮件"
+  },
+  "optWheel": {
+    "message": "转动每日幸运转盘"
+  },
+  "optWheelHint": {
+    "message": "免费，每天一次；奖品由 IndieGala 决定。自动操作可能违反 IndieGala 的条款"
+  },
+  "wheelSpun": {
+    "message": "IndieGala 转盘：你赢得了"
   },
   "optFabEula": {
     "message": "代我接受 Fab 的许可协议"
@@ -464,6 +476,9 @@
   "every_daily": {
     "message": "每天一次，指定时间"
   },
+  "every_weekly": {
+    "message": "每周一次…"
+  },
   "every_startup": {
     "message": "仅在浏览器启动时"
   },
@@ -481,6 +496,12 @@
   },
   "checkEvery": {
     "message": "检查赠送活动"
+  },
+  "onDay": {
+    "message": "星期"
+  },
+  "onDayHint": {
+    "message": "免费时间不足一周的游戏可能会错过"
   },
   "atHour": {
     "message": "时间"
@@ -592,6 +613,9 @@
   },
   "noteItch": {
     "message": "需要访问所有 itch.io 站点：每位创作者都有自己的站点"
+  },
+  "noteStove": {
+    "message": "仅列出并通知：请自行在 STOVE 领取"
   },
   "noteOther": {
     "message": "Ubisoft、itch.io、Battle.net 等 · 仅列出和通知"
@@ -706,6 +730,9 @@
   },
   "noteEnded": {
     "message": "此优惠似乎已结束"
+  },
+  "noteEpicLimit": {
+    "message": "Epic 暂时不再向此帐户提供免费游戏。明天重试"
   },
   "noteDownloadOnly": {
     "message": "仅限下载：无法添加到你的库中"

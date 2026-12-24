@@ -7,6 +7,7 @@ import { discoverSteam } from './stores/steam.js';
 import { discoverGog } from './stores/gog.js';
 import { discoverIndieGala } from './stores/indiegala.js';
 import { discoverItch } from './stores/itch.js';
+import { discoverStove } from './stores/stove.js';
 import { discoverPrime, discoverFab } from './stores/prime-fab.js';
 import { discoverOther } from './stores/other.js';
 
@@ -19,6 +20,7 @@ export const discover = {
   gog: discoverGog,
   indiegala: discoverIndieGala,
   itch: discoverItch,
+  stove: discoverStove,
   prime: discoverPrime,
   fab: discoverFab,
   other: discoverOther,

@@ -2,27 +2,52 @@
 import { fetchJson, decode } from './http.js';
 import { OTHER_PLATFORMS, safeLink, safeImage } from '../shared/constants.js';
 
-// List-only: giveaways on stores this extension can't claim on by itself.
+// How GamerPower writes each platform (its "platforms" text). It has no Humble Bundle platform:
+// those are recognised by name.
+const PLATFORM = {
+  ubisoft: /ubisoft|uplay/i,
+  itchio: /itch\.?io/i,
+  battlenet: /battle\.?net/i,
+  origin: /\borigin\b|\bea\b/i,
+  vr: /\bvr\b/i,
+  'drm-free': /drm-free/i,
+  android: /android/i,
+  ios: /\bios\b/i,
+  playstation: /playstation|\bps[45]\b/i,
+  xbox: /xbox/i,
+  switch: /switch/i,
+};
+const HUMBLE = /\(humble|humble (bundle|store|games)/i;
+
+function platformsOf(g) {
+  const found = Object.keys(PLATFORM).filter((p) => PLATFORM[p].test(g.platforms || ''));
+  if (HUMBLE.test(`${g.title} ${g.description || ''} ${g.instructions || ''}`)) found.push('humble');
+  return found;
+}
 
 // IndieGala freebies show up on GamerPower too (as "<title> (IndieGala) Giveaway", tagged
 // DRM-free); while the IndieGala store is on, they're listed there and not repeated here.
-const coveredByOwnStore = (g, settings) => !!settings.stores?.indiegala && /\(indiegala\)/i.test(g.title || '');
+// The same for Epic's weekly mobile games while they're switched on.
+const coveredByOwnStore = (g, settings) =>
+  (!!settings.stores?.indiegala && /\(indiegala\)/i.test(g.title || '')) ||
+  (!!settings.stores?.epic && /epic games/i.test(g.platforms || '') &&
+    ((settings.epicMobileAndroid && /android/i.test(g.platforms)) || (settings.epicMobileIos && /\bios\b/i.test(g.platforms))));
+// Handed out until the keys run out, usually for tasks or a newsletter: not a free game in a store.
+const isKeyDrop = (g) => /\bkeys? giveaway\b/i.test(g.title || '');
 
 export async function discoverOther(settings) {
   const platforms = Object.keys(OTHER_PLATFORMS).filter((p) => settings.otherPlatforms?.[p]);
   if (!platforms.length) return { items: [] };
-  const list = await fetchJson(
-    `https://www.gamerpower.com/api/filter?platform=${platforms.join('.')}&type=game&sort-by=date`
-  );
+  // Everything in one request, filtered here: some platforms (VR) aren't in the documented filter.
+  const list = await fetchJson('https://www.gamerpower.com/api/giveaways?type=game&sort-by=date');
   if (!Array.isArray(list)) return { items: [] };
   const items = list
     .filter((g) => g?.title && (!g.status || /active/i.test(g.status)))
-    .filter((g) => !coveredByOwnStore(g, settings))
+    .filter((g) => !isKeyDrop(g) && !coveredByOwnStore(g, settings))
+    .filter((g) => platformsOf(g).some((p) => platforms.includes(p)))
     .map((g) => {
       const end = g.end_date && g.end_date !== 'N/A' ? new Date(g.end_date.replace(' ', 'T') + 'Z') : null;
-      const where = Object.entries(OTHER_PLATFORMS)
-        .filter(([, label]) => new RegExp(label.replace('.', '\\.'), 'i').test(g.platforms || ''))
-        .map(([, label]) => label);
+      const where = platformsOf(g).map((p) => OTHER_PLATFORMS[p]);
       return {
         key: `other:${g.id}`,
         store: 'other',

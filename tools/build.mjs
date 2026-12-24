@@ -44,7 +44,7 @@ const storeOrigins = uniq([...required, ...optional].map((o) => o.replace(/\/\*$
 const imageHosts = [
   'https://*.steamstatic.com', 'https://*.akamaihd.net', 'https://*.epicgames.com', 'https://*.gog-statics.com',
   'https://*.gog.com', 'https://*.indiegalacdn.com', 'https://*.indiegala.com', 'https://*.media-amazon.com',
-  'https://*.ssl-images-amazon.com', 'https://*.fab.com', 'https://img.itch.zone', 'https://www.gamerpower.com',
+  'https://*.ssl-images-amazon.com', 'https://*.fab.com', 'https://img.itch.zone', 'https://d2x8kymwjom7h7.cloudfront.net', 'https://www.gamerpower.com',
 ];
 const csp = [
   "default-src 'none'",

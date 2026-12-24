@@ -85,11 +85,10 @@ First confirm the points under "Needs a logged-in check". The usual prize is sma
 - `wheeltwice`: two runs on one day; one POST.
 - `upgrade.cjs`: old settings get `indiegalaWheel: false`.
 
-## Needs a logged-in check
-- The menu entry, the wheel and the prize list, including whether "credits" are GalaCredit.
-- When the wheel becomes ready again.
-- That the menu shows "used" after a reload, and that a background tab works.
-- Where a Steam key prize appears.
+## Checked signed in (2026-12-24)
+**Built in 2.1.0.** One spin was made by hand on `/showcase`: the wheel opened by itself, the prize ("10 GalaSilver") was in the results' `h4` right after the click, and the menu entry lost its link, also after a reload. No captcha.
+
+Still open: when the wheel becomes ready again, whether "credits" are GalaCredit, and where a Steam key prize appears.
 
 ## Sources
 1. https://www.indiegala.com/ and https://www.indiegala.com/showcase

@@ -71,6 +71,33 @@ FGC.run(async (task) => {
     return { status: 'ok', items, loggedIn: loginState() };
   }
 
+  /* ------------------------------------------- the daily Wheel of Fortune */
+  if (task.mode === 'wheel') {
+    const SPUN = 'fgc-ig-wheel'; // this tab only: the prize of a spin that's waiting to be confirmed
+    const spun = sessionStorage.getItem(SPUN);
+    sessionStorage.removeItem(SPUN);
+    // The page starts as "not logged in" for everyone and corrects itself.
+    if (!(await waitFor(() => document.querySelector('#main-menu-user > .logged'), { timeout: 20000 }))) return { status: 'notLoggedIn' };
+    const menu = () => document.querySelector('.menu-fortune-wheel');
+    const ready = () => /** @type {HTMLElement | null} */ (document.querySelector('.menu-fortune-wheel a'));
+    await waitFor(menu, { timeout: 10000 });
+    if (!menu()) return { status: 'unavailable', message: 'No wheel on the page' };
+    // "Congrats!" shows even when the spin failed, so only the menu of a fresh page counts.
+    if (spun !== null) return ready() ? { status: 'error', message: 'IndieGala did not confirm the spin' } : { status: 'claimed', prize: spun };
+    if (!ready()) return { status: 'owned' };
+    const button = () => /** @type {HTMLElement | null} */ (document.querySelector('.fortune-wheel-outer button'));
+    // It opens by itself after a second or so; otherwise the menu opens it.
+    if (!(await waitFor(button, { timeout: 5000 }))) click(ready());
+    if (!(await waitFor(button, { timeout: 8000 }))) return { status: 'error', message: 'The wheel did not open' };
+    click(button());
+    const prize = await waitFor(() => document.querySelector('.fortune-wheel-results h4')?.textContent?.trim(), { timeout: 5000 });
+    // Set only now: a page that reloads by itself before this must not count as a spin.
+    sessionStorage.setItem(SPUN, String(prize || '').replace(/^[^:]*:\s*/, '').slice(0, 80));
+    await waitFor(() => !ready(), { timeout: 15000, interval: 1000 });
+    location.reload();
+    return null; // the reloaded page runs this script again
+  }
+
   if (task.mode !== 'claim') return { status: 'error', message: 'Unsupported mode' };
 
   await waitFor(() => document.querySelector('.header-top-user, #main-menu-user, h1'), { timeout: 30000 });

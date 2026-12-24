@@ -13,12 +13,13 @@ A browser extension for **Chrome** and **Firefox** (desktop and Android) that fi
 | **itch.io** | Paid games that are 100% off for a while (up to 3 pages of itch.io's sales per check) | The creator's page → **No thanks, just take me to the downloads** → **Claim game**. At most 10 per check |
 | **Prime Gaming** (Luna) | Games on the claims page, including regional sites (UK, DE, FR, IT, ES, CA, NL, BE, PL, SE) | Claims games for the Amazon Games app in place. Games that come as a **GOG / Microsoft / Legacy Games code** are claimed and the code is saved; GOG codes can be redeemed automatically |
 | **Fab** (Unreal assets) | fab.com limited-time free assets | Picks the free personal licence and completes Fab's $0 checkout (never a priced one) |
-| **Other stores** — *list only* | Free games on Ubisoft, itch.io, Battle.net, EA and DRM-free sites, from the GamerPower giveaway feed | Lists them with a link. Claim them on the store yourself |
+| **STOVE** — *list only* | Paid games that are free for a while | Lists them with a link. Claim them on STOVE yourself: its checkout asks you to accept terms |
+| **Other stores** — *list only* | Free games on Ubisoft, itch.io, Battle.net, EA, Humble Bundle, Meta Quest and other VR, DRM-free sites, mobile and consoles, from the [GamerPower](https://www.gamerpower.com/) giveaway feed. You pick which | Lists them with a link. Claim them on the store yourself |
 
 ## Features
 
 **Scheduling**
-* Check every 1, 3, 6 or 12 hours, **once a day at a time you pick**, only when the browser starts, or only when you click **Check now**.
+* Check every 1, 3, 6 or 12 hours, **once a day or once a week at a time you pick**, only when the browser starts, or only when you click **Check now**.
 * The first automatic check runs 10 minutes after install, which gives you time to log in.
 * **Claim automatically** starts off: checks list the free games, and each has a **Claim now** button. The first check that finds games asks once whether to claim automatically from then on (**Turn on and claim now**, **Not now**, or **Don't ask again**). The switch is in Settings → Schedule.
 

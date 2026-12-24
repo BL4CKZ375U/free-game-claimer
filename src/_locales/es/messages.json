@@ -404,6 +404,9 @@
   "optSkipMature": {
     "message": "Omitir juegos con desnudos o contenido sexual"
   },
+  "optSkipAdult": {
+    "message": "Omitir juegos solo para adultos (19+)"
+  },
   "optSkipAi": {
     "message": "Omitir juegos que usan IA generativa"
   },
@@ -418,6 +421,15 @@
   },
   "optGogMailHint": {
     "message": "Reclamar un juego de regalo te suscribe a ellos"
+  },
+  "optWheel": {
+    "message": "Girar la ruleta de la fortuna diaria"
+  },
+  "optWheelHint": {
+    "message": "Gratis, una vez al día; IndieGala elige el premio. Automatizarlo puede ir contra las condiciones de IndieGala"
+  },
+  "wheelSpun": {
+    "message": "Ruleta de IndieGala: has ganado"
   },
   "optFabEula": {
     "message": "Aceptar el acuerdo de licencia de Fab por mí"
@@ -476,6 +488,9 @@
   "every_daily": {
     "message": "Una vez al día a las…"
   },
+  "every_weekly": {
+    "message": "Una vez por semana el…"
+  },
   "every_startup": {
     "message": "Solo al iniciar el navegador"
   },
@@ -493,6 +508,12 @@
   },
   "checkEvery": {
     "message": "Buscar juegos de regalo"
+  },
+  "onDay": {
+    "message": "Día"
+  },
+  "onDayHint": {
+    "message": "Se pueden perder juegos gratis durante menos de una semana"
   },
   "atHour": {
     "message": "Hora"
@@ -604,6 +625,9 @@
   },
   "noteItch": {
     "message": "Necesita acceso a todos los sitios de itch.io: cada creador tiene el suyo"
+  },
+  "noteStove": {
+    "message": "Solo lista y avisos: consíguelos tú en STOVE"
   },
   "noteOther": {
     "message": "Ubisoft, itch.io, Battle.net… · solo lista y avisos"
@@ -724,6 +748,9 @@
   },
   "noteEnded": {
     "message": "Parece que esta oferta ha terminado"
+  },
+  "noteEpicLimit": {
+    "message": "Epic no da más juegos gratis a esta cuenta por ahora. Se reintentará mañana"
   },
   "noteDownloadOnly": {
     "message": "Solo descarga: esta oferta no se puede añadir a tu biblioteca"

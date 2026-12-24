@@ -94,6 +94,16 @@ export const STORES = {
     script: 'itch',
     note: 'noteItch',
   },
+  stove: {
+    name: 'STOVE',
+    short: 'STOVE',
+    loginUrl: 'https://store.onstove.com/en',
+    homeUrl: 'https://store.onstove.com/en',
+    // Only the store's search. Its pages are opened by the user, never scripted.
+    origins: ['https://api.onstove.com/*'],
+    note: 'noteStove',
+    notifyOnly: true,
+  },
   other: {
     name: 'Other stores',
     short: 'Other',
@@ -105,15 +115,23 @@ export const STORES = {
   },
 };
 
-export const STORE_ORDER = ['epic', 'prime', 'steam', 'gog', 'indiegala', 'itch', 'fab', 'other'];
+export const STORE_ORDER = ['epic', 'prime', 'steam', 'gog', 'indiegala', 'itch', 'fab', 'stove', 'other'];
 
 // Platforms listed by the "Other stores" source (GamerPower's platform ids).
+// Names in the popup; how GamerPower names them is in src/stores/other.js.
 export const OTHER_PLATFORMS = {
   ubisoft: 'Ubisoft',
   itchio: 'itch.io',
   battlenet: 'Battle.net',
   origin: 'EA app',
+  humble: 'Humble Bundle',
+  vr: 'Meta Quest & VR',
   'drm-free': 'DRM-free',
+  android: 'Android',
+  ios: 'iOS',
+  playstation: 'PlayStation',
+  xbox: 'Xbox',
+  switch: 'Nintendo Switch',
 };
 
 // Where a Prime Gaming offer ends up, by the suffix of its claim page's slug.
@@ -132,15 +150,17 @@ export const INTERVALS = {
   '6h': { minutes: 360 },
   '12h': { minutes: 720 },
   daily: { minutes: 1440 },
+  weekly: { minutes: 10080 },
   startup: { minutes: 0 },
   manual: { minutes: 0 },
 };
 
 export const DEFAULT_SETTINGS = {
   // Steam is off until the user has seen its warning. Saved settings keep their own choice.
-  stores: { epic: true, steam: false, prime: false, gog: false, indiegala: false, itch: false, fab: false, other: false },
+  stores: { epic: true, steam: false, prime: false, gog: false, indiegala: false, itch: false, fab: false, stove: false, other: false },
   interval: '6h',
-  dailyHour: 18,
+  dailyHour: 18, // also for the weekly check
+  weeklyDay: 4, // 0 = Sunday; Thursday is when Epic changes its weekly games
   runOnStartup: true,
   autoClaim: false, // off = games are only listed; the popup offers to turn it on (see autoClaimAsk)
   notifyClaimed: true,
@@ -165,8 +185,12 @@ export const DEFAULT_SETTINGS = {
   // Prime Gaming: which destinations to claim codes / games for
   primeDestinations: { aga: true, epic: false, gog: false, microsoft: false, legacy: false },
   primeRedeemGog: false, // redeem GOG codes on gog.com automatically (needs GOG access); off = Redeem button
+  // IndieGala: spin its free daily wheel. Never switched on by switching the store on.
+  indiegalaWheel: false,
+  // STOVE: games rated for adults only
+  stoveSkipAdult: true,
   // Other stores
-  otherPlatforms: { ubisoft: true, itchio: true, battlenet: true, origin: true, 'drm-free': false },
+  otherPlatforms: { ubisoft: true, itchio: true, battlenet: true, origin: true, humble: true, vr: true, 'drm-free': false, android: false, ios: false, playstation: false, xbox: false, switch: false },
   welcomeDone: false,
 };
 
@@ -177,6 +201,8 @@ export const RETRY_AFTER_MS = 24 * 60 * 60 * 1000;
 export const LOGIN_BACKOFF_MS = 12 * 60 * 60 * 1000;
 // Pause between Epic claims (random in this range) when epicPace is on.
 export const EPIC_PAUSE_MS = [30_000, 90_000];
+// Epic says this account can't take more free games for now: no automatic Epic claims this long.
+export const EPIC_LIMIT_MS = 24 * 60 * 60 * 1000;
 // Pause between Fab claims (random in this range), so a week with many free assets
 // isn't bought in a quick burst.
 export const FAB_PAUSE_MS = [10_000, 25_000];
@@ -197,6 +223,7 @@ export const RATE_MAX_ASKS = 2;
 // it: while a browser's link is empty, the card never shows there.
 export const REVIEW_URLS = {
   chrome: '', // https://chromewebstore.google.com/detail/<id>/reviews
+  edge: '', // https://microsoftedge.microsoft.com/addons/detail/<id>
   firefox: '', // https://addons.mozilla.org/firefox/addon/<slug>/reviews/
 };
 
@@ -284,6 +311,7 @@ export function sanitizeSettings(saved) {
   if (!INTERVALS[out.interval]) out.interval = DEFAULT_SETTINGS.interval;
   if (!['tab', 'window'].includes(out.tabMode)) out.tabMode = DEFAULT_SETTINGS.tabMode;
   out.dailyHour = Math.min(23, Math.max(0, Math.trunc(out.dailyHour)));
+  out.weeklyDay = Math.min(6, Math.max(0, Math.trunc(out.weeklyDay)));
   out.steamMinPositive = Math.min(100, Math.max(0, out.steamMinPositive));
   out.steamMinReviews = Math.max(0, Math.trunc(out.steamMinReviews));
   return out;

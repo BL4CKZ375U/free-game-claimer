@@ -107,6 +107,82 @@ const scenarios = {
     async routes(ctx, st) { await itchRoutes(ctx, st, { noNotice: true }); },
     expect: (s, st) => !s.claimed['itch:101'] && /did not confirm/.test(s.attempts['itch:101']?.message) && st.claims === 1,
   },
+  // Epic's block after many claims: one try, then no automatic claims for a day.
+  epiclimit: {
+    stores: ['epic'],
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, limit: true }); },
+    async after(page, sw, st, waitIdle) {
+      st.tries = () => st.hits.filter((h) => h.endsWith('/p/hollow-lantern')).length;
+      st.first = st.tries();
+      await page.evaluate(() => chrome.runtime.sendMessage({ type: 'fgc:runNow' }));
+      await new Promise((r) => setTimeout(r, 500));
+      await waitIdle();
+    },
+    expect: (s, st) =>
+      !Object.keys(s.claimed || {}).length && s.attempts['epic:hollow-lantern']?.status === 'limited' && s.attempts['epic:hollow-lantern'].count === 1 &&
+      s.epicLimitUntil > Date.now() + 23 * 3_600_000 && st.first === 1 && st.tries() === 1,
+  },
+  // IndieGala's daily wheel: one spin, confirmed by the reloaded page, never in the claim history.
+  // A second check on the same day doesn't open it again.
+  wheel: {
+    stores: ['indiegala'],
+    settings: { autoClaim: false, indiegalaWheel: true },
+    async routes(ctx, st) { await wheelRoutes(ctx, st); },
+    async after(page, sw, st, waitIdle) {
+      await sw.evaluate(() => chrome.storage.local.get('wheel')).then((s) => { st.first = s.wheel; });
+      await page.evaluate(() => chrome.runtime.sendMessage({ type: 'fgc:runNow' }));
+      await new Promise((r) => setTimeout(r, 500));
+      await waitIdle();
+    },
+    expect: (s, st) =>
+      st.spins === 1 && s.wheel?.status === 'claimed' && s.wheel.at === st.first.at && s.log.some((l) => /wheel spun: 10 GalaSilver/.test(l.text || l.message || l.msg || JSON.stringify(l))) &&
+      !Object.keys(s.claimed || {}).length,
+  },
+  // Off by default, also with the store on.
+  wheeloff: {
+    stores: ['indiegala'],
+    settings: { autoClaim: false },
+    async routes(ctx, st) { await wheelRoutes(ctx, st); },
+    expect: (s, st) => !st.spins && !s.wheel && !st.hits.some((h) => h.includes('/showcase')),
+  },
+  wheelused: {
+    stores: ['indiegala'],
+    settings: { autoClaim: false, indiegalaWheel: true },
+    async routes(ctx, st) { st.used = true; await wheelRoutes(ctx, st); },
+    expect: (s, st) => !st.spins && s.wheel?.status === 'owned',
+  },
+  // IndieGala says "Congrats!" although the spin failed: not believed, and not spun twice.
+  wheelfailed: {
+    stores: ['indiegala'],
+    settings: { autoClaim: false, indiegalaWheel: true },
+    async routes(ctx, st) { st.refuse = true; await wheelRoutes(ctx, st); },
+    expect: (s, st) => st.spins === 1 && s.wheel?.status === 'error',
+  },
+  wheelloggedout: {
+    stores: ['indiegala'],
+    settings: { autoClaim: false, indiegalaWheel: true },
+    async routes(ctx, st) { st.loggedOut = true; await wheelRoutes(ctx, st); },
+    expect: (s, st) => !st.spins && s.storeStatus.indiegala?.status === 'notLoggedIn',
+  },
+  // STOVE is list-only: one search without cookies, and no tab.
+  stove: {
+    stores: ['stove'],
+    async routes(ctx, st) {
+      const answer = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'stove-search.json'), 'utf8'));
+      const day = 86_400_000;
+      for (const p of answer.value.contents) if (p.product_no === 900001) p.amount.discount_period = { start: Date.now() - day, end: Date.now() + day };
+      await ctx.route(/onstove\.com/, (route) => {
+        const req = route.request();
+        st.hits.push(`${req.method()} ${new URL(req.url()).host}`);
+        st.nation = req.headers()['x-nation'];
+        if (req.headers().cookie) st.leaked = true;
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(answer) });
+      });
+    },
+    expect: (s, st) =>
+      s.games.stove.some((g) => g.id === '900001' && g.status === 'manual') && !Object.keys(s.claimed || {}).length &&
+      st.hits.length > 0 && st.hits.every((h) => h === 'GET api.onstove.com') && st.nation === 'US' && !st.leaked,
+  },
   // Steam's rate limit: an ordinary failure, retried later.
   steambusy: {
     stores: ['steam'],
@@ -634,6 +710,35 @@ async function fabRoutes(ctx, st, { paid, eula, owned, two, stall, pricedData, c
   });
 }
 
+/** IndieGala with one freebie (listed only) and the wheel on its showcase page. */
+async function wheelRoutes(ctx, st) {
+  await ctx.route(/indiegala\.com/, async (route) => {
+    const req = route.request(); const u = new URL(req.url()); st.hits.push(`${req.method()} ${u.host}${u.pathname}`);
+    if (u.host === 'freebies.indiegala.com' && u.pathname === '/') {
+      return route.fulfill(html('<div class="products-col"><div class="products-col-inner"><a class="fit-click" href="/lantern-keeper"></a><div class="product-title">Lantern Keeper</div></div></div>'));
+    }
+    if (u.pathname === '/ajax/fortune-wheel-redeem') {
+      st.spins = (st.spins || 0) + 1;
+      if (st.refuse) return route.fulfill({ status: 500, body: '' });
+      st.used = true;
+      return route.fulfill({ json: { status: 'ok' } });
+    }
+    if (u.pathname === '/showcase') {
+      return route.fulfill(html(`<div id="main-menu-user"><div class="${st.loggedOut ? 'notlogged' : 'logged'}">me</div></div>
+        <li class="menu-fortune-wheel">${st.used ? 'Wheel of Fortune' : '<a href="#">Wheel of Fortune ready!</a>'}</li><div id="w"></div>
+        ${st.used ? '' : `<script>setTimeout(() => {
+          w.innerHTML = '<div class="fortune-wheel-outer"><button>Spin</button><div class="fortune-wheel-results"><h5></h5></div></div>';
+          w.querySelector('button').onclick = () => {
+            fetch('/ajax/fortune-wheel-redeem', { method: 'POST' });
+            w.querySelector('.fortune-wheel-results').innerHTML = '<h5>Congrats!</h5><h4>You win:10 GalaSilver</h4>';
+            setTimeout(() => { document.querySelector('.menu-fortune-wheel').textContent = 'Wheel of Fortune'; }, 2000);
+          };
+        }, 1000);</script>`}`));
+    }
+    return route.fulfill({ status: 404, body: '' });
+  });
+}
+
 /** (No redirects in mocks: the browser would follow them to the real site.)
  *  itch.io's sales list and one creator's game, purchase and download pages. */
 async function itchRoutes(ctx, st, o = {}) {
@@ -708,7 +813,7 @@ const bannerOk = (s, st) =>
   st.attnShown === true && !/^⚠/.test(st.titleAfter || '') &&
   s.log.filter((l) => /needs you: captcha/.test(l.msg)).length === 1 && s.log.some((l) => /thanks, carrying on/.test(l.msg));
 
-async function epicRoutes(ctx, st, { paid, base, flip, ja, neverOwned, region, cloudflare, frameCaptcha }) {
+async function epicRoutes(ctx, st, { paid, base, limit, flip, ja, neverOwned, region, cloudflare, frameCaptcha }) {
   st.owned = false;
   if (frameCaptcha) await ctx.route(/hcaptcha\.com/, (r) => r.fulfill(html('captcha')));
   await ctx.route(/epicgames\.com/, async (route) => {
@@ -777,6 +882,8 @@ async function epicRoutes(ctx, st, { paid, base, flip, ja, neverOwned, region, c
       const body = ja
         // Japanese account. Paid: the order button still says "add to library", so only the total can tell.
         ? `<h2>購入手続き</h2><div class="order-summary"><span>合計</span><span>${paid ? '¥2,050' : '無料'}</span></div><button id="po">ライブラリに追加</button>`
+        : limit
+        ? `<h2>Checkout</h2><p>You are currently unable to download any more free games at this time. Please try again later.</p>`
         : base
         ? `<h2>Checkout</h2><div class="payment-alert--ERROR">You must own the base game to purchase this add-on.</div><button id="po" disabled>Place Order</button>`
         : paid

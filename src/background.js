@@ -8,6 +8,7 @@ import {
   LOGIN_BACKOFF_MS,
   EPIC_PAUSE_MS,
   FAB_PAUSE_MS,
+  EPIC_LIMIT_MS,
   ITCH_MAX_PER_CHECK,
   ITCH_PAUSE_MS,
   PRIME_DESTINATIONS,
@@ -44,6 +45,14 @@ async function setupAlarm(settings, { reset = false } = {}) {
     if (existing) await api.alarms.clear(ALARM_PERIODIC);
     return;
   }
+  if (settings.interval === 'weekly') {
+    const at = new Date(nextDailyTime(Number(settings.dailyHour) || 0));
+    at.setDate(at.getDate() + ((settings.weeklyDay - at.getDay() + 7) % 7));
+    // Set again also when summer time moved the hour.
+    if (existing && existing.periodInMinutes === minutes && Math.abs(existing.scheduledTime - at.getTime()) < 60_000 && !reset) return;
+    await api.alarms.create(ALARM_PERIODIC, { when: at.getTime(), periodInMinutes: minutes });
+    return;
+  }
   if (settings.interval === 'daily') {
     const hour = Number(settings.dailyHour) || 0;
     const sameHour = existing && new Date(existing.scheduledTime).getHours() === hour;
@@ -73,7 +82,12 @@ api.runtime.onInstalled.addListener(async ({ reason, previousVersion }) => {
 api.runtime.onStartup.addListener(async () => {
   const { settings } = await getAll();
   await setupAlarm(settings);
-  if (settings.interval !== 'manual' && (settings.runOnStartup || settings.interval === 'startup')) await runSoon(1);
+  // A check that was due while the browser was closed is made up for, also with "at browser
+  // start" off (Firefox forgets alarms, and a weekly one would be a week late).
+  const { lastRun } = await local.get('lastRun');
+  const period = (INTERVALS[settings.interval]?.minutes || 0) * 60_000;
+  const missed = period > 0 && lastRun?.at > 0 && Date.now() - lastRun.at > period;
+  if (settings.interval !== 'manual' && (settings.runOnStartup || settings.interval === 'startup' || missed)) await runSoon(1);
 });
 
 // At browser start an overdue periodic alarm and the startup run ('fgc-soon', 1 min)
@@ -266,7 +280,7 @@ async function handlePopupMessage(msg) {
 
 const RESULT_STATUSES = new Set([
   'ok', 'claimed', 'owned', 'notLoggedIn', 'noPrime', 'linkRequired', 'unavailable', 'external', 'notFree',
-  'needsAttention', 'timeout', 'cancelled', 'error', 'notOwned',
+  'needsAttention', 'timeout', 'cancelled', 'error', 'notOwned', 'limited',
 ]);
 
 /** A page script's result, reduced to known fields and plain values. */
@@ -278,6 +292,7 @@ function cleanResult(r, store) {
     keepOpen: r.keepOpen === true,
   };
   if (typeof r.title === 'string' && r.title.trim()) out.title = clip(r.title, 200);
+  if (typeof r.prize === 'string') out.prize = clip(r.prize, 80); // IndieGala's wheel
   if (typeof r.code === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(r.code)) out.code = r.code;
   if (typeof r.redeemUrl === 'string') out.redeemUrl = r.redeemUrl;
   if (Array.isArray(r.items)) {
@@ -365,6 +380,7 @@ function runAll(trigger, { force = false, only = null } = {}) {
       }
       try {
         await processStore(store, settings, ctx);
+        if (store === 'indiegala' && settings.indiegalaWheel) await spinWheel(settings);
       } catch (e) {
         await updateStoreStatus(store, 'error', e.message);
         await log(`[${store}] ${e.message}`, 'error');
@@ -576,6 +592,13 @@ async function processStore(store, settings, ctx) {
   // "Only list games": nothing is claimed by a check, scheduled or manual; the
   // Claim button on a game (claimOne) is the only way to claim then.
   if (!settings.autoClaim) return;
+  if (store === 'epic') {
+    const { epicLimitUntil } = await local.get('epicLimitUntil');
+    if (epicLimitUntil > Date.now()) {
+      await log('[epic] not claiming: Epic said this account can\'t take more free games for now');
+      return;
+    }
+  }
 
   for (const item of list) {
     const fresh = await getAll();
@@ -619,7 +642,7 @@ async function processStore(store, settings, ctx) {
     // Only after a real checkout: owned assets are just a page visit.
     if (store === 'fab' && r.status === 'claimed') ctx.lastFabClaimAt = Date.now();
     if (r.status === 'claimed') ctx.claimed.push(item);
-    if (r.status === 'notLoggedIn') break;
+    if (r.status === 'notLoggedIn' || r.status === 'limited') break;
   }
 }
 
@@ -711,6 +734,9 @@ async function claimItem(item) {
       r.message = "The store reported success, but the game isn't in your library. It will be tried again.";
     }
   }
+
+  // More tries only make it worse; "Claim now" still works.
+  if (r.status === 'limited') await patch({ epicLimitUntil: Date.now() + EPIC_LIMIT_MS });
 
   switch (r.status) {
     case 'claimed':
@@ -825,6 +851,34 @@ function redeemCode(code) {
     const entry = codes.find((c) => c.code === code);
     if (entry?.destination === 'gog' && (await hasAccess('gog'))) await redeemOnGog(code, entry.title);
   });
+}
+
+const HOUR_MS = 60 * 60 * 1000;
+/** IndieGala's free daily wheel (its own switch, off by default). A spin isn't a game: it's never in the claim history. */
+async function spinWheel(settings) {
+  const { wheel, storeStatus } = await local.get(['wheel', 'storeStatus']);
+  if (wheel?.nextAt > Date.now() || storeStatus?.indiegala?.status === 'notLoggedIn') return;
+  // Saved before the spin, so a browser that closes halfway doesn't lead to a second one.
+  const next = (hours, status) => patch({ wheel: { at: Date.now(), nextAt: Date.now() + hours * HOUR_MS, status } });
+  await next(6, 'started');
+  await setRunning(t('checkingStore', storeName('indiegala')));
+  // Not the home page: its newsletter form has a captcha that could look like a security check.
+  const r = await runTask({ store: 'indiegala', mode: 'wheel', url: 'https://www.indiegala.com/showcase' }, { timeout: 90_000 });
+  if (r.status === 'notLoggedIn') {
+    await next(6, r.status);
+    return markLoggedOut('indiegala', r.message);
+  }
+  if (r.status === 'claimed') {
+    await next(20, r.status);
+    await log(`[indiegala] wheel spun: ${r.prize || 'prize unknown'}`, 'success');
+    if (settings.notifyClaimed) notify('fgc-wheel', t('wheelSpun'), r.prize || '');
+  } else if (r.status === 'owned') {
+    await next(6, r.status); // already spun today; when the day starts isn't known
+    await log('[indiegala] the wheel was already spun today');
+  } else {
+    await next(24, r.status);
+    await log(`[indiegala] wheel: ${r.message || r.status}`, 'error');
+  }
 }
 
 async function gogUnsubscribe() {

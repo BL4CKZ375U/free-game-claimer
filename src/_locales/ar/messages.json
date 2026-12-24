@@ -452,6 +452,9 @@
   "optSkipMature": {
     "message": "تخطي الألعاب التي تتضمن عُريًا أو محتوى جنسيًا"
   },
+  "optSkipAdult": {
+    "message": "تخطي الألعاب المخصصة للبالغين فقط (19+)"
+  },
   "optSkipAi": {
     "message": "تخطي الألعاب التي تستخدم الذكاء الاصطناعي التوليدي"
   },
@@ -466,6 +469,15 @@
   },
   "optGogMailHint": {
     "message": "استلام لعبة من عرض مجاني يؤدي إلى اشتراكك فيها"
+  },
+  "optWheel": {
+    "message": "تدوير عجلة الحظ اليومية"
+  },
+  "optWheelHint": {
+    "message": "مجانًا مرة واحدة يوميًا، وتحدد IndieGala الجائزة. قد تخالف الأتمتة شروط IndieGala"
+  },
+  "wheelSpun": {
+    "message": "عجلة IndieGala: لقد ربحت"
   },
   "optFabEula": {
     "message": "قبول اتفاقية ترخيص Fab نيابةً عني"
@@ -524,6 +536,9 @@
   "every_daily": {
     "message": "مرة يوميًا في وقت محدد"
   },
+  "every_weekly": {
+    "message": "مرة في الأسبوع…"
+  },
   "every_startup": {
     "message": "عند بدء تشغيل المتصفح فقط"
   },
@@ -541,6 +556,12 @@
   },
   "checkEvery": {
     "message": "البحث عن عروض مجانية"
+  },
+  "onDay": {
+    "message": "اليوم"
+  },
+  "onDayHint": {
+    "message": "قد تفوتك الألعاب المجانية لأقل من أسبوع"
   },
   "atHour": {
     "message": "الساعة"
@@ -652,6 +673,9 @@
   },
   "noteItch": {
     "message": "يلزم الوصول إلى جميع مواقع itch.io: لكل مطوّر موقعه الخاص"
+  },
+  "noteStove": {
+    "message": "للعرض والإشعار فقط: استلمها بنفسك من STOVE"
   },
   "noteOther": {
     "message": "للعرض والإشعار فقط · Ubisoft وitch.io وBattle.net وغيرها"
@@ -796,6 +820,9 @@
   },
   "noteEnded": {
     "message": "يبدو أن هذا العرض قد انتهى"
+  },
+  "noteEpicLimit": {
+    "message": "لا تمنح Epic هذا الحساب مزيدًا من الألعاب المجانية حاليًا. ستتم إعادة المحاولة غدًا"
   },
   "noteDownloadOnly": {
     "message": "للتنزيل فقط: لا يمكن إضافة هذا العرض إلى مكتبتك"

@@ -13,6 +13,7 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > • Steam が無料配布し、受け取ればずっと手元に残るゲームと DLC。
 > • GOG のトップページで配布されているゲーム。
 > • IndieGala の無料ゲーム。
+> • itch.io で制作者が期間限定で無料にした有料ゲーム。
 > • Prime Gaming に含まれるゲーム（プライム会員の場合）。
 > • Fab で無料になっている Unreal Engine 用アセット。
 > • その他の一部ストアの無料配布。一覧に表示されるので、ご自身で受け取ってください。
@@ -27,7 +28,7 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 >
 > **プライバシーを守る設計**
 > • アカウント登録なし、サーバーなし、アクセス解析なし、トラッキングなし。
-> • ログイン情報、Cookie、ライブラリがブラウザーの外に出ることはありません。拡張機能が通信する相手は、各ストアだけです。
+> • ログイン情報、Cookie、ライブラリがブラウザーの外に出ることはありません。拡張機能が通信する相手は、各ストアと、その他のストアをオンにした場合の公開された無料配布リストだけです。
 > • サイトへのアクセス許可はストアごとに、オンにしたストアについてだけ求めます。
 > • オープンソース（MIT）: github.com/BL4CKZ375U/free-game-claimer
 >

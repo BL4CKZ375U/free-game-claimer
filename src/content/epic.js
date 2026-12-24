@@ -81,12 +81,17 @@ FGC.run(async (task) => {
   };
   const freeTotal = () => totalLabels().some((el) => FREE_WORD.test(totalRow(el)) || /^\D*0+([.,]0+)?\D*$/.test(totalRow(el)));
 
+  // Epic's own block after many claims (seen in English only; elsewhere it stays an ordinary error).
+  const LIMIT = /unable to (download|claim|get) any more free (games|items)/i;
+  const limited = { status: 'limited', message: "Epic isn't giving this account more free games for now. Trying again tomorrow" };
+
   async function checkout() {
     const end = Date.now() + 4 * 60_000;
     let clickedAt = 0;
     let paidSeenAt = 0;
     while (Date.now() < end + FGC.paused()) {
       await FGC.handleCaptcha();
+      if (LIMIT.test(text(document.body))) return limited;
       if (done.test(text(document.body))) return { status: 'claimed' };
       if (NEEDS_BASE.test(text(document.body))) {
         return { status: 'unavailable', message: 'Epic needs the base game first (this is an add-on)' };
@@ -226,6 +231,7 @@ FGC.run(async (task) => {
 
     // Refused in a dialog on the page itself (not in the checkout frame).
     const dialogText = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], [class*="modal" i]')].filter(visible).map(text).join(' ');
+    if (LIMIT.test(dialogText)) return limited;
     if (NEEDS_BASE.test(dialogText)) return { status: 'unavailable', message: 'Epic needs the base game first (this is an add-on)' };
     // "Device not supported", mature-content or EULA dialogs on the page itself.
     for (const b of byText('[role="dialog"] button, [class*="modal" i] button', /.+/)) {

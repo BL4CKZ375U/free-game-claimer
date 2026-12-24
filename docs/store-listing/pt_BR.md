@@ -13,6 +13,7 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > • Jogos e DLCs que a Steam dá de presente para você manter.
 > • O jogo grátis da página inicial da GOG.
 > • Jogos grátis da IndieGala.
+> • Jogos pagos que criadores do itch.io deixam grátis por um tempo.
 > • Jogos incluídos no Prime Gaming, se você for assinante Prime.
 > • Recursos gratuitos para Unreal Engine na Fab.
 > • Jogos grátis de algumas outras lojas, listados para você mesmo resgatar.
@@ -27,7 +28,7 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 >
 > **Privacidade desde o início**
 > • Sem conta, sem servidores, sem análise de uso, sem rastreamento.
-> • Seus logins, cookies e sua biblioteca nunca saem do seu navegador. A extensão se comunica somente com as próprias lojas.
+> • Seus logins, cookies e sua biblioteca nunca saem do seu navegador. A extensão se comunica somente com as próprias lojas e, se você ativar outras lojas, com uma lista pública de jogos grátis.
 > • O acesso aos sites é pedido loja por loja, e somente para as lojas que você ativar.
 > • Código aberto (MIT): github.com/BL4CKZ375U/free-game-claimer
 >

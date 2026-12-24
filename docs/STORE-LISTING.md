@@ -28,6 +28,7 @@ Chrome uses the manifest's description (at most 132 characters), which comes fro
 > • Games and DLC that Steam gives away to keep.
 > • The giveaway on GOG's homepage.
 > • Freebies on IndieGala.
+> • Paid games that itch.io creators make free for a while.
 > • Games included with Prime Gaming, if you're a Prime member.
 > • Free Unreal Engine assets on Fab.
 > • Giveaways on some other stores, listed for you to claim yourself.
@@ -42,7 +43,7 @@ Chrome uses the manifest's description (at most 132 characters), which comes fro
 >
 > **Private by design**
 > • No account, no servers, no analytics, no tracking.
-> • Your logins, cookies and library never leave your browser. The extension talks only to the stores themselves.
+> • Your logins, cookies and library never leave your browser. The extension talks only to the stores themselves and, if you switch on other stores, to a public list of giveaways.
 > • Site access is asked for per store, and only for the stores you switch on.
 > • Open source (MIT): github.com/BL4CKZ375U/free-game-claimer
 >
@@ -50,7 +51,9 @@ Chrome uses the manifest's description (at most 132 characters), which comes fro
 
 ### Translations
 
-Machine-assisted, so have a native speaker check each one before pasting it into the dashboard under its language: [German](store-listing/de.md), [French](store-listing/fr.md), [Spanish](store-listing/es.md), [Brazilian Portuguese](store-listing/pt_BR.md), [Japanese](store-listing/ja.md). The extension's own popup and notifications are in English only.
+Machine-assisted, so have a native speaker check each one before pasting it into the dashboard under its language: [German](store-listing/de.md), [French](store-listing/fr.md), [Spanish](store-listing/es.md), [Brazilian Portuguese](store-listing/pt_BR.md), [Japanese](store-listing/ja.md), [Italian](store-listing/it.md), [Polish](store-listing/pl.md), [Russian](store-listing/ru.md), [Turkish](store-listing/tr.md), [Korean](store-listing/ko.md), [Simplified Chinese](store-listing/zh_CN.md), [Arabic](store-listing/ar.md). From 2.1.0 on, the popup and notifications are in all 13 languages too.
+
+**These texts describe 2.1.0** (itch.io): don't use them for a 2.0.x release.
 
 ## Category
 
