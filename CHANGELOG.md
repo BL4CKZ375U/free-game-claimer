@@ -10,6 +10,7 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 - Release workflow: **Run workflow** accepts the version with or without the leading "v" (`2.0.1` or `v2.0.1`). Typing `2.0.1` was refused before.
 - `npm run build` and the update test work on Windows, which has no `zip` command.
 - Roadmap: tested live, the library check after an Epic claim, a Fab claim, and **Allow all** on a fresh install.
+- Privacy policy: explains that switching Prime Gaming on makes Chrome grant access to all of `www.amazon.com`, not only its sign-in pages, and what the extension uses it for. The access itself hasn't changed.
 
 ### Added
 - Store image: a 1400×560 marquee (`docs/store/promo-marquee.png`, made by `npm run store-assets`) for the Chrome Web Store, used if the listing is featured. It leaves out the popup's row of store names.
