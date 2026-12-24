@@ -7,6 +7,10 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.0.2-rc.3] — 2026-12-24
+### Changed
+- When Epic's region lookup fails, the activity log and the diagnostics say so, with the reason. Before, a failed lookup looked the same as "sold everywhere". The log never includes your country.
+
 ## [2.0.2-rc.2] — 2026-12-24
 ### Added
 - **Epic games not sold in your region are skipped before a claim tab opens.** Until now the extension found out only on the game's page.

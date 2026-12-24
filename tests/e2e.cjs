@@ -343,15 +343,17 @@ const scenarios = {
     stores: ['epic'],
     settings: { epicPace: false },
     async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, region: { country: 'QZ', blocked: ['DE', 'RU'] } }); },
-    expect: (s, st) => s.claimed['epic:hollow-lantern']?.how === 'claimed' && st.hits.some((h) => h.includes('/id/api/location')),
+    expect: (s, st) => s.claimed['epic:hollow-lantern']?.how === 'claimed' && st.hits.some((h) => h.includes('/id/api/location')) &&
+      !s.log.some((l) => /region check/.test(l.msg)),
   },
 
-  // The country lookup fails: the claim goes ahead, as before.
+  // The country lookup fails: the claim goes ahead, as before, and the log says why.
   epicregionunknown: {
     stores: ['epic'],
     settings: { epicPace: false },
     async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, region: { country: null, blocked: ['DE', 'QZ'] } }); },
-    expect: (s, st) => s.claimed['epic:hollow-lantern']?.how === 'claimed' && st.hits.some((h) => h.includes('/id/api/location')),
+    expect: (s, st) => s.claimed['epic:hollow-lantern']?.how === 'claimed' && st.hits.some((h) => h.includes('/id/api/location')) &&
+      s.log.some((l) => /region check skipped: www\.epicgames\.com answered HTTP 503/.test(l.msg)),
   },
 
   fabrotation: {

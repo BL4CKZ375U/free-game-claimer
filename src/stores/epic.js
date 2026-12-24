@@ -196,7 +196,9 @@ async function offerRegions(offers) {
       variables: Object.fromEntries(offers.flatMap((o, i) => [[`n${i}`, o.namespace], [`i${i}`, o.id]])),
     }),
   });
-  return offers.map((_, i) => json?.data?.Catalog?.[`o${i}`] || null);
+  const found = json?.data?.Catalog;
+  if (!found) throw new Error(json?.errors?.[0]?.message || 'unexpected answer');
+  return offers.map((_, i) => found[`o${i}`] || null);
 }
 
 const soldIn = (region, country) =>
@@ -207,8 +209,10 @@ const soldIn = (region, country) =>
  * Marks the games not sold in the visitor's country. Only a clear answer marks one: if
  * either lookup fails, the claim goes ahead and the game's page decides, as before.
  * The country is used here and then dropped: never saved, logged or shown.
+ * Returns why the check failed, for the activity log, or ''.
  */
 async function markRegionLocked(items) {
+  let problem = '';
   const checked = items.filter((i) => i.offer?.namespace && i.offer.id);
   try {
     const batches = [];
@@ -217,18 +221,18 @@ async function markRegionLocked(items) {
     // Most games are sold everywhere: then there's no need to ask for the country.
     if (regions.some((r) => r?.countriesBlacklist?.length || r?.countriesWhitelist?.length)) {
       const country = (await fetchJson('https://www.epicgames.com/id/api/location'))?.country;
-      if (/^[A-Z]{2}$/.test(country)) {
-        checked.forEach((item, i) => {
-          if (soldIn(regions[i], country)) return;
-          item.regionLocked = true;
-          item.note = 'Not sold in your region';
-        });
-      }
+      if (!/^[A-Z]{2}$/.test(country)) throw new Error("Epic didn't say which country this is");
+      checked.forEach((item, i) => {
+        if (soldIn(regions[i], country)) return;
+        item.regionLocked = true;
+        item.note = 'Not sold in your region';
+      });
     }
-  } catch {
-    // Not known: the game's page still says so in the claim tab.
+  } catch (e) {
+    problem = e.message; // Not known: the game's page still says so in the claim tab.
   }
   for (const item of items) delete item.offer;
+  return problem;
 }
 
 export async function discoverEpic(settings) {
@@ -245,6 +249,7 @@ export async function discoverEpic(settings) {
     if (r.status === 'fulfilled') items.push(...r.value);
     else errors.push(`${optional[i][0]}: ${r.reason?.message || r.reason}`);
   });
-  await markRegionLocked(items);
+  const problem = await markRegionLocked(items);
+  if (problem) errors.push(`region check skipped: ${problem}`);
   return { items, errors };
 }
