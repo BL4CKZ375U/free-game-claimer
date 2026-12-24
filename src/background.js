@@ -8,6 +8,8 @@ import {
   LOGIN_BACKOFF_MS,
   EPIC_PAUSE_MS,
   FAB_PAUSE_MS,
+  ITCH_MAX_PER_CHECK,
+  ITCH_PAUSE_MS,
   PRIME_DESTINATIONS,
   RATE_SNOOZE_MS,
   RATE_MAX_ASKS,
@@ -331,8 +333,8 @@ const recheckAfterLogin = new Set();
 
 function runAll(trigger, { force = false, only = null } = {}) {
   return withBusy(async () => {
-    const { settings } = await getAll();
-    const ctx = { force, claimed: [], newItems: [], lastEpicClaimAt: 0, lastFabClaimAt: 0 };
+    const { settings, games: lists } = await getAll();
+    const ctx = { force, claimed: [], newItems: [], lastEpicClaimAt: 0, lastFabClaimAt: 0, lastItchClaimAt: 0, itchTabs: 0 };
     await setRunning(t('checkingStores'));
     await log(only ? `Checking ${only.map((s) => STORES[s].name).join(', ')} again (you logged in)` : `Check started (${trigger === 'manual' ? 'manual' : 'scheduled'})`);
 
@@ -345,7 +347,7 @@ function runAll(trigger, { force = false, only = null } = {}) {
     await Promise.all(
       stores.map(async (store) => {
         if (!(await hasAccess(store))) return;
-        const found = (async () => discover[store](settings))().then(
+        const found = (async () => discover[store](settings, lists[store]))().then(
           // async wrapper: some lookups (Prime, Fab) answer straight away, not with a promise
           (value) => ({ value }),
           (error) => ({ error })
@@ -510,7 +512,7 @@ async function processStore(store, settings, ctx) {
   // Started at the beginning of the run (see runAll); a re-check looks again.
   const early = ctx.discovered?.get(store);
   ctx.discovered?.delete(store);
-  const found = early ? await early : { value: await discover[store](settings) };
+  const found = early ? await early : { value: await discover[store](settings, state.games[store]) };
   if (found.error) throw found.error;
   const res = found.value;
   let items = res.items || [];
@@ -584,6 +586,10 @@ async function processStore(store, settings, ctx) {
       await log(`[${store}] skipped "${item.title}": not sold in your region`);
       continue;
     }
+    if (store === 'itch' && ctx.itchTabs >= ITCH_MAX_PER_CHECK) {
+      await log(`[itch] ${ITCH_MAX_PER_CHECK} games tried in this check; the rest wait for the next one`);
+      break;
+    }
     if (store === 'prime' && !fresh.settings.primeDestinations?.[item.destination || 'aga']) continue;
 
     if (store === 'epic' && settings.epicPace && ctx.lastEpicClaimAt) {
@@ -598,7 +604,17 @@ async function processStore(store, settings, ctx) {
       await setRunning(t('waitBeforeClaim', Math.round(wait / 1000), 'Fab'), { waitUntil: Date.now() + wait, waitStore: 'fab' });
       await sleepAwake(wait);
     }
+    if (store === 'itch' && ctx.lastItchClaimAt) {
+      const [min, max] = ITCH_PAUSE_MS;
+      const wait = min + Math.floor(Math.random() * (max - min));
+      await setRunning(t('waitBeforeClaim', Math.round(wait / 1000), 'itch.io'), { waitUntil: Date.now() + wait, waitStore: 'itch' });
+      await sleepAwake(wait);
+    }
     const r = await claimItem(item);
+    if (store === 'itch') {
+      ctx.itchTabs++;
+      ctx.lastItchClaimAt = r.status === 'claimed' ? Date.now() : 0;
+    }
     if (store === 'epic') ctx.lastEpicClaimAt = Date.now();
     // Only after a real checkout: owned assets are just a page visit.
     if (store === 'fab' && r.status === 'claimed') ctx.lastFabClaimAt = Date.now();
@@ -754,12 +770,12 @@ async function verifyClaim(item) {
   try {
     if (item.store === 'steam') return await verifySteam(item);
     if (item.store === 'gog' && item.key.startsWith('gog:giveaway:')) return await verifyGogGiveaway();
-    if (item.store === 'epic' && isStoreUrl(item.url, 'epic')) {
+    if (['epic', 'itch'].includes(item.store) && isStoreUrl(item.url, item.store)) {
       await setRunning(t('checkingLibrary', item.title));
-      // Epic's page can lag behind the order for a few seconds: look twice before saying no.
+      // The page can lag behind the order for a few seconds: look twice before saying no.
       for (const delay of [3000, 15000]) {
         await sleepAwake(delay);
-        const v = await runTask({ store: 'epic', mode: 'verify', url: item.url, item }, { timeout: 60_000 });
+        const v = await runTask({ store: item.store, mode: 'verify', url: item.url, item }, { timeout: 60_000 });
         if (v.status === 'owned') return 'owned';
         if (v.status !== 'notOwned') return 'unknown';
       }

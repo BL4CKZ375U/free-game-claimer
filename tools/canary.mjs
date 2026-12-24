@@ -23,6 +23,7 @@ const CHECKS = {
   steam: { minItems: 0 },
   gog: { minItems: 0, noScan: true, why: "a scan request means GOG's homepage no longer has the giveaway section the extension reads" },
   indiegala: { minItems: 1, why: 'the freebies page always lists games' },
+  itch: { minItems: 0 }, // fails by itself when the sales page lists nothing
   other: { minItems: 0 },
 };
 

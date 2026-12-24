@@ -57,6 +57,56 @@ const scenarios = {
     expect: (s) => s.attempts['steam:1234']?.status === 'unavailable' && /problem adding this product/.test(s.attempts['steam:1234']?.message),
   },
 
+  // itch.io: a paid game at 100% off, through the creator's own pages.
+  itch: {
+    stores: ['itch'],
+    async routes(ctx, st) { await itchRoutes(ctx, st); },
+    expect: (s, st) =>
+      s.claimed['itch:101']?.how === 'claimed' && s.claimed['itch:101'].verified === true && st.claims === 1 && !st.paid &&
+      s.games.itch.length === 1 && s.games.itch[0].endDate?.startsWith(st.end.slice(0, 10)) && !st.leaked,
+  },
+  // Already in the library: seen on the game page, nothing is claimed.
+  itchowned: {
+    stores: ['itch'],
+    async routes(ctx, st) { await itchRoutes(ctx, st, { owned: true }); },
+    expect: (s, st) => s.claimed['itch:101']?.how === 'owned' && !st.claims && !st.paid,
+  },
+  // The sale ended after the list was read: the page shows a price, and nothing is clicked.
+  itchpaid: {
+    stores: ['itch'],
+    async routes(ctx, st) { await itchRoutes(ctx, st, { price: 499 }); },
+    expect: (s, st) => !s.claimed['itch:101'] && s.attempts['itch:101']?.status === 'notFree' && !st.claims && !st.paid && !st.downloads,
+  },
+  // Free on the game page, but the price box says otherwise: the box wins.
+  itchpaidbox: {
+    stores: ['itch'],
+    async routes(ctx, st) { await itchRoutes(ctx, st, { box: '$4.99' }); },
+    expect: (s, st) => !s.claimed['itch:101'] && s.attempts['itch:101']?.status === 'notFree' && !st.claims && !st.paid && !st.downloads,
+  },
+  // Signed out, itch.io's button would create an account: it's never pressed.
+  itchloggedout: {
+    stores: ['itch'],
+    async routes(ctx, st) { await itchRoutes(ctx, st, { loggedOut: true }); },
+    expect: (s, st) => !s.claimed['itch:101'] && s.storeStatus.itch?.status === 'notLoggedIn' && !st.claims && !st.paid,
+  },
+  // A sale for downloads only has no claim box.
+  itchdownloadonly: {
+    stores: ['itch'],
+    async routes(ctx, st) { await itchRoutes(ctx, st, { downloadOnly: true }); },
+    expect: (s, st) => !s.claimed['itch:101'] && s.attempts['itch:101']?.status === 'unavailable' && /download only/.test(s.attempts['itch:101'].message) && !st.claims,
+  },
+  // The claim is sent, but the box stays: not counted as claimed.
+  itchnotconfirmed: {
+    stores: ['itch'],
+    async routes(ctx, st) { await itchRoutes(ctx, st, { refuse: true }); },
+    expect: (s, st) => !s.claimed['itch:101'] && s.attempts['itch:101']?.status === 'error' && st.claims === 1 && !st.paid,
+  },
+  // The box is gone, but without itch.io's notice (as on an error page): not counted either.
+  itchnonotice: {
+    stores: ['itch'],
+    async routes(ctx, st) { await itchRoutes(ctx, st, { noNotice: true }); },
+    expect: (s, st) => !s.claimed['itch:101'] && /did not confirm/.test(s.attempts['itch:101']?.message) && st.claims === 1,
+  },
   // Steam's rate limit: an ordinary failure, retried later.
   steambusy: {
     stores: ['steam'],
@@ -580,6 +630,52 @@ async function fabRoutes(ctx, st, { paid, eula, owned, two, stall, pricedData, c
     if (u.pathname === '/eula-accepted') { st.eula = true; return route.fulfill({ body: '' }); }
     if (u.pathname === '/news-ticked') { st.news = true; return route.fulfill({ body: '' }); }
     if (u.pathname === '/ticked-early') { st.tickedEarly = true; return route.fulfill({ body: '' }); }
+    return route.fulfill({ status: 404, body: '' });
+  });
+}
+
+/** (No redirects in mocks: the browser would follow them to the real site.)
+ *  itch.io's sales list and one creator's game, purchase and download pages. */
+async function itchRoutes(ctx, st, o = {}) {
+  st.end = new Date(Date.now() + 5 * 86_400_000).toISOString().replace(/\.\d+Z$/, 'Z');
+  st.owned = !!o.owned;
+  const game = 'https://paper-owl.itch.io/lantern-bay';
+  const data = `<script>init({"id":101,"min_price":499,"actual_price":${o.price ?? 0}});</script>`;
+  const panel = o.loggedOut ? '<div class="user_panel_widget"><a href="https://itch.io/login">Log in</a></div>' : '';
+  const buy = `<a href="${game}/purchase" class="button buy_btn">Download or claim</a>`;
+  await ctx.route(/itch\.(io|zone)/, async (route) => {
+    const req = route.request(); const u = new URL(req.url()); st.hits.push(`${req.method()} ${u.host}${u.pathname}`);
+    if (u.host === 'itch.io' && req.headers().cookie) st.leaked = true;
+    if (u.host === 'itch.io' && u.pathname === '/sales') {
+      if (u.searchParams.has('page')) return route.fulfill(html('<p>No more</p>'));
+      return route.fulfill(html(`<div data-game_id="101" class="game_cell"><a class="title game_link" href="${game}">Lantern Bay</a>
+        <a class="price_tag meta_tag sale" title="Pay $0 or more for this game" href="/s/9001/winter-sale"><div class="price_value">$0</div><div class="sale_tag">-100%</div></a></div>`));
+    }
+    if (u.host === 'itch.io' && u.pathname === '/s/9001/winter-sale') {
+      return route.fulfill(html(`<h1 class="promotion_title">Winter</h1><span class="percent_off">100%</span><span class="promotion_dates">ends <abbr>${st.end}</abbr></span>`));
+    }
+    if (u.host !== 'paper-owl.itch.io') return route.fulfill({ status: 404, body: '' });
+    if (u.pathname === '/lantern-bay') {
+      const banner = st.owned ? '<div class="purchase_banner">You own this game <span class="ownership_reason">Claimed</span></div>' : '';
+      return route.fulfill(html(`${panel}${banner}<h1>Lantern Bay</h1>${buy}${data}`));
+    }
+    if (u.pathname === '/lantern-bay/purchase') {
+      if (req.method() === 'POST') { st.paid = true; return route.fulfill(html('PAID')); }
+      return route.fulfill(html(`<form class="buy_form" method="post" action="${game}/purchase" data-opts='{"logged_in":${!o.loggedOut}}'>
+        <a href="" class="direct_download_btn" onclick="event.preventDefault();location.href='${game}/download/key123'">No thanks, just take me to the downloads</a>
+        <input name="price" type="text" value="${o.box || '$0.00'}"><button type="button">$1.00</button><input type="email" name="email"><button type="submit">Pay with PayPal</button></form>${data}`));
+    }
+    if (u.pathname === '/lantern-bay/claim-key') {
+      st.claims = (st.claims || 0) + 1;
+      if (!o.refuse) st.owned = true;
+      return route.fulfill({ status: 204, body: '' });
+    }
+    if (u.pathname === '/lantern-bay/download/key123') {
+      st.downloads = true;
+      const box = st.owned || o.downloadOnly ? '' : `<div class="claim_to_download_box"><form method="post" action="${game}/claim-key?sig=x" onsubmit="event.preventDefault();fetch(this.action,{method:'POST'}).then(()=>location.reload())"><input type="hidden" name="csrf_token" value="t"><button class="button">${o.loggedOut ? 'Create account to claim' : 'Claim game'}</button></form></div>`;
+      const flash = st.claims && !o.refuse && !o.noNotice ? '<div class="global_flash notice">The game is now linked to your account</div>' : '';
+      return route.fulfill(html(`${panel}${flash}<h1>Download</h1>${box}`));
+    }
     return route.fulfill({ status: 404, body: '' });
   });
 }

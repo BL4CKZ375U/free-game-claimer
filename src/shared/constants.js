@@ -81,6 +81,17 @@ export const STORES = {
     script: 'fab',
     note: 'noteFab',
   },
+  itch: {
+    name: 'itch.io',
+    short: 'itch.io',
+    loginUrl: 'https://itch.io/login',
+    homeUrl: 'https://itch.io/games/on-sale',
+    libraryUrl: 'https://itch.io/my-purchases',
+    // Every creator has a site of their own, <creator>.itch.io, and claims happen there.
+    origins: ['https://itch.io/*', 'https://*.itch.io/*'],
+    script: 'itch',
+    note: 'noteItch',
+  },
   other: {
     name: 'Other stores',
     short: 'Other',
@@ -92,7 +103,7 @@ export const STORES = {
   },
 };
 
-export const STORE_ORDER = ['epic', 'prime', 'steam', 'gog', 'indiegala', 'fab', 'other'];
+export const STORE_ORDER = ['epic', 'prime', 'steam', 'gog', 'indiegala', 'itch', 'fab', 'other'];
 
 // Platforms listed by the "Other stores" source (GamerPower's platform ids).
 export const OTHER_PLATFORMS = {
@@ -124,7 +135,7 @@ export const INTERVALS = {
 };
 
 export const DEFAULT_SETTINGS = {
-  stores: { epic: true, steam: true, prime: false, gog: false, indiegala: false, fab: false, other: false },
+  stores: { epic: true, steam: true, prime: false, gog: false, indiegala: false, itch: false, fab: false, other: false },
   interval: '6h',
   dailyHour: 18,
   runOnStartup: true,
@@ -166,6 +177,10 @@ export const EPIC_PAUSE_MS = [30_000, 90_000];
 // Pause between Fab claims (random in this range), so a week with many free assets
 // isn't bought in a quick burst.
 export const FAB_PAUSE_MS = [10_000, 25_000];
+// itch.io lists hundreds of free games in sale seasons: at most this many claim tabs per
+// check, with a pause (random in this range) after each claim.
+export const ITCH_MAX_PER_CHECK = 10;
+export const ITCH_PAUSE_MS = [10_000, 25_000];
 // Items first seen within this window get a "New" tag.
 export const NEW_TAG_MS = 24 * 60 * 60 * 1000;
 
@@ -189,9 +204,16 @@ export const originsFor = (store) => STORES[store]?.origins || [];
 // hosts. Anything taken from a page or a feed is checked before it's used.
 
 const hostOf = (origin) => origin.replace(/^https:\/\//, '').replace(/\/.*$/, '');
+const isWildcard = (host) => host.startsWith('*.');
 export const STORE_HOSTS = Object.fromEntries(
-  Object.entries(STORES).map(([k, s]) => [k, new Set(s.origins.map(hostOf))])
+  Object.entries(STORES).map(([k, s]) => [k, new Set(s.origins.map(hostOf).filter((h) => !isWildcard(h)))])
 );
+// Stores whose claim tabs may also open a site one level below a host ("*.itch.io").
+const CLAIM_SUBDOMAINS = Object.fromEntries(
+  Object.entries(STORES).map(([k, s]) => [k, s.origins.map(hostOf).filter(isWildcard).map((h) => h.slice(1))])
+);
+const isClaimSubdomain = (host, store) =>
+  (CLAIM_SUBDOMAINS[store] || []).some((end) => host.endsWith(end) && /^[a-z0-9_-]+$/.test(host.slice(0, -end.length)));
 export const ALL_HOSTS = new Set(Object.values(STORE_HOSTS).flatMap((set) => [...set]));
 
 function parseHttps(url) {
@@ -203,11 +225,15 @@ function parseHttps(url) {
   }
 }
 
-/** True for an https URL on one of `store`'s hosts (any store's when `store` is omitted). */
+/**
+ * True for an https URL on one of `store`'s hosts, or without `store` on any store's. Only
+ * with `store` (links and claim tabs) do itch.io's creator sites count: the background's own
+ * requests ask without it, so they never go there.
+ */
 export function isStoreUrl(url, store) {
   const u = parseHttps(url);
   if (!u) return false;
-  return store ? !!STORE_HOSTS[store]?.has(u.hostname) : ALL_HOSTS.has(u.hostname);
+  return store ? !!STORE_HOSTS[store]?.has(u.hostname) || isClaimSubdomain(u.hostname, store) : ALL_HOSTS.has(u.hostname);
 }
 
 // Pages that redeem Prime Gaming codes, by destination.

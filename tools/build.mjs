@@ -39,11 +39,12 @@ const uniq = (list) => [...new Set(list)];
 // limit on where the extension's own pages can connect. Only the store sites are
 // allowed; there is no analytics, update or reporting endpoint, and adding one
 // would need a change here. Cover images may load from the stores' image CDNs.
-const storeOrigins = uniq([...required, ...optional].map((o) => o.replace(/\/\*$/, '')));
+// itch.io's creator sites (*.itch.io) are left out: only claim tabs open those.
+const storeOrigins = uniq([...required, ...optional].map((o) => o.replace(/\/\*$/, '')).filter((o) => !o.includes('*')));
 const imageHosts = [
   'https://*.steamstatic.com', 'https://*.akamaihd.net', 'https://*.epicgames.com', 'https://*.gog-statics.com',
   'https://*.gog.com', 'https://*.indiegalacdn.com', 'https://*.indiegala.com', 'https://*.media-amazon.com',
-  'https://*.ssl-images-amazon.com', 'https://*.fab.com', 'https://www.gamerpower.com',
+  'https://*.ssl-images-amazon.com', 'https://*.fab.com', 'https://img.itch.zone', 'https://www.gamerpower.com',
 ];
 const csp = [
   "default-src 'none'",

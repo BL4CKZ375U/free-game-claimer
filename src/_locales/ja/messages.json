@@ -575,6 +575,9 @@
   "noteFab": {
     "message": "試験運用中 · Epicのログインを使用"
   },
+  "noteItch": {
+    "message": "itch.ioの全サイトへのアクセスが必要です（制作者ごとにサイトが異なるため）"
+  },
   "noteOther": {
     "message": "Ubisoft、itch.io、Battle.netなど · 一覧表示と通知のみ"
   },
@@ -688,6 +691,9 @@
   },
   "noteEnded": {
     "message": "この無料配布は終了したようです"
+  },
+  "noteDownloadOnly": {
+    "message": "ダウンロードのみ：ライブラリには追加できません"
   },
   "noteLinkAccount": {
     "message": "Amazonがストアアカウントの連携を求めています。開いたタブで手続きを完了してください。"

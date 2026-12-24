@@ -587,6 +587,9 @@
   "noteFab": {
     "message": "Sperimentale · usa il tuo accesso a Epic"
   },
+  "noteItch": {
+    "message": "Richiede l'accesso a tutti i siti itch.io: ogni autore ha il suo"
+  },
   "noteOther": {
     "message": "Ubisoft, itch.io, Battle.net… · solo elenco e notifiche"
   },
@@ -706,6 +709,9 @@
   },
   "noteEnded": {
     "message": "Questa offerta sembra terminata"
+  },
+  "noteDownloadOnly": {
+    "message": "Solo download: questa offerta non si può aggiungere alla tua libreria"
   },
   "noteLinkAccount": {
     "message": "Amazon ti chiede di collegare il tuo account dello store. Completa l'operazione nella scheda aperta."

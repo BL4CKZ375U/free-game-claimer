@@ -575,6 +575,9 @@
   "noteFab": {
     "message": "实验性功能 · 使用你的 Epic 登录"
   },
+  "noteItch": {
+    "message": "需要访问所有 itch.io 站点：每位创作者都有自己的站点"
+  },
   "noteOther": {
     "message": "Ubisoft、itch.io、Battle.net 等 · 仅列出和通知"
   },
@@ -688,6 +691,9 @@
   },
   "noteEnded": {
     "message": "此优惠似乎已结束"
+  },
+  "noteDownloadOnly": {
+    "message": "仅限下载：无法添加到你的库中"
   },
   "noteLinkAccount": {
     "message": "Amazon 要求你关联商店账户。请在打开的标签页中完成。"

@@ -12,7 +12,7 @@ body:
     id: store
     attributes:
       label: Store
-      options: [Epic Games, Steam, GOG, IndieGala, Prime Gaming, Fab, Other stores, The extension itself]
+      options: [Epic Games, Steam, GOG, IndieGala, itch.io, Prime Gaming, Fab, Other stores, The extension itself]
     validations:
       required: true
   - type: textarea

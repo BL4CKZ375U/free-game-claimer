@@ -635,6 +635,9 @@
   "noteFab": {
     "message": "تجريبي · يستخدم تسجيل دخولك إلى Epic"
   },
+  "noteItch": {
+    "message": "يلزم الوصول إلى جميع مواقع itch.io: لكل مطوّر موقعه الخاص"
+  },
   "noteOther": {
     "message": "للعرض والإشعار فقط · Ubisoft وitch.io وBattle.net وغيرها"
   },
@@ -778,6 +781,9 @@
   },
   "noteEnded": {
     "message": "يبدو أن هذا العرض قد انتهى"
+  },
+  "noteDownloadOnly": {
+    "message": "للتنزيل فقط: لا يمكن إضافة هذا العرض إلى مكتبتك"
   },
   "noteLinkAccount": {
     "message": "يطلب Amazon ربط حسابك في المتجر. يُرجى إكمال ذلك في علامة التبويب المفتوحة."

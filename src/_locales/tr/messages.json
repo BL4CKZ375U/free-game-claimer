@@ -587,6 +587,9 @@
   "noteFab": {
     "message": "Deneysel · Epic girişinizi kullanır"
   },
+  "noteItch": {
+    "message": "Tüm itch.io sitelerine erişim gerekir: her geliştiricinin kendi sitesi var"
+  },
   "noteOther": {
     "message": "Ubisoft, itch.io, Battle.net… · yalnızca liste ve bildirim"
   },
@@ -706,6 +709,9 @@
   },
   "noteEnded": {
     "message": "Bu teklif sona ermiş görünüyor"
+  },
+  "noteDownloadOnly": {
+    "message": "Yalnızca indirme: bu teklif kütüphanenize eklenemez"
   },
   "noteLinkAccount": {
     "message": "Amazon, mağaza hesabınızı bağlamanızı istiyor. İşlemi açılan sekmede tamamlayın."

@@ -15,7 +15,7 @@ const MAX_LINKS = 50;
 const MAX_PAGES = 10;
 
 // The options of the Store question in .github/ISSUE_TEMPLATE/problem-report.yml.
-export const STORES = ['Epic Games', 'Steam', 'GOG', 'IndieGala', 'Prime Gaming', 'Fab', 'Other stores', 'The extension itself'];
+export const STORES = ['Epic Games', 'Steam', 'GOG', 'IndieGala', 'itch.io', 'Prime Gaming', 'Fab', 'Other stores', 'The extension itself'];
 
 /** The store and version in a problem report's text, or null when either is missing or odd. */
 export function parseReport(body) {

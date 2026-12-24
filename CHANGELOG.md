@@ -6,11 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
 ## [Unreleased]
+
+## [2.1.0-rc.1] — 2026-12-24
 ### Added
+- **itch.io, as a store of its own** (off by default): lists paid games that are 100% off for a while, with their end dates, and claims them into your library through itch.io's own "No thanks, just take me to the downloads" link and "Claim game" button. The price box and payment buttons are never touched, and a game counts as claimed only once itch.io says so. At most 10 games per check, with a pause after each claim.
+- New optional site access, asked for only when itch.io is switched on: `https://itch.io/*` and `https://*.itch.io/*`, because every creator has a site of their own and claims happen there. The extension's background requests go to `itch.io` only (`connect-src`), and creators' sites open only in claim tabs. Covers load from `img.itch.zone`.
 - **The popup, the notifications and the security-check bar in 12 more languages**: German, French, Spanish, Italian, Brazilian Portuguese, Polish, Russian, Turkish, Japanese, Korean, Simplified Chinese and Arabic (right to left). The browser's language decides; any other language gets English. Machine-assisted: corrections from native speakers are welcome. The activity log, the diagnostics and the CSV export stay in English, so that problem reports can be read.
 - The diagnostics name the popup's language.
 - Tests: `tests/locales.cjs` checks every message, its placeholders and plural forms in every language; `tests/languages.cjs` opens the popup in German, Russian and Arabic and looks for English leftovers and texts that don't fit.
-- Docs: research on itch.io and STOVE (with unconnected list parsers in `tools/prototypes/`), Humble Bundle, Meta Quest, IndieGala's Wheel of Fortune, activating Steam keys, redeeming Prime codes on Microsoft and Legacy Games, running on a server (with an unpublished, untested Docker prototype in `tools/prototypes/server/`) and Microsoft Edge Add-ons, in `docs/research/`.
+- Docs: research on itch.io, STOVE (with an unconnected list parser in `tools/prototypes/`), Humble Bundle, Meta Quest, IndieGala's Wheel of Fortune, activating Steam keys, redeeming Prime codes on Microsoft and Legacy Games, running on a server (with an unpublished, untested Docker prototype in `tools/prototypes/server/`) and Microsoft Edge Add-ons, in `docs/research/`.
 
 ### Changed
 - The status line shows the time of the next check ("next 18:30") when it's an hour or more away, instead of the hours left.

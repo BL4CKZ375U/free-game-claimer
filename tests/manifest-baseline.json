@@ -33,6 +33,8 @@
     "https://luna.amazon.pl/*",
     "https://luna.amazon.se/*",
     "https://www.amazon.com/ap/*",
+    "https://itch.io/*",
+    "https://*.itch.io/*",
     "https://www.fab.com/*",
     "https://www.gamerpower.com/*"
   ],
@@ -61,6 +63,7 @@
     "https://luna.amazon.pl",
     "https://luna.amazon.se",
     "https://www.amazon.com/ap",
+    "https://itch.io",
     "https://www.fab.com",
     "https://www.gamerpower.com"
   ]

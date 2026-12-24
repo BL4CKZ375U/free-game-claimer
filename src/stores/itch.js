@@ -1,13 +1,13 @@
-// PROTOTYPE, not wired into the extension. itch.io: paid games that are 100% off for a while.
-// Pure parsing only; see docs/research/itch-io.md for where the pages come from.
-//
-//   1. https://itch.io/sales?min_discount=90   -> parseItchSales(html)
-//   2. https://itch.io/s/<sale id>/<slug>      -> parseItchSalePage(html), for the end date
-//   3. withSaleDetails(items, saleId, details) -> the finished items
-//
-// Both pages are on itch.io itself and need no login and no cookies.
+// itch.io: paid games that are 100% off for a while. Reads public pages on itch.io itself,
+// without cookies; creators' own sites (<creator>.itch.io) are only opened in a claim tab.
+// How the pages work: docs/research/itch-io.md
+import { fetchText } from './http.js';
 
-export const ITCH_SALES_URL = 'https://itch.io/sales?min_discount=90';
+const SALES_URL = 'https://itch.io/sales?min_discount=90'; // 100 isn't accepted
+// Sale seasons list hundreds of games: be modest with requests. End dates already known
+// from the last check are kept, so each check looks up a few more.
+const MAX_PAGES = 3;
+const MAX_SALE_LOOKUPS = 15;
 
 const decode = (s = '') =>
   s
@@ -104,21 +104,51 @@ export function parseItchSalePage(html) {
   return {
     rate,
     endDate: Number.isNaN(end) ? null : new Date(end).toISOString(),
-    gameIds: [...own.matchAll(/data-game_id="(\d+)"[^>]*class="game_cell|class="game_cell[^>]*data-game_id="(\d+)"/g)].map((m) => m[1] || m[2]),
     game: game ? { id: String(game.id), price: game.actual_price, normalPrice: game.min_price } : null,
   };
 }
 
-/**
- * Adds the end date to the items of one sale, and drops those the sale page doesn't confirm as free now.
- * @param {any[]} items @param {string} saleId @param {ReturnType<typeof parseItchSalePage>} sale
- */
-export function withSaleDetails(items, saleId, sale, now = Date.now()) {
-  return items.flatMap((item) => {
-    if (item.saleId !== saleId) return [item];
-    if (!sale || sale.rate !== 100 || !sale.gameIds.includes(item.id)) return [];
-    if (!sale.endDate || Date.parse(sale.endDate) <= now) return [];
-    if (sale.game?.id === item.id && !(sale.game.price === 0 && sale.game.normalPrice > 0)) return [];
-    return [{ ...item, endDate: sale.endDate }];
-  });
+/** One item with what its sale's page says, or null when that page shows it isn't free now. */
+export function withSale(item, sale, now = Date.now()) {
+  if (!sale) return item; // unreadable: the claim page is checked anyway
+  if (sale.rate !== 100 || (sale.endDate && Date.parse(sale.endDate) <= now)) return null;
+  if (sale.game?.id === item.id && !(sale.game.price === 0 && sale.game.normalPrice > 0)) return null;
+  return { ...item, endDate: sale.endDate };
+}
+
+/** @param {any} settings @param {any[]} [known] The store's list from the last check. */
+export async function discoverItch(settings, known = []) {
+  const items = new Map();
+  const errors = [];
+  for (let page = 1; page <= MAX_PAGES; page++) {
+    let html;
+    try {
+      html = await fetchText(page === 1 ? SALES_URL : `${SALES_URL}&page=${page}`);
+    } catch (e) {
+      if (page === 1) throw e;
+      errors.push(`page ${page} of the sales: ${e.message}`);
+      break;
+    }
+    // There is always some sale at 90% or more: no cells at all means the page changed.
+    if (!/class="game_cell[ "]/.test(html)) {
+      if (page === 1) throw new Error("itch.io's sales page has changed: no games found on it");
+      break;
+    }
+    for (const item of parseItchSales(html)) if (!items.has(item.id)) items.set(item.id, item);
+  }
+
+  const sales = new Map(); // sale page -> what it says
+  for (const k of known) if (k.saleUrl && k.endDate) sales.set(k.saleUrl, { rate: 100, endDate: k.endDate, game: null });
+  let lookups = 0;
+  for (const { saleUrl } of items.values()) {
+    if (sales.has(saleUrl)) continue;
+    if (lookups++ >= MAX_SALE_LOOKUPS) break;
+    try {
+      sales.set(saleUrl, parseItchSalePage(await fetchText(saleUrl)));
+    } catch (e) {
+      errors.push(`end dates: ${e.message}`);
+      break; // the rest just show no end date this time
+    }
+  }
+  return { items: [...items.values()].map((i) => withSale(i, sales.get(i.saleUrl))).filter(Boolean), errors };
 }

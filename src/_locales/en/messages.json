@@ -665,6 +665,9 @@
   "noteFab": {
     "message": "Experimental · uses your Epic login"
   },
+  "noteItch": {
+    "message": "Needs access to all itch.io sites: each creator has their own"
+  },
   "noteOther": {
     "message": "Ubisoft, itch.io, Battle.net… · list & notify only"
   },
@@ -797,6 +800,9 @@
   },
   "noteEnded": {
     "message": "This offer seems to have ended"
+  },
+  "noteDownloadOnly": {
+    "message": "Download only: this offer can't be added to your library"
   },
   "noteLinkAccount": {
     "message": "Amazon asks you to link your store account. Finish it in the opened tab."

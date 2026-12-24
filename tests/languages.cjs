@@ -24,7 +24,7 @@ function sampleData() {
   });
   const day = (n) => new Date(now + n * 86_400_000).toISOString();
   return {
-    settings: { stores: { epic: true, steam: true, prime: true, gog: true, indiegala: true, fab: true, other: true }, interval: 'daily', welcomeDone: false },
+    settings: { stores: { epic: true, steam: true, prime: true, gog: true, indiegala: true, itch: true, fab: true, other: true }, interval: 'daily', welcomeDone: false },
     games: {
       epic: [game('epic', 'one', { endDate: day(3), note: '100% off sale' }), game('epic', 'two', { status: 'upcoming', startDate: day(3), endDate: day(9) }), game('epic', 'three', { regionLocked: true })],
       steam: [game('steam', 'four', { reviews: { total: 90, positive: 88 } }), game('steam', 'five')],

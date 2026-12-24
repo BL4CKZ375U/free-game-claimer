@@ -21,11 +21,10 @@ What's left to do, so the owner and contributors can follow along. Finished work
 ## Future features (not scheduled yet)
 
 ### New stores
-- [x] Researched and skipped: Humble Bundle. Giveaways are rare, and its robots.txt forbids automated tools ([why](research/humble-bundle.md))
-- [ ] itch.io, step 1: list paid games that are 100% off from itch.io itself, with end dates ([research](research/itch-io.md))
-- [ ] itch.io, step 2: claim them in a tab (needs optional access to `*.itch.io`; the signed-in steps are confirmed)
+- [ ] Later: Humble Bundle. Its robots.txt forbids automated tools, so at most list its giveaways from another source ([research](research/humble-bundle.md))
+- [x] itch.io: list and claim paid games that are 100% off (2.1.0). Add it to the store listing and its translations before releasing
 - [ ] STOVE: list its limited-time free games, then claim them once the checkout is checked with an account ([research](research/stove.md))
-- [x] Researched and skipped: Meta Quest. No public list of offers, and Meta's terms forbid automated access ([why](research/meta-quest.md))
+- [ ] Later: Meta Quest. Meta's terms forbid automated access, and there's no public list of offers ([research](research/meta-quest.md))
 
 ### Seen in a similar extension, missing here
 From the competitor research in December 2026 (ideas only; their code is GPL and isn't copied).

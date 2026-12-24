@@ -115,6 +115,6 @@ Every creator has their own subdomain, so claiming can't be done with one fixed 
 
 **Effort:** S for the list, M for claiming.
 
-## Prototype
+## Built in 2.1.0
 
-`tools/prototypes/itch-io.mjs` reads the list and a sale's page. Test: `node tests/prototypes/itch-io.cjs` (synthetic pages). It was also run once on the real pages from this check and found the 6 paid games. It isn't wired into anything.
+`src/stores/itch.js` (list) and `src/content/itch.js` (claim). Tests: `tests/itch.cjs` and the `itch…` scenarios in `tests/e2e.cjs`.
