@@ -7,6 +7,10 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.0.2-rc.5] — 2026-12-24
+### Added
+- A warning next to the Steam switch in Settings, and in the README: Steam's agreement bans automated tools, and Valve can restrict or close accounts for it. Nothing about how Steam works in the extension has changed.
+
 ## [2.0.2-rc.4] — 2026-12-24
 ### Added
 - **A bar on the store page while it needs you.** During a security check, an age or PIN check, or a licence agreement, the claim tab shows "Free Game Claimer: please complete the security check on this page" at the top, also when the check is inside Epic's checkout. Clicks go through it, so it never covers the check. It goes away, with the ⚠ in the tab's title and the notification, once you're done.

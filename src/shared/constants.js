@@ -35,6 +35,7 @@ export const STORES = {
     origins: ['https://store.steampowered.com/*', 'https://api.steampowered.com/*'],
     required: true,
     script: 'steam',
+    note: "Steam's agreement bans automated tools, and Valve can restrict or close accounts for it. Use at your own risk",
   },
   gog: {
     name: 'GOG',
