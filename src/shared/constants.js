@@ -36,6 +36,7 @@ export const STORES = {
     origins: ['https://store.steampowered.com/*', 'https://api.steampowered.com/*'],
     required: true,
     script: 'steam',
+    note: 'noteSteam',
   },
   gog: {
     name: 'GOG',

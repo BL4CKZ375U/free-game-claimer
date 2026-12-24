@@ -662,6 +662,9 @@
   "noteNeedsPrime": {
     "message": "Needs Amazon Prime"
   },
+  "noteSteam": {
+    "message": "Steam's agreement bans automated tools, and Valve can restrict or close accounts for it. Use at your own risk"
+  },
   "noteFab": {
     "message": "Experimental · uses your Epic login"
   },

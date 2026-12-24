@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
 ## [Unreleased]
+
+## [2.1.0-rc.2] — 2026-12-24
+### Added
+- The Steam warning from 2.0.2-rc.5, in all 13 languages.
+
 ### Fixed
 - Popup: the buttons of the blue notes ("Welcome", "Updated to…") sit next to the text again instead of stacked below it.
 
@@ -20,6 +25,10 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ### Changed
 - The status line shows the time of the next check ("next 18:30") when it's an hour or more away, instead of the hours left.
+
+## [2.0.2-rc.5] — 2026-12-24
+### Added
+- A warning next to the Steam switch in Settings, and in the README: Steam's agreement bans automated tools, and Valve can restrict or close accounts for it. Nothing about how Steam works in the extension has changed.
 
 ## [2.0.2-rc.4] — 2026-12-24
 ### Added
@@ -96,7 +105,6 @@ Everything from 2.0.1-rc.1 to rc.4, tested live in Chrome. Their entries below h
 ### Fixed
 - Epic checkout in all 16 of Epic's store languages, including reading the price in each, so a priced checkout is refused in any language.
 - A repeated notification pops up again instead of silently replacing the old one. A notification that can't be shown is logged.
-
 
 ## [2.0.1-rc.4] — 2026-12-23
 ### Changed

@@ -572,6 +572,9 @@
   "noteNeedsPrime": {
     "message": "需要 Amazon Prime"
   },
+  "noteSteam": {
+    "message": "Steam 协议禁止使用自动化工具，Valve 可能因此限制或关闭帐户。使用风险自负"
+  },
   "noteFab": {
     "message": "实验性功能 · 使用你的 Epic 登录"
   },

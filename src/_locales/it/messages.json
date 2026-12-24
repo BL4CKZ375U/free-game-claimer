@@ -584,6 +584,9 @@
   "noteNeedsPrime": {
     "message": "Richiede Amazon Prime"
   },
+  "noteSteam": {
+    "message": "Il contratto di Steam vieta gli strumenti automatici e Valve può limitare o chiudere gli account per questo motivo. Usalo a tuo rischio"
+  },
   "noteFab": {
     "message": "Sperimentale · usa il tuo accesso a Epic"
   },

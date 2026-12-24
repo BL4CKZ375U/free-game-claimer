@@ -85,6 +85,9 @@ const check = (name, ok, detail = '') => {
   const n = (t) => Number((t.match(/Waiting (\d+) s/) || [])[1]);
   check('The pause counts down', n(a) > n(b) && n(b) > 0 && /before the next Epic claim/.test(b), `${a.trim()} → ${b.trim()}`);
 
+  const steamRow = await page.locator('#settingsRoot .store-block > label.row', { hasText: 'Steam' }).first().textContent();
+  check('Settings warn about Steam and automation', /bans automated tools/.test(steamRow) && /own risk/.test(steamRow), steamRow.trim().slice(0, 60));
+
   // With every switched-on store allowed, Settings shows no stray text (rc.15 showed "null").
   await sw.evaluate(async () => {
     const { settings } = await chrome.storage.local.get('settings');

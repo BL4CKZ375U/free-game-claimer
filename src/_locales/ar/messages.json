@@ -632,6 +632,9 @@
   "noteNeedsPrime": {
     "message": "يتطلب Amazon Prime"
   },
+  "noteSteam": {
+    "message": "تحظر اتفاقية Steam الأدوات الآلية، وقد تقيّد Valve الحسابات أو تغلقها بسبب ذلك. الاستخدام على مسؤوليتك"
+  },
   "noteFab": {
     "message": "تجريبي · يستخدم تسجيل دخولك إلى Epic"
   },

@@ -572,6 +572,9 @@
   "noteNeedsPrime": {
     "message": "Amazon Prime 필요"
   },
+  "noteSteam": {
+    "message": "Steam 약관은 자동화 도구를 금지하며, Valve가 이를 이유로 계정을 제한하거나 해지할 수 있습니다. 본인 책임하에 사용하세요"
+  },
   "noteFab": {
     "message": "실험적 기능 · Epic 로그인 사용"
   },

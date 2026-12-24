@@ -584,6 +584,9 @@
   "noteNeedsPrime": {
     "message": "Amazon Prime gerekir"
   },
+  "noteSteam": {
+    "message": "Steam sözleşmesi otomatik araçları yasaklar ve Valve bu nedenle hesapları kısıtlayabilir veya kapatabilir. Riski size aittir"
+  },
   "noteFab": {
     "message": "Deneysel · Epic girişinizi kullanır"
   },

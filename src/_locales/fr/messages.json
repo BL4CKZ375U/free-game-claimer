@@ -584,6 +584,9 @@
   "noteNeedsPrime": {
     "message": "Nécessite Amazon Prime"
   },
+  "noteSteam": {
+    "message": "L'accord de souscription Steam interdit les outils automatisés, et Valve peut restreindre ou fermer des comptes pour cette raison. À utiliser à vos risques"
+  },
   "noteFab": {
     "message": "Expérimental · utilise votre connexion Epic"
   },
