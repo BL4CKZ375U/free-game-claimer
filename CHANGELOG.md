@@ -7,6 +7,14 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.0.2-rc.6] — 2026-12-24
+### Changed
+- **Steam is off by default on new installs**, because its agreement bans automated tools. Existing users keep the setting they have.
+- Switching Steam on first shows a warning that Valve can restrict or close the account, with **Cancel** and a red **Allow anyway**.
+
+### Fixed
+- Settings changed while a check was running weren't saved.
+
 ## [2.0.2-rc.5] — 2026-12-24
 ### Added
 - A warning next to the Steam switch in Settings, and in the README: Steam's agreement bans automated tools, and Valve can restrict or close accounts for it. Nothing about how Steam works in the extension has changed.

@@ -345,3 +345,19 @@ input[type="range"] { accent-color: var(--accent); width: 130px; }
 .ask .link:hover, .ask .link:focus-visible { color: var(--text); }
 
 .banner .ghosty { background: transparent; color: inherit; border: 1px solid currentColor; opacity: .8; }
+
+/* ---- "this store forbids automation" dialog */
+.risk {
+  width: min(320px, calc(100% - 32px));
+  padding: 16px;
+  background: #1a1416;
+  color: inherit;
+  border: 1px solid #7a2a2a;
+  border-radius: 12px;
+}
+.risk::backdrop { background: rgba(0, 0, 0, .65); }
+.risk h2 { margin: 0 0 8px; font-size: 15px; color: inherit; text-transform: none; letter-spacing: 0; }
+.risk p { margin: 0 0 14px; font-size: 13px; line-height: 1.45; }
+.risk-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.risk-allow { background: #c62828; color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; font-weight: 650; }
+.risk-allow:hover { background: #d63a3a; }

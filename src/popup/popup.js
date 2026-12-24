@@ -81,7 +81,9 @@ function mergeSettings(saved = {}) {
 async function loadState() {
   const s = await local.get(null);
   state = {
-    settings: mergeSettings(s.settings),
+    // The same object every time: the Settings tab's switches hold on to it, and it isn't
+    // drawn again for every reload (a check reloads often). Otherwise their changes are lost.
+    settings: Object.assign(state?.settings || {}, mergeSettings(s.settings)),
     games: s.games || {},
     claimed: s.claimed || {},
     attempts: s.attempts || {},
@@ -691,6 +693,26 @@ function storeOptions(key) {
   }
 }
 
+/** Asks before a store that forbids automation is switched on. Esc and Cancel mean no. */
+function confirmRisk(key) {
+  return new Promise((resolve) => {
+    const dialog = /** @type {HTMLDialogElement} */ (el('dialog', { class: 'risk', 'aria-labelledby': 'riskTitle', 'aria-describedby': 'riskText' },
+      el('h2', { id: 'riskTitle', text: `Turn on ${STORES[key].name}?` }),
+      el('p', { id: 'riskText', text: STORES[key].risk }),
+      el('div', { class: 'risk-buttons' },
+        el('button', { class: 'ghost', autofocus: true, text: 'Cancel', onclick: () => dialog.close() }),
+        el('button', { class: 'risk-allow', text: 'Allow anyway', onclick: () => dialog.close('allow') })
+      )
+    ));
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      resolve(dialog.returnValue === 'allow');
+    });
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+}
+
 function renderSettings() {
   const s = state.settings;
   const statusText = (key) => {
@@ -708,8 +730,14 @@ function renderSettings() {
     const input = el('input', { type: 'checkbox', class: 'switch', checked: !!s.stores[key] });
     // Switching a store on doesn't ask for site access straight away: the browser's
     // prompt closes the popup. Pick all your stores, then "Allow all" asks once.
-    input.addEventListener('change', () => {
-      s.stores[key] = input.checked;
+    input.addEventListener('change', async () => {
+      if (input.checked && STORES[key].risk) {
+        input.checked = false; // stays off until the user accepts the risk
+        if (!(await confirmRisk(key))) return;
+        state.settings.stores[key] = true; // the settings may have been reloaded meanwhile
+      } else {
+        s.stores[key] = input.checked;
+      }
       save().then(renderSettings);
     });
     const st = statusText(key);

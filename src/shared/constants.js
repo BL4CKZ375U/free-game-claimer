@@ -36,6 +36,8 @@ export const STORES = {
     required: true,
     script: 'steam',
     note: "Steam's agreement bans automated tools, and Valve can restrict or close accounts for it. Use at your own risk",
+    // Shown in a dialog before the store can be switched on.
+    risk: "Steam's agreement forbids automated tools like this one. Valve can restrict or close your account for it without notice, and you could lose access to your games.",
   },
   gog: {
     name: 'GOG',
@@ -123,7 +125,8 @@ export const INTERVALS = {
 };
 
 export const DEFAULT_SETTINGS = {
-  stores: { epic: true, steam: true, prime: false, gog: false, indiegala: false, fab: false, other: false },
+  // Steam is off until the user has seen its warning. Saved settings keep their own choice.
+  stores: { epic: true, steam: false, prime: false, gog: false, indiegala: false, fab: false, other: false },
   interval: '6h',
   dailyHour: 18,
   runOnStartup: true,

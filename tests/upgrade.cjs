@@ -50,7 +50,7 @@ const now = Date.now();
 // What a user who has used the extension for a while has saved.
 const SAVED = {
   settings: {
-    stores: { epic: true, steam: false, prime: false, gog: true, indiegala: true, fab: false, other: true },
+    stores: { epic: true, steam: true, prime: false, gog: true, indiegala: true, fab: false, other: true },
     interval: 'daily',
     dailyHour: 7,
     autoClaim: true,
