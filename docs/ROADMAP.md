@@ -33,8 +33,8 @@ From the competitor research in December 2026 (ideas only; their code is GPL and
 - [x] A banner on the store page during a security check, and resuming the claim after Cloudflare reloads the page (2.0.2)
 - [x] Skip Epic games not sold in your region before opening a claim tab (2.0.2)
 - [x] Release safety: a test that updates from the last release with real saved data
-- [ ] Release safety: a staged Chrome rollout (10% first) with rollback steps
-- [ ] GitHub automation: an alert issue when several problem reports name the same problem, and removing scam "download this fix" comments
+- [x] Release safety: a staged Chrome rollout (10% first) with rollback steps ([PUBLISHING.md](PUBLISHING.md))
+- [x] GitHub automation: an alert issue when several problem reports name the same problem, and hiding scam "download this fix" comments
 - [x] A gentle "rate us" prompt after several successful claims (2.0.2; off until `REVIEW_URLS` in `src/shared/constants.js` has the store links)
 - [ ] A way to run it on a server (Docker), proposed in the other project
 
