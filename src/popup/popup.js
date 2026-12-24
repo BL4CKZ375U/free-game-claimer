@@ -148,7 +148,7 @@ function autoClaimCard() {
   if (askNote) return el('div', { class: 'banner info', role: 'status' }, el('span', { text: askNote }));
   const pending = state.autoClaimAsk?.pending;
   if (state.settings.autoClaim || !pending || state.running) return null;
-  const n = toDo(visibleGames()).filter((g) => g.status === 'available' && !STORES[g.store]?.notifyOnly && !state.ignored[g.key]).length;
+  const n = toDo(visibleGames()).filter((g) => g.status === 'available' && !g.regionLocked && !STORES[g.store]?.notifyOnly && !state.ignored[g.key]).length;
   if (!n) return null;
   const answer = async (a, note) => {
     askNote = note;
@@ -181,6 +181,7 @@ function itemState(item) {
   if (state.ignored[item.key]) return ['Ignored', 'off'];
   const a = state.attempts[item.key];
   if (a?.status === 'unavailable') return ['Not available', 'off'];
+  if (item.regionLocked) return ['Not available', 'off'];
   if (a?.status === 'notFree') return ['Not free for you', 'off'];
   if (a?.status === 'external') return ['Claim on the store', 'soon'];
   if (a?.status === 'linkRequired') return ['Link account', 'wait'];
@@ -408,7 +409,7 @@ function gameCard(g) {
         canClaim
           ? el('button', {
               class: 'mini',
-              text: kind === 'bad' ? 'Retry' : kind === 'off' && a ? 'Try anyway' : 'Claim now',
+              text: kind === 'bad' ? 'Retry' : kind === 'off' && (a || g.regionLocked) ? 'Try anyway' : 'Claim now',
               onclick: (e) => {
                 e.stopPropagation();
                 send({ type: 'fgc:claim', key: g.key });

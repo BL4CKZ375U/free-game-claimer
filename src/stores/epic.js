@@ -32,6 +32,7 @@ function epicItem(el, slug, extra) {
     image: epicImage(el),
     description: el.description && el.description !== el.title ? el.description : '',
     status: 'available',
+    offer: { namespace: el.namespace, id: el.id }, // for markRegionLocked, which removes it
     ...extra,
   };
 }
@@ -180,6 +181,56 @@ async function epicMobile(platform) {
   return items;
 }
 
+// Games Epic doesn't sell in the visitor's country: their page only says so after a claim
+// tab has opened. Epic lists those countries per offer, and tells a visitor their own.
+const OFFERS_PER_QUERY = 20;
+
+async function offerRegions(offers) {
+  const json = await fetchJson('https://store.epicgames.com/graphql', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      query: `query offerRegions(${offers.map((_, i) => `$n${i}: String!, $i${i}: String!`).join(', ')}) { Catalog { ${offers
+        .map((_, i) => `o${i}: catalogOffer(namespace: $n${i}, id: $i${i}) { countriesBlacklist countriesWhitelist }`)
+        .join(' ')} } }`,
+      variables: Object.fromEntries(offers.flatMap((o, i) => [[`n${i}`, o.namespace], [`i${i}`, o.id]])),
+    }),
+  });
+  return offers.map((_, i) => json?.data?.Catalog?.[`o${i}`] || null);
+}
+
+const soldIn = (region, country) =>
+  !region?.countriesBlacklist?.includes(country) &&
+  (!region?.countriesWhitelist?.length || region.countriesWhitelist.includes(country));
+
+/**
+ * Marks the games not sold in the visitor's country. Only a clear answer marks one: if
+ * either lookup fails, the claim goes ahead and the game's page decides, as before.
+ * The country is used here and then dropped: never saved, logged or shown.
+ */
+async function markRegionLocked(items) {
+  const checked = items.filter((i) => i.offer?.namespace && i.offer.id);
+  try {
+    const batches = [];
+    for (let i = 0; i < checked.length; i += OFFERS_PER_QUERY) batches.push(checked.slice(i, i + OFFERS_PER_QUERY));
+    const regions = (await Promise.all(batches.map((b) => offerRegions(b.map((i) => i.offer))))).flat();
+    // Most games are sold everywhere: then there's no need to ask for the country.
+    if (regions.some((r) => r?.countriesBlacklist?.length || r?.countriesWhitelist?.length)) {
+      const country = (await fetchJson('https://www.epicgames.com/id/api/location'))?.country;
+      if (/^[A-Z]{2}$/.test(country)) {
+        checked.forEach((item, i) => {
+          if (soldIn(regions[i], country)) return;
+          item.regionLocked = true;
+          item.note = 'Not sold in your region';
+        });
+      }
+    }
+  } catch {
+    // Not known: the game's page still says so in the claim tab.
+  }
+  for (const item of items) delete item.offer;
+}
+
 export async function discoverEpic(settings) {
   const errors = [];
   const items = await epicWeekly();
@@ -194,5 +245,6 @@ export async function discoverEpic(settings) {
     if (r.status === 'fulfilled') items.push(...r.value);
     else errors.push(`${optional[i][0]}: ${r.reason?.message || r.reason}`);
   });
+  await markRegionLocked(items);
   return { items, errors };
 }

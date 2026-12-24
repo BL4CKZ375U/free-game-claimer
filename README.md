@@ -25,6 +25,7 @@ A browser extension for **Chrome** and **Firefox** (desktop and Android) that fi
 * Steam: minimum % of positive reviews, minimum number of reviews, skip games with nudity or sexual content, skip games whose developer disclosed **generative AI** use, and include or exclude DLC and soundtracks.
 * Defaults for new installs: Steam skips games with nudity or sexual content and games that use generative AI, and includes DLC and soundtracks. Prime GOG codes are saved for you to redeem with one click.
 * **Ignore** any game so it's never claimed (and unignore it later).
+* Epic games not sold in your region are skipped without opening a tab. **Try anyway** still lets you claim one by hand.
 * Prime Gaming: choose which destinations to claim (Amazon Games app, Epic, GOG, Microsoft, Legacy Games).
 * Other stores: choose the platforms.
 

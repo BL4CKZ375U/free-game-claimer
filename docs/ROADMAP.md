@@ -7,8 +7,8 @@ What's left to do, so the owner and contributors can follow along. Finished work
 - [x] Chrome Web Store: resubmit 2.0.1 (2.0.0 was rejected for keyword lists in the description)
 - [ ] Chrome Web Store: wait for the review of 2.0.1, then share the listing link
 - [x] Firefox Add-ons: create an account, submit 2.0.1 by hand ([PUBLISHING.md](PUBLISHING.md))
-- [ ] GitHub release `v2.0.1`: Actions → Release → Run workflow, **before** saving any store API keys
-- [ ] Save the store API keys as repo secrets, so releases from 2.0.2 on reach the stores automatically
+- [x] GitHub release `v2.0.1`
+- [x] Save the store API keys as repo secrets, so releases from 2.0.2 on reach the stores automatically
 
 ## Extension
 
@@ -30,7 +30,7 @@ From the competitor research in December 2026 (ideas only; their code is GPL and
 - [ ] IndieGala's daily Wheel of Fortune, and activating the Steam keys it wins
 - [ ] Prime Gaming codes redeemed on Microsoft and Legacy Games (only GOG codes are redeemed today)
 - [ ] A banner on the store page during a security check, and resuming the claim after Cloudflare reloads the page
-- [ ] Skip Epic games not sold in your region before opening a claim tab
+- [x] Skip Epic games not sold in your region before opening a claim tab (2.0.2)
 - [x] Release safety: a test that updates from the last release with real saved data
 - [ ] Release safety: a staged Chrome rollout (10% first) with rollback steps
 - [ ] GitHub automation: an alert issue when several problem reports name the same problem, and removing scam "download this fix" comments

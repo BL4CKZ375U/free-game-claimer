@@ -388,7 +388,7 @@ async function askAutoClaim(trigger) {
   if (Date.now() < (ask.snoozedUntil || 0)) return;
   const waiting = STORE_ORDER.filter((s) => settings.stores[s] && !STORES[s].notifyOnly)
     .flatMap((s) => games[s] || [])
-    .filter((g) => g.status === 'available' && !claimed[g.key] && !ignored[g.key]).length;
+    .filter((g) => g.status === 'available' && !g.regionLocked && !claimed[g.key] && !ignored[g.key]).length;
   if (!waiting) {
     if (ask.pending) await patch({ autoClaimAsk: { ...ask, pending: null } });
     return;
@@ -508,7 +508,7 @@ async function processStore(store, settings, ctx) {
   for (const item of items) {
     if (!seen[item.key]) {
       seen[item.key] = Date.now();
-      if (!firstRun && ['available', 'manual', 'upcoming'].includes(item.status) && !state.claimed[item.key]) {
+      if (!firstRun && ['available', 'manual', 'upcoming'].includes(item.status) && !item.regionLocked && !state.claimed[item.key]) {
         ctx.newItems.push(item);
       }
     }
@@ -540,6 +540,11 @@ async function processStore(store, settings, ctx) {
     const fresh = await getAll();
     if (item.status !== 'available' || fresh.claimed[item.key] || fresh.ignored[item.key]) continue;
     if (!canTryAgain(fresh.attempts[item.key])) continue;
+    if (item.regionLocked) {
+      // Looked up again on every check, so it isn't an attempt; "Try anyway" still opens the page.
+      await log(`[${store}] skipped "${item.title}": not sold in your region`);
+      continue;
+    }
     if (store === 'prime' && !fresh.settings.primeDestinations?.[item.destination || 'aga']) continue;
 
     if (store === 'epic' && settings.epicPace && ctx.lastEpicClaimAt) {
@@ -794,7 +799,7 @@ async function updateBadge() {
     const waiting = enabled
       .filter((s) => !STORES[s].notifyOnly)
       .flatMap((s) => games[s] || [])
-      .filter((i) => i.status === 'available' && !claimed[i.key] && !ignored[i.key] && canTryAgain(attempts[i.key]))
+      .filter((i) => i.status === 'available' && !i.regionLocked && !claimed[i.key] && !ignored[i.key] && canTryAgain(attempts[i.key]))
       // Same rule as the claim loop: Prime offers for a destination that's switched off are never claimed.
       .filter((i) => i.store !== 'prime' || settings.primeDestinations[i.destination || 'aga'])
       .length;

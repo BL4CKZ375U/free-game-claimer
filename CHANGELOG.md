@@ -6,21 +6,29 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
 ## [Unreleased]
-### Fixed
-- Release workflow: **Run workflow** accepts the version with or without the leading "v" (`2.0.1` or `v2.0.1`). Typing `2.0.1` was refused before.
-- `npm run build` and the update test work on Windows, which has no `zip` command.
-- Roadmap: tested live, the library check after an Epic claim, a Fab claim, and **Allow all** on a fresh install.
-- Privacy policy: explains that switching Prime Gaming on makes Chrome grant access to all of `www.amazon.com`, not only its sign-in pages, and what the extension uses it for. The access itself hasn't changed.
 
+## [2.0.2-rc.2] — 2026-12-24
 ### Added
+- **Epic games not sold in your region are skipped before a claim tab opens.** Until now the extension found out only on the game's page.
+  - Epic is asked where each free game isn't sold and, only if one has such limits, which country you're connecting from. Both requests go to Epic without cookies, and the country isn't saved, logged or shown.
+  - Such a game shows **Not available** and "Not sold in your region". It isn't counted as waiting and uses up no attempt. It's looked up again on every check, and **Try anyway** still opens its page, for example if your Epic account belongs to another country.
+  - If Epic doesn't answer, the claim goes ahead as before. The weekly mobile games aren't covered: Epic's mobile list doesn't say which offer to look up.
+  - No new permissions, sites or cookie use.
 - Store image: a 1400×560 marquee (`docs/store/promo-marquee.png`, made by `npm run store-assets`) for the Chrome Web Store, used if the listing is featured. It leaves out the popup's row of store names.
 - Update test (`tests/upgrade.cjs`, part of `npm test`): builds the last released version from git, fills it with a user's settings, claim history, codes and ignored games, updates it in place to the new build, and fails if anything was lost. Every release is checked this way before it reaches the stores.
+- docs/PUBLISHING.md: what to do when the Release workflow can't create the tag because the workflow files changed after that version.
 - Daily store check (`.github/workflows/canary.yml`, `npm run canary`): runs the extension's own store lookups against the live stores every day and fails when one no longer answers as expected, so a store change shows up before users report it. GitHub emails the owner when a scheduled run fails. Prime Gaming and Fab need a browser tab and aren't covered. Cloudflare blocks count as inconclusive, not as failures.
 - docs/ROADMAP.md: future features, including new stores (Humble Bundle, itch.io claiming, STOVE, Meta Quest) and ideas from the competitor research.
 
 ### Changed
 - GitHub Actions updated to their current versions (checkout and setup-node v7, upload-artifact v7, download-artifact v8, Pages v5), which run on Node 24. GitHub is retiring Node 20 for actions.
 - Release workflow: **Run workflow** with a version tag now tags the newest commit of `main` that has that version, not simply the latest commit, so an earlier version can be released after work on the next one has started.
+
+### Fixed
+- Release workflow: **Run workflow** accepts the version with or without the leading "v" (`2.0.1` or `v2.0.1`). Typing `2.0.1` was refused before.
+- `npm run build` and the update test work on Windows, which has no `zip` command.
+- Roadmap: tested live, the library check after an Epic claim, a Fab claim, and **Allow all** on a fresh install.
+- Privacy policy: explains that switching Prime Gaming on makes Chrome grant access to all of `www.amazon.com`, not only its sign-in pages, and what the extension uses it for. The access itself hasn't changed.
 
 ## [2.0.2-rc.1] — 2026-12-23
 ### Fixed

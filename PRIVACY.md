@@ -13,7 +13,7 @@ Free Game Claimer is a **local-only** extension. It's built so you can trust it 
 
 | Site | Why | Sends your store cookies? |
 |---|---|---|
-| Epic (store.epicgames.com, epicgames.com and Epic's feed hosts) | List free games; claim them in a tab | Only in the claim tab, which is a normal store page |
+| Epic (store.epicgames.com, epicgames.com and Epic's feed hosts) | List free games; check where they're sold and, if one has limits, which country you're connecting from (Epic works it out from your connection; it's compared, then dropped, never saved or logged); claim games in a tab | Only in the claim tab, which is a normal store page |
 | Steam (store.steampowered.com, api.steampowered.com) | List free games, reviews, AI disclosures; claim in a tab | Only to `store.steampowered.com/dynamicstore/userdata` (to know which games you already own) and in the claim tab |
 | GOG, IndieGala, Prime Gaming / Luna, Fab | Only if you switch the store on | Only in that store's claim tab (for Fab, also Epic's checkout frame inside it), plus GOG's own giveaway-status check on gog.com |
 | gamerpower.com | Only if you switch on *Other stores* | Never (public feed, requested without cookies) |

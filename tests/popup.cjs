@@ -122,7 +122,13 @@ const check = (name, ok, detail = '') => {
   check('Earlier claims and owned games are under Done', done?.title === 'Done (2)' && done.items.includes('claimed earlier') && done.items.includes('owned before'), JSON.stringify(done));
   check('Done is collapsed', (await page.locator('#gameSections details.group').count()) === 1 && !(await page.locator('#gameSections details.group').getAttribute('open')));
 
-  await sw.evaluate(() => chrome.storage.local.set({ running: null }));
+  // Not sold here: says so, and can still be tried by hand.
+  await sw.evaluate((g) => chrome.storage.local.set({ games: { epic: [g] }, running: null }), game('locked-game', { regionLocked: true, note: 'Not sold in your region' }));
+  await page.waitForTimeout(700);
+  const locked = await page.locator('#gameSections .game', { hasText: 'locked game' }).textContent();
+  check('A region-locked game says so and offers "Try anyway"', /Not available/.test(locked) && /Not sold in your region/.test(locked) && /Try anyway/.test(locked), locked);
+
+  await sw.evaluate((games) => chrome.storage.local.set({ games, running: null }), { epic: [game('still-free'), game('claimed-earlier'), game('owned-before', { status: 'owned' }), game('claimed-just-now')] });
   await page.waitForTimeout(700);
   sec = await sections();
   check('After the check, it moves to Done', sec.find((x) => x.title.startsWith('Free now'))?.items.join() === 'still free' && sec.find((x) => x.title.startsWith('Done'))?.title === 'Done (3)', JSON.stringify(sec));

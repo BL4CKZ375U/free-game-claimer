@@ -325,6 +325,35 @@ const scenarios = {
     expect: (s) => s.attempts['epic:hollow-lantern']?.status === 'unavailable' && /base game/.test(s.attempts['epic:hollow-lantern']?.message),
   },
 
+  // Not sold in this country: listed, but no claim tab opens and no attempt is used up.
+  // The country Epic answers must not be saved anywhere.
+  epicregion: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, region: { country: 'QZ', blocked: ['DE', 'QZ'] } }); },
+    expect: (s, st) =>
+      s.games.epic.some((g) => g.key === 'epic:hollow-lantern' && g.regionLocked === true && /region/.test(g.note)) &&
+      !s.claimed?.['epic:hollow-lantern'] && !s.attempts?.['epic:hollow-lantern'] &&
+      !st.hits.some((h) => h.includes('/p/hollow-lantern')) &&
+      s.log.some((l) => /skipped "Hollow Lantern": not sold in your region/.test(l.msg)) && !JSON.stringify(s).includes('QZ'),
+  },
+
+  // Blocked in other countries only: claimed as usual.
+  epicregionok: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, region: { country: 'QZ', blocked: ['DE', 'RU'] } }); },
+    expect: (s, st) => s.claimed['epic:hollow-lantern']?.how === 'claimed' && st.hits.some((h) => h.includes('/id/api/location')),
+  },
+
+  // The country lookup fails: the claim goes ahead, as before.
+  epicregionunknown: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, region: { country: null, blocked: ['DE', 'QZ'] } }); },
+    expect: (s, st) => s.claimed['epic:hollow-lantern']?.how === 'claimed' && st.hits.some((h) => h.includes('/id/api/location')),
+  },
+
   fabrotation: {
     stores: ['fab'],
     async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, pricedData: true }); },
@@ -525,7 +554,7 @@ async function fabRoutes(ctx, st, { paid, eula, owned, two, stall, pricedData, c
   });
 }
 
-async function epicRoutes(ctx, st, { paid, base, flip, ja, neverOwned }) {
+async function epicRoutes(ctx, st, { paid, base, flip, ja, neverOwned, region }) {
   st.owned = false;
   await ctx.route(/epicgames\.com/, async (route) => {
     const req = route.request(); const u = new URL(req.url()); st.hits.push(`${req.method()} ${u.host}${u.pathname}`);
@@ -544,6 +573,15 @@ async function epicRoutes(ctx, st, { paid, base, flip, ja, neverOwned }) {
         keyImages: [],
         promotions: { promotionalOffers: [], upcomingPromotionalOffers: [{ promotionalOffers: [{ startDate: iso(1), endDate: iso(2), discountSetting: { discountPercentage: 0 } }] }] },
       }] } } } } });
+    }
+    if (region && u.pathname === '/graphql' && /offerRegions/.test(req.postData() || '')) {
+      const { variables } = JSON.parse(req.postData());
+      const offers = Object.keys(variables).filter((k) => /^n\d+$/.test(k)).map((k) => k.slice(1));
+      return route.fulfill({ json: { data: { Catalog: Object.fromEntries(offers.map((i) =>
+        [`o${i}`, { countriesBlacklist: variables[`i${i}`] === 'off1' ? region.blocked : null, countriesWhitelist: null }])) } } });
+    }
+    if (region && u.pathname === '/id/api/location') {
+      return region.country ? route.fulfill({ json: { country: region.country, city: 'Testville' } }) : route.fulfill({ status: 503, body: '' });
     }
     if (u.pathname === '/graphql') return route.fulfill({ json: { data: { Catalog: { searchStore: { elements: [], paging: { total: 0 } } } } } });
     if (u.pathname.startsWith('/en-US/p/hollow-lantern')) {
