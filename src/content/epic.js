@@ -198,7 +198,7 @@ FGC.run(async (task) => {
       return { status: 'unavailable', message: 'Not available in your region' };
     }
     // Age check or parental PIN: only the user can answer it.
-    FGC.attention('Epic asks for an age check or a parental PIN. Please answer it in the opened tab.');
+    FGC.attention('epicGate');
     const passed = await waitFor(() => !document.querySelector('section[data-testid="content-gate"]') && findGet(), {
       timeout: 10 * 60_000,
       interval: 1500,

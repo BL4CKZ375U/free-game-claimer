@@ -17,6 +17,7 @@ import {
   safeImage,
   safeLink,
 } from './shared/constants.js';
+import { storedText, storeName, storeShort, t, tn } from './shared/i18n.js';
 import { discover } from './stores.js';
 import { verifySteam, verifyGogGiveaway } from './stores/verify.js';
 import { api, local, session, getAll, patch, log, updateStoreStatus, mergeSettings } from './background/storage.js';
@@ -158,7 +159,7 @@ async function handleMessage(msg, sender) {
     case 'fgc:attention': {
       const p = pendingForSender(msg, sender);
       if (!p) return { ok: false };
-      const reason = msg.reason === 'captcha' ? 'captcha' : clip(msg.reason, 160);
+      const reason = Object.hasOwn(ATTENTION, msg.reason) ? msg.reason : 'captcha';
       p.deadline = Math.max(p.deadline, Date.now() + 10 * 60_000);
       showBanner(p.tabId, reason);
       const waiting = p.waitingFrame !== undefined;
@@ -172,10 +173,8 @@ async function handleMessage(msg, sender) {
         } catch {}
         notify(
           `fgc-attn-${p.tabId}`,
-          `${STORES[p.task.store].name} needs you`,
-          reason === 'captcha'
-            ? 'Please complete the security check in the opened tab. The claim continues after that.'
-            : reason
+          t('needsYou', storeName(p.task.store)),
+          t(ATTENTION[reason])
         );
       }
       return { ok: true };
@@ -196,6 +195,9 @@ async function handleMessage(msg, sender) {
 }
 
 /** Shows the "needs you" bar in a claim tab, or takes it away (no reason). */
+// Why a page script can ask for the user, and the message for each.
+const ATTENTION = { captcha: 'attnCaptcha', epicGate: 'attnEpicGate', fabEula: 'attnFabEula' };
+
 function showBanner(tabId, reason = '') {
   api.tabs.sendMessage(tabId, { type: 'fgc:banner', reason }, { frameId: 0 }).catch(() => {});
 }
@@ -238,7 +240,7 @@ async function handlePopupMessage(msg) {
       return { ok: true };
     }
     case 'fgc:testNotify': {
-      const error = await notify('fgc-test', 'Notifications work', 'This is how Free Game Claimer tells you about claims, logins and security checks.');
+      const error = await notify('fgc-test', t('testTitle'), t('testText'));
       return error ? { ok: false, error: error.slice(0, 160) } : { ok: true };
     }
     case 'fgc:dismissWhatsNew':
@@ -331,7 +333,7 @@ function runAll(trigger, { force = false, only = null } = {}) {
   return withBusy(async () => {
     const { settings } = await getAll();
     const ctx = { force, claimed: [], newItems: [], lastEpicClaimAt: 0, lastFabClaimAt: 0 };
-    await setRunning('Checking stores…');
+    await setRunning(t('checkingStores'));
     await log(only ? `Checking ${only.map((s) => STORES[s].name).join(', ')} again (you logged in)` : `Check started (${trigger === 'manual' ? 'manual' : 'scheduled'})`);
 
     // Look up every store's list at once: these are background requests to different
@@ -387,15 +389,15 @@ function runAll(trigger, { force = false, only = null } = {}) {
     if (ctx.claimed.length && settings.notifyClaimed) {
       notify(
         'fgc-claimed',
-        `Claimed ${ctx.claimed.length} free game${ctx.claimed.length > 1 ? 's' : ''}`,
-        ctx.claimed.map((i) => `${i.title} (${STORES[i.store].short})`).join('\n')
+        tn('claimedGames', ctx.claimed.length),
+        ctx.claimed.map((i) => `${i.title} (${storeShort(i.store)})`).join('\n')
       );
     }
     if (ctx.newItems.length && settings.notifyNew) {
       notify(
         'fgc-new',
-        `${ctx.newItems.length} new free game${ctx.newItems.length > 1 ? 's' : ''}`,
-        ctx.newItems.slice(0, 6).map((i) => `${i.title} (${STORES[i.store].short})`).join('\n')
+        tn('newGames', ctx.newItems.length),
+        ctx.newItems.slice(0, 6).map((i) => `${i.title} (${storeShort(i.store)})`).join('\n')
       );
     }
     await askAutoClaim(trigger);
@@ -425,8 +427,8 @@ async function askAutoClaim(trigger) {
   if (!ask.pending && trigger !== 'manual') {
     notify(
       'fgc-autoclaim',
-      `${waiting} free game${waiting > 1 ? 's are' : ' is'} waiting`,
-      'Open Free Game Claimer to claim, or to let it claim automatically from now on.'
+      tn('gamesWaiting', waiting),
+      t('waitingText')
     );
   }
 }
@@ -504,7 +506,7 @@ async function processStore(store, settings, ctx) {
   const st = state.storeStatus[store];
   const loginBackoff = !ctx.force && st?.status === 'notLoggedIn' && Date.now() - st.at < LOGIN_BACKOFF_MS;
 
-  await setRunning(`Checking ${STORES[store].name}…`);
+  await setRunning(t('checkingStore', storeName(store)));
   // Started at the beginning of the run (see runAll); a re-check looks again.
   const early = ctx.discovered?.get(store);
   ctx.discovered?.delete(store);
@@ -587,13 +589,13 @@ async function processStore(store, settings, ctx) {
     if (store === 'epic' && settings.epicPace && ctx.lastEpicClaimAt) {
       const [min, max] = EPIC_PAUSE_MS;
       const wait = min + Math.floor(Math.random() * (max - min));
-      await setRunning(`Waiting ${Math.round(wait / 1000)} s before the next Epic claim…`, { waitUntil: Date.now() + wait, waitFor: 'the next Epic claim' });
+      await setRunning(t('waitBeforeClaim', Math.round(wait / 1000), 'Epic'), { waitUntil: Date.now() + wait, waitStore: 'epic' });
       await sleepAwake(wait);
     }
     if (store === 'fab' && ctx.lastFabClaimAt) {
       const [min, max] = FAB_PAUSE_MS;
       const wait = min + Math.floor(Math.random() * (max - min));
-      await setRunning(`Waiting ${Math.round(wait / 1000)} s before the next Fab claim…`, { waitUntil: Date.now() + wait, waitFor: 'the next Fab claim' });
+      await setRunning(t('waitBeforeClaim', Math.round(wait / 1000), 'Fab'), { waitUntil: Date.now() + wait, waitStore: 'fab' });
       await sleepAwake(wait);
     }
     const r = await claimItem(item);
@@ -643,8 +645,8 @@ async function markLoggedOut(store, why = '') {
   await log(`[${store}] not logged in${detail}`, 'error');
   notify(
     `fgc-login-${store}`,
-    `Log in to ${STORES[store].name}`,
-    `Free Game Claimer uses your existing ${STORES[store].name} login. Click to sign in.`
+    t('logInTo', storeName(store)),
+    t('logInText', storeName(store))
   );
 }
 
@@ -656,7 +658,7 @@ async function addCode(entry) {
 }
 
 async function claimItem(item) {
-  await setRunning(`Claiming ${item.title}…`);
+  await setRunning(t('claimingGame', item.title));
   await log(`[${item.store}] claiming "${item.title}"`);
   // The page script never sees the settings; Fab only gets the one choice it acts on.
   const data = item.store === 'fab' ? { acceptEula: (await getAll()).settings.fabAcceptEula === true } : undefined;
@@ -667,7 +669,7 @@ async function claimItem(item) {
   const { claimed, attempts, settings } = await getAll();
 
   if (r.code) {
-    const dest = PRIME_DESTINATIONS[item.destination] || 'another store';
+    const dest = PRIME_DESTINATIONS[item.destination] || ''; // '' = unknown
     await addCode({
       key: item.key,
       title: r.title || item.title,
@@ -676,11 +678,11 @@ async function claimItem(item) {
       destinationName: dest,
       url: safeRedeemUrl(r.redeemUrl, item.destination),
     });
-    await log(`[${item.store}] code for "${item.title}" saved (redeem on ${dest})`);
+    await log(`[${item.store}] code for "${item.title}" saved (redeem on ${dest || 'another store'})`);
     if (item.destination === 'gog' && settings.primeRedeemGog && (await hasAccess('gog'))) {
       await redeemOnGog(r.code, r.title || item.title);
     } else if (settings.notifyClaimed) {
-      notify(`fgc-code-${item.key}`, 'Code ready to redeem', `${item.title}: redeem it on ${dest}. The code is in the popup.`);
+      notify(`fgc-code-${item.key}`, t('codeReady'), t('codeReadyText', item.title, dest || t('theStore')));
     }
   }
 
@@ -725,7 +727,7 @@ async function claimItem(item) {
       break;
     case 'linkRequired':
       attempts[item.key] = { count: MAX_ATTEMPTS, at: Date.now(), status: 'linkRequired', message: r.message || 'Link your account' };
-      notify(`fgc-link-${item.key}`, 'Account linking needed', `${item.title}: ${r.message || 'finish linking your account in the opened tab.'}`);
+      notify(`fgc-link-${item.key}`, t('linkNeeded'), `${item.title}: ${storedText(r.message) || t('noteLinkAccount')}`);
       break;
     case 'unavailable':
     case 'external':
@@ -753,7 +755,7 @@ async function verifyClaim(item) {
     if (item.store === 'steam') return await verifySteam(item);
     if (item.store === 'gog' && item.key.startsWith('gog:giveaway:')) return await verifyGogGiveaway();
     if (item.store === 'epic' && isStoreUrl(item.url, 'epic')) {
-      await setRunning(`Checking ${item.title} is in your library…`);
+      await setRunning(t('checkingLibrary', item.title));
       // Epic's page can lag behind the order for a few seconds: look twice before saying no.
       for (const delay of [3000, 15000]) {
         await sleepAwake(delay);
@@ -777,14 +779,14 @@ function claimOne(key) {
     delete attempts[key];
     await patch({ attempts });
     const r = await claimItem(item);
-    if (r.status === 'claimed') notify('fgc-claimed', 'Game claimed', `${item.title} (${STORES[item.store].short})`);
+    if (r.status === 'claimed') notify('fgc-claimed', tn('claimedGames', 1), `${item.title} (${storeShort(item.store)})`);
   });
 }
 
 /* ----------------------------------------------------------- GOG extras */
 
 async function redeemOnGog(code, title) {
-  await setRunning(`Redeeming the GOG code for ${title}…`);
+  await setRunning(t('redeemingCode', title));
   const r = await runTask(
     { store: 'gog', mode: 'redeem', url: 'https://www.gog.com/en/redeem', data: { code, title } },
     { timeout: 90_000 }
@@ -796,7 +798,7 @@ async function redeemOnGog(code, title) {
     await log(`[gog] redeemed the code for "${title}"`);
   } else {
     await log(`[gog] could not redeem the code for "${title}": ${r.message || r.status}`, 'error');
-    notify(`fgc-code-${code}`, 'Code ready to redeem', `${title}: redeem it on GOG. The code is in the popup.`);
+    notify(`fgc-code-${code}`, t('codeReady'), t('codeReadyText', title, 'GOG'));
   }
   await patch({ codes });
 }

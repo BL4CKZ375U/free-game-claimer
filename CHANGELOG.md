@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
 ## [Unreleased]
+### Added
+- **The popup, the notifications and the security-check bar in 12 more languages**: German, French, Spanish, Italian, Brazilian Portuguese, Polish, Russian, Turkish, Japanese, Korean, Simplified Chinese and Arabic (right to left). The browser's language decides; any other language gets English. Machine-assisted: corrections from native speakers are welcome. The activity log, the diagnostics and the CSV export stay in English, so that problem reports can be read.
+- The diagnostics name the popup's language.
+- Tests: `tests/locales.cjs` checks every message, its placeholders and plural forms in every language; `tests/languages.cjs` opens the popup in German, Russian and Arabic and looks for English leftovers and texts that don't fit.
+- Docs: research on itch.io and STOVE (with unconnected list parsers in `tools/prototypes/`), Humble Bundle, Meta Quest, IndieGala's Wheel of Fortune, activating Steam keys, redeeming Prime codes on Microsoft and Legacy Games, running on a server (with an unpublished, untested Docker prototype in `tools/prototypes/server/`) and Microsoft Edge Add-ons, in `docs/research/`.
+
+### Changed
+- The status line shows the time of the next check ("next 18:30") when it's an hour or more away, instead of the hours left.
 
 ## [2.0.2-rc.4] — 2026-12-24
 ### Added

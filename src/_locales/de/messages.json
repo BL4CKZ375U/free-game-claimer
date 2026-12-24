@@ -4,5 +4,725 @@
   },
   "extDescription": {
     "message": "Findet Gratisspiele und holt sie in deine eigenen Store-Konten, mit den Anmeldungen, die schon in deinem Browser bestehen."
+  },
+  "langTag": {
+    "message": "de"
+  },
+  "checkNow": {
+    "message": "Jetzt prüfen"
+  },
+  "tabGames": {
+    "message": "Gratisspiele"
+  },
+  "tabClaimed": {
+    "message": "Abgeholt"
+  },
+  "tabSettings": {
+    "message": "Einstellungen"
+  },
+  "searchClaimed": {
+    "message": "Abgeholte Spiele suchen"
+  },
+  "exportCsv": {
+    "message": "CSV-Export"
+  },
+  "exportCsvTitle": {
+    "message": "Die Liste als CSV-Datei herunterladen"
+  },
+  "activityLog": {
+    "message": "Aktivitätsprotokoll"
+  },
+  "copyDiagnostics": {
+    "message": "Diagnose kopieren"
+  },
+  "copyDiagnosticsTitle": {
+    "message": "Version, Einstellungen und die letzten Protokolleinträge kopieren, um sie in einen Fehlerbericht einzufügen"
+  },
+  "reportProblem": {
+    "message": "Problem melden"
+  },
+  "reportProblemTitle": {
+    "message": "Diagnose kopieren und auf GitHub einen Problembericht öffnen, in den du sie einfügen kannst"
+  },
+  "gamesClaimed_one": {
+    "message": "$1 Spiel abgeholt"
+  },
+  "gamesClaimed_other": {
+    "message": "$1 Spiele abgeholt"
+  },
+  "running": {
+    "message": "Läuft…"
+  },
+  "checkNowTitleClaim": {
+    "message": "Alle Stores jetzt prüfen und abholen, was gratis ist"
+  },
+  "checkNowTitleList": {
+    "message": "Alle Stores jetzt prüfen (Spiele werden nur aufgelistet)"
+  },
+  "justNow": {
+    "message": "gerade eben"
+  },
+  "accessNeeded_one": {
+    "message": "Für $2 fehlt der Zugriff auf die Website."
+  },
+  "accessNeeded_other": {
+    "message": "Für $2 fehlt der Zugriff auf die Websites."
+  },
+  "allow": {
+    "message": "Zulassen"
+  },
+  "allowAll": {
+    "message": "Alle zulassen"
+  },
+  "allowTitle": {
+    "message": "Eine einzige Browser-Abfrage für alle"
+  },
+  "gamesWaiting_one": {
+    "message": "$1 Gratisspiel wartet."
+  },
+  "gamesWaiting_other": {
+    "message": "$1 Gratisspiele warten."
+  },
+  "autoTitle": {
+    "message": "Gratisspiele automatisch abholen?"
+  },
+  "autoText": {
+    "message": "Wenn das eingeschaltet ist, holt jede Prüfung Gratisspiele in deine eigenen Konten, eins nach dem anderen. Ein Bestellvorgang, der Geld verlangt, wird nie bestätigt."
+  },
+  "autoOn": {
+    "message": "Einschalten & jetzt abholen"
+  },
+  "autoOnNote": {
+    "message": "Automatisches Abholen ist eingeschaltet. Du kannst es in den Einstellungen ausschalten."
+  },
+  "notNow": {
+    "message": "Nicht jetzt"
+  },
+  "autoLaterTitle": {
+    "message": "In ein paar Tagen noch einmal fragen"
+  },
+  "autoLaterNote": {
+    "message": "OK, ich frage in ein paar Tagen noch einmal. Einzelne Spiele holst du mit „Jetzt abholen“ ab."
+  },
+  "dontAsk": {
+    "message": "Nicht mehr fragen"
+  },
+  "autoNeverNote": {
+    "message": "OK, ich frage nicht mehr. „Automatisch abholen“ findest du unter Einstellungen → Zeitplan."
+  },
+  "rateTitle": {
+    "message": "Free Game Claimer bewerten?"
+  },
+  "rateText": {
+    "message": "Eine ehrliche Bewertung hilft anderen bei der Entscheidung, ob sie die Erweiterung nutzen möchten. Die Bewertungsseite des Browser-Stores öffnet sich in einem neuen Tab."
+  },
+  "rateYes": {
+    "message": "Bewerten"
+  },
+  "rateYesNote": {
+    "message": "Die Bewertungsseite ist in einem neuen Tab geöffnet."
+  },
+  "rateLastTitle": {
+    "message": "Du wirst nicht noch einmal gefragt"
+  },
+  "rateLaterTitle": {
+    "message": "In 60 Tagen noch einmal fragen"
+  },
+  "rateLaterNote": {
+    "message": "OK, ich frage in 60 Tagen noch einmal."
+  },
+  "rateNeverNote": {
+    "message": "OK, ich frage nicht mehr."
+  },
+  "stInLibrary": {
+    "message": "In Bibliothek"
+  },
+  "stClaimed": {
+    "message": "Abgeholt"
+  },
+  "stSkipped": {
+    "message": "Übersprungen"
+  },
+  "stClaimOnStore": {
+    "message": "Im Store abholen"
+  },
+  "stIgnored": {
+    "message": "Ignoriert"
+  },
+  "stNotAvailable": {
+    "message": "Nicht verfügbar"
+  },
+  "stNotFree": {
+    "message": "Für dich nicht gratis"
+  },
+  "stLinkAccount": {
+    "message": "Konto verknüpfen"
+  },
+  "stNotSelected": {
+    "message": "Nicht ausgewählt"
+  },
+  "stFailed": {
+    "message": "Fehler"
+  },
+  "stClaiming": {
+    "message": "Wird abgeholt…"
+  },
+  "stLoginNeeded": {
+    "message": "Anmeldung nötig"
+  },
+  "stNotClaimed": {
+    "message": "Nicht abgeholt"
+  },
+  "stRetrying": {
+    "message": "Neuer Versuch ($1/$2)"
+  },
+  "stWaiting": {
+    "message": "Wartet"
+  },
+  "freeFrom": {
+    "message": "Gratis ab $1"
+  },
+  "freeRange": {
+    "message": "Gratis $1 – $2"
+  },
+  "freeUntil": {
+    "message": "Gratis bis $1"
+  },
+  "freeToKeep": {
+    "message": "Gratis zum Behalten"
+  },
+  "percentPositive": {
+    "message": "$1 % positiv"
+  },
+  "welcome": {
+    "message": "Willkommen!"
+  },
+  "welcomeText": {
+    "message": "Melde dich in diesem Browser bei deinen Stores an, schalte sie dann in den Einstellungen ein und klicke einmal auf „Alle zulassen“. Die erste Prüfung läuft 10 Minuten nach der Installation, oder du klickst auf „Jetzt prüfen“. Spiele werden zuerst nur aufgelistet, und du entscheidest, ob sie automatisch abgeholt werden."
+  },
+  "gotIt": {
+    "message": "Alles klar"
+  },
+  "updatedTo": {
+    "message": "Auf $1 aktualisiert."
+  },
+  "whatsNew": {
+    "message": "Was ist neu?"
+  },
+  "dismiss": {
+    "message": "Schließen"
+  },
+  "dismissWhatsNew": {
+    "message": "Hinweis zu den Neuerungen schließen"
+  },
+  "notLoggedInTo": {
+    "message": "Du bist bei $1 nicht angemeldet."
+  },
+  "logIn": {
+    "message": "Anmelden"
+  },
+  "loggedInContinue": {
+    "message": "Ich bin angemeldet, weiter"
+  },
+  "loggedInTitle": {
+    "message": "$1 jetzt noch einmal prüfen (oder direkt nach der laufenden Prüfung)"
+  },
+  "queued": {
+    "message": "Folgt nach dieser Prüfung"
+  },
+  "checking": {
+    "message": "Wird geprüft…"
+  },
+  "couldNotStart": {
+    "message": "Start nicht möglich"
+  },
+  "noPrimeText": {
+    "message": "Dein Amazon-Konto hat keine Prime-Mitgliedschaft, daher können Angebote von Prime Gaming nicht abgeholt werden."
+  },
+  "all": {
+    "message": "Alle"
+  },
+  "codesTitle": {
+    "message": "Codes zum Einlösen ($1)"
+  },
+  "redeemOn": {
+    "message": "Einlösen bei $1"
+  },
+  "theStore": {
+    "message": "dem Store"
+  },
+  "copy": {
+    "message": "Kopieren"
+  },
+  "copied": {
+    "message": "Kopiert"
+  },
+  "redeem": {
+    "message": "Einlösen"
+  },
+  "open": {
+    "message": "Öffnen"
+  },
+  "done": {
+    "message": "Erledigt"
+  },
+  "markRedeemed": {
+    "message": "Als eingelöst markieren"
+  },
+  "noImage": {
+    "message": "Kein Bild"
+  },
+  "new": {
+    "message": "Neu"
+  },
+  "retry": {
+    "message": "Nochmal"
+  },
+  "tryAnyway": {
+    "message": "Trotzdem versuchen"
+  },
+  "claimNow": {
+    "message": "Jetzt abholen"
+  },
+  "ignore": {
+    "message": "Ignorieren"
+  },
+  "unignore": {
+    "message": "Nicht ignorieren"
+  },
+  "ignoreTitle": {
+    "message": "Dieses Spiel nie abholen"
+  },
+  "unignoreTitle": {
+    "message": "Dieses Spiel darf wieder abgeholt werden"
+  },
+  "noChecksYet": {
+    "message": "Noch keine Prüfung"
+  },
+  "noChecksYetText": {
+    "message": "Klicke auf „Jetzt prüfen“, um nach Gratisspielen zu suchen."
+  },
+  "noGiveaways": {
+    "message": "Gerade keine Gratisaktionen"
+  },
+  "noGiveawaysText": {
+    "message": "Gratisspiele erscheinen hier, sobald ein Store eine Gratisaktion startet."
+  },
+  "caughtUp_one": {
+    "message": "Alles erledigt: Das Gratisspiel ist in deiner Bibliothek."
+  },
+  "caughtUp_other": {
+    "message": "Alles erledigt: Alle $1 Gratisspiele sind in deiner Bibliothek."
+  },
+  "secNow": {
+    "message": "Jetzt gratis"
+  },
+  "secUpcoming": {
+    "message": "Demnächst"
+  },
+  "secOther": {
+    "message": "In anderen Stores"
+  },
+  "secDone": {
+    "message": "Erledigt"
+  },
+  "secIgnored": {
+    "message": "Ignoriert"
+  },
+  "alreadyOwned": {
+    "message": "Schon im Besitz"
+  },
+  "checkedInLibrary": {
+    "message": "In deiner Bibliothek gefunden"
+  },
+  "noMatches": {
+    "message": "Keine Treffer"
+  },
+  "nothingClaimed": {
+    "message": "Noch nichts abgeholt"
+  },
+  "nothingClaimedText": {
+    "message": "Spiele erscheinen hier, sobald sie in deinen Bibliotheken sind."
+  },
+  "waitBeforeClaim": {
+    "message": "Noch $1 s bis zum nächsten Abholen bei $2…"
+  },
+  "working": {
+    "message": "Läuft gerade…"
+  },
+  "lastCheck": {
+    "message": "Letzte Prüfung: $1"
+  },
+  "notCheckedYet": {
+    "message": "Noch nicht geprüft"
+  },
+  "nextCheck": {
+    "message": "nächste: $1"
+  },
+  "nextAtStart": {
+    "message": "nächste beim Browserstart"
+  },
+  "checksOff": {
+    "message": "automatische Prüfungen aus"
+  },
+  "optSales": {
+    "message": "Auch Spiele mit 100 % Rabatt abholen"
+  },
+  "optSalesHint": {
+    "message": "Kaufspiele, die ein Publisher eine Zeit lang gratis anbietet"
+  },
+  "optAndroid": {
+    "message": "Wöchentliches Android-Spiel"
+  },
+  "optAndroidHint": {
+    "message": "Kommt für den mobilen Store in dein Epic-Konto"
+  },
+  "optIos": {
+    "message": "Wöchentliches iOS-Spiel"
+  },
+  "optIosHint": {
+    "message": "Nur in der EU"
+  },
+  "optPace": {
+    "message": "30–90 s Pause zwischen zwei Epic-Spielen"
+  },
+  "optPaceHint": {
+    "message": "Weniger Sicherheitsprüfungen"
+  },
+  "atLeastPositive": {
+    "message": "Mindestens $1 % positiv"
+  },
+  "off": {
+    "message": "Aus"
+  },
+  "optMinPositive": {
+    "message": "Mindestanteil positiver Rezensionen"
+  },
+  "optMinReviews": {
+    "message": "Mindestanzahl an Rezensionen"
+  },
+  "optSkipMature": {
+    "message": "Spiele mit Nacktheit oder sexuellen Inhalten überspringen"
+  },
+  "optSkipAi": {
+    "message": "Spiele überspringen, die generative KI nutzen"
+  },
+  "optSkipAiHint": {
+    "message": "Laut Angaben der Entwickler"
+  },
+  "optDlc": {
+    "message": "Auch DLC und Soundtracks"
+  },
+  "optGogMail": {
+    "message": "GOG-Werbemails nach dem Abholen abbestellen"
+  },
+  "optGogMailHint": {
+    "message": "Wer eine Gratisaktion nutzt, abonniert sie automatisch"
+  },
+  "optFabEula": {
+    "message": "Lizenzvertrag von Fab für mich akzeptieren"
+  },
+  "optFabEulaHint": {
+    "message": "Fab fragt einmal pro Konto. Wenn eingeschaltet, setzt die Erweiterung das Häkchen und akzeptiert den Vertrag; wenn ausgeschaltet, wartet sie, bis du es tust."
+  },
+  "primeGoTo": {
+    "message": "Angebote abholen für:"
+  },
+  "primeInPlace": {
+    "message": "Wird direkt abgeholt"
+  },
+  "primeEpicLink": {
+    "message": "Dein Epic-Konto muss bei Amazon verknüpft sein"
+  },
+  "primeCode": {
+    "message": "Du bekommst einen Code zum Einlösen"
+  },
+  "optRedeemGog": {
+    "message": "GOG-Codes automatisch einlösen"
+  },
+  "optRedeemGogHint": {
+    "message": "Dafür muss der Store GOG eingeschaltet sein"
+  },
+  "stateNoAccess": {
+    "message": "Website-Zugriff fehlt"
+  },
+  "stateLoggedOut": {
+    "message": "Nicht angemeldet"
+  },
+  "stateNoPrime": {
+    "message": "Keine Prime-Mitgliedschaft"
+  },
+  "stateErrors": {
+    "message": "Fehler bei der letzten Prüfung"
+  },
+  "stateOk": {
+    "message": "Funktioniert"
+  },
+  "openSite": {
+    "message": "Website öffnen"
+  },
+  "every_1h": {
+    "message": "Jede Stunde"
+  },
+  "every_3h": {
+    "message": "Alle 3 Stunden"
+  },
+  "every_6h": {
+    "message": "Alle 6 Stunden"
+  },
+  "every_12h": {
+    "message": "Alle 12 Stunden"
+  },
+  "every_daily": {
+    "message": "Einmal täglich um…"
+  },
+  "every_startup": {
+    "message": "Nur beim Start des Browsers"
+  },
+  "every_manual": {
+    "message": "Nur wenn ich auf „Jetzt prüfen“ klicke"
+  },
+  "inTab": {
+    "message": "einem Hintergrund-Tab"
+  },
+  "inWindow": {
+    "message": "einem minimierten Fenster"
+  },
+  "schedule": {
+    "message": "Zeitplan"
+  },
+  "checkEvery": {
+    "message": "Nach Gratisaktionen suchen"
+  },
+  "atHour": {
+    "message": "Um"
+  },
+  "checkOnStart": {
+    "message": "Auch beim Start des Browsers prüfen"
+  },
+  "claimAuto": {
+    "message": "Automatisch abholen"
+  },
+  "claimAutoHint": {
+    "message": "Jede Prüfung holt Gratisspiele in deine Konten. Aus: Spiele werden nur aufgelistet, jeweils mit dem Button „Jetzt abholen“"
+  },
+  "openPagesIn": {
+    "message": "Seiten zum Abholen öffnen in"
+  },
+  "notifications": {
+    "message": "Benachrichtigungen"
+  },
+  "notifyClaimed": {
+    "message": "Wenn Spiele abgeholt wurden"
+  },
+  "notifyClaimedHint": {
+    "message": "Auch bei Codes zum Einlösen"
+  },
+  "notifyNew": {
+    "message": "Wenn es neue Gratisspiele gibt"
+  },
+  "notifyNewHint": {
+    "message": "Praktisch, wenn automatisches Abholen aus ist, und für „Andere Stores“"
+  },
+  "notifyAlways": {
+    "message": "Anmeldungen, Sicherheitsprüfungen und Codes werden immer gemeldet"
+  },
+  "sendTest": {
+    "message": "Test senden"
+  },
+  "testSent": {
+    "message": "Gesendet. Nichts zu sehen? Dann sind Benachrichtigungen dieses Browsers in deinem System ausgeschaltet (Windows: Einstellungen → System → Benachrichtigungen; macOS: Systemeinstellungen → Mitteilungen), oder „Nicht stören“ ist aktiv."
+  },
+  "testRefused": {
+    "message": "Der Browser hat abgelehnt: $1."
+  },
+  "testBlocked": {
+    "message": "Benachrichtigungen sind blockiert"
+  },
+  "stores": {
+    "message": "Stores"
+  },
+  "data": {
+    "message": "Daten"
+  },
+  "forget": {
+    "message": "Abgeholte Spiele, Wiederholungsversuche und Aktivitätsprotokoll vergessen"
+  },
+  "forgetHint": {
+    "message": "Codes zum Einlösen bleiben erhalten. Aus deinen Store-Bibliotheken wird nichts entfernt"
+  },
+  "reset": {
+    "message": "Zurücksetzen"
+  },
+  "forgetConfirm": {
+    "message": "Alle abgeholten Spiele, Wiederholungsversuche und das Aktivitätsprotokoll vergessen?"
+  },
+  "version": {
+    "message": "Version $1"
+  },
+  "privacyText": {
+    "message": "Von Grund auf privat: Alles bleibt in diesem Browser. Es werden nie Daten an den Entwickler oder an andere gesendet (keine Analysedienste, kein Server). Die Erweiterung hat keine Cookie-Berechtigung und kann weder deine Passwörter noch deine Anmelde-Cookies sehen. Sie kommuniziert nur mit den Websites der Stores (und mit gamerpower.com für „Andere Stores“) und führt Skripte auf Store-Seiten nur in Tabs aus, die sie selbst öffnet."
+  },
+  "diagCopied": {
+    "message": "Nur in deine Zwischenablage kopiert. Cookies, Anmeldedaten, Kontodaten und Codes sind nicht enthalten."
+  },
+  "reportCopied": {
+    "message": "Diagnose kopiert. Füge sie in das Formular ein, das sich gerade geöffnet hat, und lies sie vor dem Absenden durch: Der Bericht ist öffentlich."
+  },
+  "reportRefused": {
+    "message": "Der Zugriff auf die Zwischenablage wurde verweigert. Klicke auf „Diagnose kopieren“ und füge sie dann in das Formular ein, das sich gerade geöffnet hat."
+  },
+  "storeOther": {
+    "message": "Andere Stores"
+  },
+  "storeOtherShort": {
+    "message": "Andere"
+  },
+  "storeFab": {
+    "message": "Fab (Unreal-Assets)"
+  },
+  "noteNeedsPrime": {
+    "message": "Erfordert Amazon Prime"
+  },
+  "noteFab": {
+    "message": "Experimentell · nutzt deine Epic-Anmeldung"
+  },
+  "noteOther": {
+    "message": "Ubisoft, itch.io, Battle.net… · nur Liste und Benachrichtigung"
+  },
+  "needsYou": {
+    "message": "$1 braucht dich"
+  },
+  "attnCaptcha": {
+    "message": "Bitte schließe die Sicherheitsprüfung im geöffneten Tab ab. Danach geht das Abholen weiter."
+  },
+  "attnEpicGate": {
+    "message": "Epic verlangt eine Altersprüfung oder eine Eltern-PIN. Bitte erledige das im geöffneten Tab."
+  },
+  "attnFabEula": {
+    "message": "Fab möchte, dass du einmalig den Endbenutzer-Lizenzvertrag akzeptierst. Bitte lies ihn und setze das Häkchen im geöffneten Tab."
+  },
+  "bannerCaptcha": {
+    "message": "Bitte schließe die Sicherheitsprüfung auf dieser Seite ab."
+  },
+  "bannerAfter": {
+    "message": "Danach geht das Abholen von selbst weiter. Lass diesen Tab geöffnet."
+  },
+  "titleCaptcha": {
+    "message": "Sicherheitsprüfung"
+  },
+  "titleNeedsYou": {
+    "message": "Du bist dran"
+  },
+  "testTitle": {
+    "message": "Benachrichtigungen funktionieren"
+  },
+  "testText": {
+    "message": "So informiert dich Free Game Claimer über abgeholte Spiele, Anmeldungen und Sicherheitsprüfungen."
+  },
+  "claimedGames_one": {
+    "message": "$1 Gratisspiel abgeholt"
+  },
+  "claimedGames_other": {
+    "message": "$1 Gratisspiele abgeholt"
+  },
+  "newGames_one": {
+    "message": "$1 neues Gratisspiel"
+  },
+  "newGames_other": {
+    "message": "$1 neue Gratisspiele"
+  },
+  "waitingText": {
+    "message": "Öffne Free Game Claimer, um sie abzuholen oder ab jetzt automatisch abholen zu lassen."
+  },
+  "logInTo": {
+    "message": "Bei $1 anmelden"
+  },
+  "logInText": {
+    "message": "Free Game Claimer nutzt deine bestehende Anmeldung bei $1. Klicke, um dich anzumelden."
+  },
+  "codeReady": {
+    "message": "Code bereit zum Einlösen"
+  },
+  "codeReadyText": {
+    "message": "$1: bei $2 einlösen. Der Code steht im Popup."
+  },
+  "linkNeeded": {
+    "message": "Konto muss verknüpft werden"
+  },
+  "checkingStores": {
+    "message": "Stores werden geprüft…"
+  },
+  "checkingStore": {
+    "message": "$1 wird geprüft…"
+  },
+  "claimingGame": {
+    "message": "$1 wird abgeholt…"
+  },
+  "checkingLibrary": {
+    "message": "Prüfe, ob $1 in deiner Bibliothek ist…"
+  },
+  "redeemingCode": {
+    "message": "GOG-Code für $1 wird eingelöst…"
+  },
+  "noteSale": {
+    "message": "100 % Rabatt"
+  },
+  "noteAsset": {
+    "message": "Asset, zeitlich begrenzt gratis"
+  },
+  "noteMobile": {
+    "message": "Mobile-Spiel · $1"
+  },
+  "noteNeedsBase": {
+    "message": "Du brauchst zuerst das Hauptspiel (dies ist eine Erweiterung dazu)"
+  },
+  "noteNotFreeTotal": {
+    "message": "Für dich nicht gratis (Summe: $1)"
+  },
+  "noteAsksPayment": {
+    "message": "Beim Bestellvorgang wird Geld verlangt"
+  },
+  "noteNoLongerFree": {
+    "message": "Nicht mehr gratis"
+  },
+  "noteRegion": {
+    "message": "In deiner Region nicht verfügbar"
+  },
+  "noteCheckoutUnfinished": {
+    "message": "Der Bestellvorgang wurde nicht abgeschlossen"
+  },
+  "noteAgeCheck": {
+    "message": "Die Altersprüfung wurde nicht abgeschlossen"
+  },
+  "noteCheckNotDone": {
+    "message": "Die Sicherheitsprüfung wurde nicht rechtzeitig abgeschlossen"
+  },
+  "noteTimedOut": {
+    "message": "Zeitüberschreitung"
+  },
+  "noteNotInLibrary": {
+    "message": "Der Store hat Erfolg gemeldet, aber das Spiel ist nicht in deiner Bibliothek. Es wird erneut versucht."
+  },
+  "noteEnded": {
+    "message": "Dieses Angebot ist anscheinend beendet"
+  },
+  "noteLinkAccount": {
+    "message": "Amazon möchte, dass du dein Store-Konto verknüpfst. Schließe das im geöffneten Tab ab."
+  },
+  "noteEulaNotAccepted": {
+    "message": "Der Lizenzvertrag von Fab wurde nicht akzeptiert"
+  },
+  "noteNotConfirmed": {
+    "message": "Der Store hat das Abholen nicht bestätigt"
+  },
+  "noteStoreBusy": {
+    "message": "Der Store begrenzt die Anfragen. Es wird später erneut versucht."
+  },
+  "noteCodeSaved": {
+    "message": "Code gespeichert"
+  },
+  "noteCodeOnPage": {
+    "message": "Abgeholt. Öffne die Angebotsseite, um den Code zu sehen."
   }
 }

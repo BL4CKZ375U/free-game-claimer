@@ -8,6 +8,7 @@ export const LUNA_REGIONAL_HOSTS = [
 /**
  * origins: site access the store needs. Epic and Steam are granted at install;
  * the others are optional and requested when the store is switched on.
+ * note: the message (src/_locales) shown with the store in Settings.
  * script: the page script injected into the extension's own claim tabs.
  */
 export const STORES = {
@@ -67,7 +68,7 @@ export const STORES = {
       'https://www.amazon.com/ap/*',
     ],
     script: 'prime',
-    note: 'Needs Amazon Prime',
+    note: 'noteNeedsPrime',
   },
   fab: {
     name: 'Fab (Unreal assets)',
@@ -78,7 +79,7 @@ export const STORES = {
     // www.epicgames.com: Fab's checkout is Epic's, shown in a frame from there.
     origins: ['https://www.fab.com/*', 'https://www.epicgames.com/*'],
     script: 'fab',
-    note: 'Experimental · uses your Epic login',
+    note: 'noteFab',
   },
   other: {
     name: 'Other stores',
@@ -86,7 +87,7 @@ export const STORES = {
     loginUrl: 'https://www.gamerpower.com/giveaways',
     homeUrl: 'https://www.gamerpower.com/giveaways',
     origins: ['https://www.gamerpower.com/*'],
-    note: 'Ubisoft, itch.io, Battle.net… · list & notify only',
+    note: 'noteOther',
     notifyOnly: true,
   },
 };
@@ -111,14 +112,15 @@ export const PRIME_DESTINATIONS = {
   legacy: 'Legacy Games',
 };
 
+// Their names are the messages every_1h, every_3h…
 export const INTERVALS = {
-  '1h': { label: 'Every hour', minutes: 60 },
-  '3h': { label: 'Every 3 hours', minutes: 180 },
-  '6h': { label: 'Every 6 hours', minutes: 360 },
-  '12h': { label: 'Every 12 hours', minutes: 720 },
-  daily: { label: 'Once a day at…', minutes: 1440 },
-  startup: { label: 'Only when the browser starts', minutes: 0 },
-  manual: { label: 'Only when I click "Check now"', minutes: 0 },
+  '1h': { minutes: 60 },
+  '3h': { minutes: 180 },
+  '6h': { minutes: 360 },
+  '12h': { minutes: 720 },
+  daily: { minutes: 1440 },
+  startup: { minutes: 0 },
+  manual: { minutes: 0 },
 };
 
 export const DEFAULT_SETTINGS = {

@@ -4,5 +4,725 @@
   },
   "extDescription": {
     "message": "Trova i giochi in regalo e li riscatta sui tuoi account negli store, usando gli accessi già attivi nel tuo browser."
+  },
+  "langTag": {
+    "message": "it"
+  },
+  "checkNow": {
+    "message": "Controlla ora"
+  },
+  "tabGames": {
+    "message": "Giochi gratis"
+  },
+  "tabClaimed": {
+    "message": "Riscattati"
+  },
+  "tabSettings": {
+    "message": "Impostazioni"
+  },
+  "searchClaimed": {
+    "message": "Cerca nei giochi riscattati"
+  },
+  "exportCsv": {
+    "message": "Esporta CSV"
+  },
+  "exportCsvTitle": {
+    "message": "Scarica l'elenco come file CSV"
+  },
+  "activityLog": {
+    "message": "Registro attività"
+  },
+  "copyDiagnostics": {
+    "message": "Copia diagnostica"
+  },
+  "copyDiagnosticsTitle": {
+    "message": "Copia la versione, le impostazioni e il registro recente, da incollare in una segnalazione"
+  },
+  "reportProblem": {
+    "message": "Segnala un problema"
+  },
+  "reportProblemTitle": {
+    "message": "Copia la diagnostica e apri una segnalazione su GitHub in cui incollarla"
+  },
+  "gamesClaimed_one": {
+    "message": "$1 gioco riscattato"
+  },
+  "gamesClaimed_other": {
+    "message": "$1 giochi riscattati"
+  },
+  "running": {
+    "message": "In corso…"
+  },
+  "checkNowTitleClaim": {
+    "message": "Controlla ora tutti gli store e riscatta ciò che è gratis"
+  },
+  "checkNowTitleList": {
+    "message": "Controlla ora tutti gli store (i giochi vengono solo elencati)"
+  },
+  "justNow": {
+    "message": "proprio ora"
+  },
+  "accessNeeded_one": {
+    "message": "Manca il permesso per il sito di $2."
+  },
+  "accessNeeded_other": {
+    "message": "Manca il permesso per i siti di $2."
+  },
+  "allow": {
+    "message": "Consenti"
+  },
+  "allowAll": {
+    "message": "Consenti tutti"
+  },
+  "allowTitle": {
+    "message": "Una sola richiesta del browser per tutti"
+  },
+  "gamesWaiting_one": {
+    "message": "$1 gioco gratis ti aspetta."
+  },
+  "gamesWaiting_other": {
+    "message": "$1 giochi gratis ti aspettano."
+  },
+  "autoTitle": {
+    "message": "Riscattare i giochi gratis in automatico?"
+  },
+  "autoText": {
+    "message": "Se lo attivi, ogni controllo riscatta i giochi gratis sui tuoi account, uno alla volta. Un ordine che chiede soldi non viene mai confermato."
+  },
+  "autoOn": {
+    "message": "Attiva e riscatta ora"
+  },
+  "autoOnNote": {
+    "message": "Il riscatto automatico è attivo. Puoi disattivarlo nelle Impostazioni."
+  },
+  "notNow": {
+    "message": "Non ora"
+  },
+  "autoLaterTitle": {
+    "message": "Chiedi di nuovo tra qualche giorno"
+  },
+  "autoLaterNote": {
+    "message": "OK, te lo chiederò di nuovo tra qualche giorno. Per riscattare un singolo gioco, usa il suo pulsante «Riscatta ora»."
+  },
+  "dontAsk": {
+    "message": "Non chiedere più"
+  },
+  "autoNeverNote": {
+    "message": "OK, non te lo chiederò più. Trovi «Riscatta automaticamente» in Impostazioni → Pianificazione."
+  },
+  "rateTitle": {
+    "message": "Vuoi valutare Free Game Claimer?"
+  },
+  "rateText": {
+    "message": "Una recensione sincera aiuta gli altri a decidere se usarlo. La pagina delle recensioni dello store del browser si aprirà in una nuova scheda."
+  },
+  "rateYes": {
+    "message": "Valuta"
+  },
+  "rateYesNote": {
+    "message": "La pagina delle recensioni è aperta in una nuova scheda."
+  },
+  "rateLastTitle": {
+    "message": "Non ti verrà chiesto di nuovo"
+  },
+  "rateLaterTitle": {
+    "message": "Chiedi ancora una volta tra 60 giorni"
+  },
+  "rateLaterNote": {
+    "message": "OK, te lo chiederò ancora una volta tra 60 giorni."
+  },
+  "rateNeverNote": {
+    "message": "OK, non te lo chiederò più."
+  },
+  "stInLibrary": {
+    "message": "In libreria"
+  },
+  "stClaimed": {
+    "message": "Riscattato"
+  },
+  "stSkipped": {
+    "message": "Saltato"
+  },
+  "stClaimOnStore": {
+    "message": "Riscatta sullo store"
+  },
+  "stIgnored": {
+    "message": "Ignorato"
+  },
+  "stNotAvailable": {
+    "message": "Non disponibile"
+  },
+  "stNotFree": {
+    "message": "Non gratis per te"
+  },
+  "stLinkAccount": {
+    "message": "Collega account"
+  },
+  "stNotSelected": {
+    "message": "Non selezionato"
+  },
+  "stFailed": {
+    "message": "Non riuscito"
+  },
+  "stClaiming": {
+    "message": "Riscatto…"
+  },
+  "stLoginNeeded": {
+    "message": "Accesso richiesto"
+  },
+  "stNotClaimed": {
+    "message": "Non riscattato"
+  },
+  "stRetrying": {
+    "message": "Nuovo tentativo ($1/$2)"
+  },
+  "stWaiting": {
+    "message": "In attesa"
+  },
+  "freeFrom": {
+    "message": "Gratis dal $1"
+  },
+  "freeRange": {
+    "message": "Gratis: $1 – $2"
+  },
+  "freeUntil": {
+    "message": "Gratis fino al $1"
+  },
+  "freeToKeep": {
+    "message": "Gratis, resta tuo"
+  },
+  "percentPositive": {
+    "message": "$1% positive"
+  },
+  "welcome": {
+    "message": "Ti diamo il benvenuto!"
+  },
+  "welcomeText": {
+    "message": "Accedi ai tuoi store in questo browser, poi attivali nelle Impostazioni e fai clic una volta su «Consenti tutti». Il primo controllo parte 10 minuti dopo l'installazione, oppure fai clic su «Controlla ora». I giochi vengono prima elencati, e scegli tu se riscattarli automaticamente."
+  },
+  "gotIt": {
+    "message": "Ho capito"
+  },
+  "updatedTo": {
+    "message": "Aggiornato alla versione $1."
+  },
+  "whatsNew": {
+    "message": "Novità"
+  },
+  "dismiss": {
+    "message": "Chiudi"
+  },
+  "dismissWhatsNew": {
+    "message": "Chiudi l'avviso sulle novità"
+  },
+  "notLoggedInTo": {
+    "message": "Non hai effettuato l'accesso a $1."
+  },
+  "logIn": {
+    "message": "Accedi"
+  },
+  "loggedInContinue": {
+    "message": "Ho fatto l'accesso, continua"
+  },
+  "loggedInTitle": {
+    "message": "Ricontrolla $1 adesso (o subito dopo il controllo in corso)"
+  },
+  "queued": {
+    "message": "In coda dopo questo controllo"
+  },
+  "checking": {
+    "message": "Controllo…"
+  },
+  "couldNotStart": {
+    "message": "Avvio non riuscito"
+  },
+  "noPrimeText": {
+    "message": "Il tuo account Amazon non ha un abbonamento Prime, quindi le offerte di Prime Gaming non possono essere riscattate."
+  },
+  "all": {
+    "message": "Tutti"
+  },
+  "codesTitle": {
+    "message": "Codici da riscattare ($1)"
+  },
+  "redeemOn": {
+    "message": "Da riscattare su $1"
+  },
+  "theStore": {
+    "message": "uno store esterno"
+  },
+  "copy": {
+    "message": "Copia"
+  },
+  "copied": {
+    "message": "Copiato"
+  },
+  "redeem": {
+    "message": "Riscatta"
+  },
+  "open": {
+    "message": "Apri"
+  },
+  "done": {
+    "message": "Fatto"
+  },
+  "markRedeemed": {
+    "message": "Segna come riscattato"
+  },
+  "noImage": {
+    "message": "Nessuna immagine"
+  },
+  "new": {
+    "message": "Nuovo"
+  },
+  "retry": {
+    "message": "Riprova"
+  },
+  "tryAnyway": {
+    "message": "Prova lo stesso"
+  },
+  "claimNow": {
+    "message": "Riscatta ora"
+  },
+  "ignore": {
+    "message": "Ignora"
+  },
+  "unignore": {
+    "message": "Non ignorare"
+  },
+  "ignoreTitle": {
+    "message": "Non riscattare mai questo gioco"
+  },
+  "unignoreTitle": {
+    "message": "Consenti di nuovo il riscatto di questo gioco"
+  },
+  "noChecksYet": {
+    "message": "Ancora nessun controllo"
+  },
+  "noChecksYetText": {
+    "message": "Fai clic su «Controlla ora» per cercare giochi gratis."
+  },
+  "noGiveaways": {
+    "message": "Nessun gioco in regalo al momento"
+  },
+  "noGiveawaysText": {
+    "message": "I giochi gratis compaiono qui quando uno store li regala."
+  },
+  "caughtUp_one": {
+    "message": "Tutto fatto: il gioco gratis è nella tua libreria."
+  },
+  "caughtUp_other": {
+    "message": "Tutto fatto: tutti i $1 giochi gratis sono nella tua libreria."
+  },
+  "secNow": {
+    "message": "Gratis ora"
+  },
+  "secUpcoming": {
+    "message": "In arrivo"
+  },
+  "secOther": {
+    "message": "Su altri store"
+  },
+  "secDone": {
+    "message": "Fatto"
+  },
+  "secIgnored": {
+    "message": "Ignorati"
+  },
+  "alreadyOwned": {
+    "message": "Già tuo"
+  },
+  "checkedInLibrary": {
+    "message": "Verificato nella tua libreria"
+  },
+  "noMatches": {
+    "message": "Nessun risultato"
+  },
+  "nothingClaimed": {
+    "message": "Ancora nessun riscatto"
+  },
+  "nothingClaimedText": {
+    "message": "I giochi compaiono qui una volta aggiunti alle tue librerie."
+  },
+  "waitBeforeClaim": {
+    "message": "Attesa di $1 s prima del prossimo riscatto su $2…"
+  },
+  "working": {
+    "message": "In corso…"
+  },
+  "lastCheck": {
+    "message": "Ultimo controllo: $1"
+  },
+  "notCheckedYet": {
+    "message": "Ancora nessun controllo"
+  },
+  "nextCheck": {
+    "message": "prossimo: $1"
+  },
+  "nextAtStart": {
+    "message": "prossimo all'avvio del browser"
+  },
+  "checksOff": {
+    "message": "controlli automatici disattivati"
+  },
+  "optSales": {
+    "message": "Riscatta anche i giochi scontati del 100%"
+  },
+  "optSalesHint": {
+    "message": "Giochi a pagamento resi gratis per un po' dall'editore"
+  },
+  "optAndroid": {
+    "message": "Gioco Android della settimana"
+  },
+  "optAndroidHint": {
+    "message": "Aggiunto al tuo account Epic per lo store mobile"
+  },
+  "optIos": {
+    "message": "Gioco iOS della settimana"
+  },
+  "optIosHint": {
+    "message": "Solo nell'UE"
+  },
+  "optPace": {
+    "message": "Pausa di 30–90 s tra i riscatti su Epic"
+  },
+  "optPaceHint": {
+    "message": "Meno verifiche di sicurezza"
+  },
+  "atLeastPositive": {
+    "message": "Almeno $1% positive"
+  },
+  "off": {
+    "message": "Disattivato"
+  },
+  "optMinPositive": {
+    "message": "Minimo di recensioni positive"
+  },
+  "optMinReviews": {
+    "message": "Numero minimo di recensioni"
+  },
+  "optSkipMature": {
+    "message": "Salta i giochi con nudità o contenuti sessuali"
+  },
+  "optSkipAi": {
+    "message": "Salta i giochi che usano l'IA generativa"
+  },
+  "optSkipAiHint": {
+    "message": "In base a quanto dichiarato dallo sviluppatore"
+  },
+  "optDlc": {
+    "message": "Includi DLC e colonne sonore"
+  },
+  "optGogMail": {
+    "message": "Disattiva le email promozionali di GOG dopo un riscatto"
+  },
+  "optGogMailHint": {
+    "message": "Il riscatto di un gioco in regalo ti iscrive a queste email"
+  },
+  "optFabEula": {
+    "message": "Accetta il contratto di licenza di Fab per me"
+  },
+  "optFabEulaHint": {
+    "message": "Fab lo chiede una volta per account. Se attivo, l'estensione spunta la casella e accetta il contratto; se disattivato, aspetta che lo faccia tu."
+  },
+  "primeGoTo": {
+    "message": "Riscatta le offerte per:"
+  },
+  "primeInPlace": {
+    "message": "Riscatto diretto"
+  },
+  "primeEpicLink": {
+    "message": "Il tuo account Epic deve essere collegato su Amazon"
+  },
+  "primeCode": {
+    "message": "Dà un codice da riscattare"
+  },
+  "optRedeemGog": {
+    "message": "Riscatta automaticamente i codici GOG"
+  },
+  "optRedeemGogHint": {
+    "message": "Lo store GOG deve essere attivo"
+  },
+  "stateNoAccess": {
+    "message": "Manca il permesso per il sito"
+  },
+  "stateLoggedOut": {
+    "message": "Accesso non effettuato"
+  },
+  "stateNoPrime": {
+    "message": "Nessun abbonamento Prime"
+  },
+  "stateErrors": {
+    "message": "Errori nell'ultimo controllo"
+  },
+  "stateOk": {
+    "message": "Funziona"
+  },
+  "openSite": {
+    "message": "Apri il sito"
+  },
+  "every_1h": {
+    "message": "Ogni ora"
+  },
+  "every_3h": {
+    "message": "Ogni 3 ore"
+  },
+  "every_6h": {
+    "message": "Ogni 6 ore"
+  },
+  "every_12h": {
+    "message": "Ogni 12 ore"
+  },
+  "every_daily": {
+    "message": "Una volta al giorno alle…"
+  },
+  "every_startup": {
+    "message": "Solo all'avvio del browser"
+  },
+  "every_manual": {
+    "message": "Solo quando faccio clic su «Controlla ora»"
+  },
+  "inTab": {
+    "message": "una scheda in background"
+  },
+  "inWindow": {
+    "message": "una finestra ridotta a icona"
+  },
+  "schedule": {
+    "message": "Pianificazione"
+  },
+  "checkEvery": {
+    "message": "Cerca giochi in regalo"
+  },
+  "atHour": {
+    "message": "Alle"
+  },
+  "checkOnStart": {
+    "message": "Controlla anche all'avvio del browser"
+  },
+  "claimAuto": {
+    "message": "Riscatta automaticamente"
+  },
+  "claimAutoHint": {
+    "message": "Ogni controllo riscatta i giochi gratis sui tuoi account. Disattivato: i giochi vengono solo elencati, ognuno con un pulsante «Riscatta ora»"
+  },
+  "openPagesIn": {
+    "message": "Apri le pagine di riscatto in"
+  },
+  "notifications": {
+    "message": "Notifiche"
+  },
+  "notifyClaimed": {
+    "message": "Quando vengono riscattati dei giochi"
+  },
+  "notifyClaimedHint": {
+    "message": "Anche per i codici da riscattare"
+  },
+  "notifyNew": {
+    "message": "Quando ci sono nuovi giochi gratis"
+  },
+  "notifyNewHint": {
+    "message": "Utile se il riscatto automatico è disattivato, e per «Altri store»"
+  },
+  "notifyAlways": {
+    "message": "Accessi, verifiche di sicurezza e codici vengono sempre notificati"
+  },
+  "sendTest": {
+    "message": "Invia prova"
+  },
+  "testSent": {
+    "message": "Inviata. Non è comparso nulla? Il tuo sistema ha disattivato le notifiche di questo browser (Windows: Impostazioni → Sistema → Notifiche; macOS: Impostazioni di Sistema → Notifiche), oppure è attiva la modalità Non disturbare."
+  },
+  "testRefused": {
+    "message": "Il browser ha rifiutato: $1."
+  },
+  "testBlocked": {
+    "message": "le notifiche sono bloccate"
+  },
+  "stores": {
+    "message": "Store"
+  },
+  "data": {
+    "message": "Dati"
+  },
+  "forget": {
+    "message": "Dimentica i giochi riscattati, i tentativi e il registro attività"
+  },
+  "forgetHint": {
+    "message": "I codici da riscattare vengono conservati. Nulla viene rimosso dalle tue librerie negli store"
+  },
+  "reset": {
+    "message": "Reimposta"
+  },
+  "forgetConfirm": {
+    "message": "Dimenticare tutti i giochi riscattati, i tentativi e il registro attività?"
+  },
+  "version": {
+    "message": "Versione $1"
+  },
+  "privacyText": {
+    "message": "Privacy fin dalla progettazione: tutto resta in questo browser. Nessun dato viene mai inviato allo sviluppatore o a chiunque altro (nessuno strumento di analisi, nessun server). L'estensione non ha il permesso di accedere ai cookie e non può vedere le tue password né i tuoi cookie di accesso. Comunica solo con i siti degli store (più gamerpower.com per «Altri store») ed esegue script sulle pagine degli store solo nelle schede che apre lei stessa."
+  },
+  "diagCopied": {
+    "message": "Copiata solo negli appunti. Non sono inclusi cookie, dati di accesso, dati dell'account o codici."
+  },
+  "reportCopied": {
+    "message": "Diagnostica copiata. Incollala nel modulo che si è appena aperto e leggila prima di pubblicarla: la segnalazione è pubblica."
+  },
+  "reportRefused": {
+    "message": "L'accesso agli appunti è stato negato. Fai clic su «Copia diagnostica», poi incollala nel modulo che si è appena aperto."
+  },
+  "storeOther": {
+    "message": "Altri store"
+  },
+  "storeOtherShort": {
+    "message": "Altri"
+  },
+  "storeFab": {
+    "message": "Fab (asset Unreal)"
+  },
+  "noteNeedsPrime": {
+    "message": "Richiede Amazon Prime"
+  },
+  "noteFab": {
+    "message": "Sperimentale · usa il tuo accesso a Epic"
+  },
+  "noteOther": {
+    "message": "Ubisoft, itch.io, Battle.net… · solo elenco e notifiche"
+  },
+  "needsYou": {
+    "message": "$1 ha bisogno di te"
+  },
+  "attnCaptcha": {
+    "message": "Completa la verifica di sicurezza nella scheda aperta. Poi il riscatto continuerà."
+  },
+  "attnEpicGate": {
+    "message": "Epic chiede una verifica dell'età o un PIN parentale. Rispondi nella scheda aperta."
+  },
+  "attnFabEula": {
+    "message": "Fab ti chiede di accettare una volta il suo contratto di licenza con l'utente finale. Leggilo e spunta la casella nella scheda aperta."
+  },
+  "bannerCaptcha": {
+    "message": "completa la verifica di sicurezza in questa pagina."
+  },
+  "bannerAfter": {
+    "message": "Poi il riscatto continuerà da solo. Tieni aperta questa scheda."
+  },
+  "titleCaptcha": {
+    "message": "Verifica di sicurezza"
+  },
+  "titleNeedsYou": {
+    "message": "Tocca a te"
+  },
+  "testTitle": {
+    "message": "Le notifiche funzionano"
+  },
+  "testText": {
+    "message": "Così Free Game Claimer ti avvisa di riscatti, accessi e verifiche di sicurezza."
+  },
+  "claimedGames_one": {
+    "message": "$1 gioco gratis riscattato"
+  },
+  "claimedGames_other": {
+    "message": "$1 giochi gratis riscattati"
+  },
+  "newGames_one": {
+    "message": "$1 nuovo gioco gratis"
+  },
+  "newGames_other": {
+    "message": "$1 nuovi giochi gratis"
+  },
+  "waitingText": {
+    "message": "Apri Free Game Claimer per riscattare, o per farlo in automatico da ora in poi."
+  },
+  "logInTo": {
+    "message": "Accedi a $1"
+  },
+  "logInText": {
+    "message": "Free Game Claimer usa il tuo accesso a $1 già presente nel browser. Fai clic per accedere."
+  },
+  "codeReady": {
+    "message": "Codice pronto da riscattare"
+  },
+  "codeReadyText": {
+    "message": "$1: riscattalo su $2. Il codice è nella finestra dell'estensione."
+  },
+  "linkNeeded": {
+    "message": "Account da collegare"
+  },
+  "checkingStores": {
+    "message": "Controllo degli store…"
+  },
+  "checkingStore": {
+    "message": "Controllo di $1…"
+  },
+  "claimingGame": {
+    "message": "Riscatto di $1…"
+  },
+  "checkingLibrary": {
+    "message": "Verifico che $1 sia nella tua libreria…"
+  },
+  "redeemingCode": {
+    "message": "Riscatto del codice GOG per $1…"
+  },
+  "noteSale": {
+    "message": "Sconto del 100%"
+  },
+  "noteAsset": {
+    "message": "Asset gratis per un periodo limitato"
+  },
+  "noteMobile": {
+    "message": "Gioco mobile · $1"
+  },
+  "noteNeedsBase": {
+    "message": "Ti serve prima il gioco base (questo è un contenuto aggiuntivo)"
+  },
+  "noteNotFreeTotal": {
+    "message": "Non gratis per te (totale: $1)"
+  },
+  "noteAsksPayment": {
+    "message": "L'ordine richiede un pagamento"
+  },
+  "noteNoLongerFree": {
+    "message": "Non più gratis"
+  },
+  "noteRegion": {
+    "message": "Non disponibile nella tua regione"
+  },
+  "noteCheckoutUnfinished": {
+    "message": "L'ordine non è stato completato"
+  },
+  "noteAgeCheck": {
+    "message": "La verifica dell'età non è stata completata"
+  },
+  "noteCheckNotDone": {
+    "message": "La verifica di sicurezza non è stata completata in tempo"
+  },
+  "noteTimedOut": {
+    "message": "Tempo scaduto"
+  },
+  "noteNotInLibrary": {
+    "message": "Lo store ha segnalato che è andato tutto bene, ma il gioco non è nella tua libreria. Ci sarà un nuovo tentativo."
+  },
+  "noteEnded": {
+    "message": "Questa offerta sembra terminata"
+  },
+  "noteLinkAccount": {
+    "message": "Amazon ti chiede di collegare il tuo account dello store. Completa l'operazione nella scheda aperta."
+  },
+  "noteEulaNotAccepted": {
+    "message": "Il contratto di licenza di Fab non è stato accettato"
+  },
+  "noteNotConfirmed": {
+    "message": "Lo store non ha confermato il riscatto"
+  },
+  "noteStoreBusy": {
+    "message": "Lo store sta limitando le richieste. Ci sarà un nuovo tentativo più tardi."
+  },
+  "noteCodeSaved": {
+    "message": "Codice salvato"
+  },
+  "noteCodeOnPage": {
+    "message": "Riscattato. Apri la pagina dell'offerta per vedere il codice."
   }
 }

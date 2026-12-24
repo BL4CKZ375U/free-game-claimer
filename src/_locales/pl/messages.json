@@ -4,5 +4,761 @@
   },
   "extDescription": {
     "message": "Znajduje gry rozdawane za darmo i dodaje je do Twoich własnych kont w sklepach, korzystając z logowań aktywnych w przeglądarce."
+  },
+  "langTag": {
+    "message": "pl"
+  },
+  "checkNow": {
+    "message": "Sprawdź teraz"
+  },
+  "tabGames": {
+    "message": "Darmowe gry"
+  },
+  "tabClaimed": {
+    "message": "Odebrane"
+  },
+  "tabSettings": {
+    "message": "Ustawienia"
+  },
+  "searchClaimed": {
+    "message": "Szukaj w odebranych grach"
+  },
+  "exportCsv": {
+    "message": "Eksportuj CSV"
+  },
+  "exportCsvTitle": {
+    "message": "Pobierz listę jako plik CSV"
+  },
+  "activityLog": {
+    "message": "Dziennik aktywności"
+  },
+  "copyDiagnostics": {
+    "message": "Kopiuj diagnostykę"
+  },
+  "copyDiagnosticsTitle": {
+    "message": "Kopiuje wersję, ustawienia i ostatnie wpisy dziennika, aby wkleić je do zgłoszenia błędu"
+  },
+  "reportProblem": {
+    "message": "Zgłoś problem"
+  },
+  "reportProblemTitle": {
+    "message": "Kopiuje diagnostykę i otwiera zgłoszenie problemu na GitHubie, gdzie możesz ją wkleić"
+  },
+  "gamesClaimed_one": {
+    "message": "$1 odebrana gra"
+  },
+  "gamesClaimed_few": {
+    "message": "$1 odebrane gry"
+  },
+  "gamesClaimed_many": {
+    "message": "$1 odebranych gier"
+  },
+  "gamesClaimed_other": {
+    "message": "$1 odebranej gry"
+  },
+  "running": {
+    "message": "W toku…"
+  },
+  "checkNowTitleClaim": {
+    "message": "Sprawdź teraz wszystkie sklepy i odbierz to, co darmowe"
+  },
+  "checkNowTitleList": {
+    "message": "Sprawdź teraz wszystkie sklepy (gry trafią tylko na listę)"
+  },
+  "justNow": {
+    "message": "przed chwilą"
+  },
+  "accessNeeded_one": {
+    "message": "Potrzebny dostęp do strony: $2."
+  },
+  "accessNeeded_few": {
+    "message": "Potrzebny dostęp do stron: $2."
+  },
+  "accessNeeded_many": {
+    "message": "Potrzebny dostęp do stron: $2."
+  },
+  "accessNeeded_other": {
+    "message": "Potrzebny dostęp do stron: $2."
+  },
+  "allow": {
+    "message": "Zezwól"
+  },
+  "allowAll": {
+    "message": "Zezwól wszystkim"
+  },
+  "allowTitle": {
+    "message": "Jedno pytanie przeglądarki o wszystkie naraz"
+  },
+  "gamesWaiting_one": {
+    "message": "Czeka $1 darmowa gra."
+  },
+  "gamesWaiting_few": {
+    "message": "Czekają $1 darmowe gry."
+  },
+  "gamesWaiting_many": {
+    "message": "Czeka $1 darmowych gier."
+  },
+  "gamesWaiting_other": {
+    "message": "Czeka $1 darmowej gry."
+  },
+  "autoTitle": {
+    "message": "Odbierać darmowe gry automatycznie?"
+  },
+  "autoText": {
+    "message": "Gdy ta opcja jest włączona, przy każdym sprawdzeniu darmowe gry są odbierane na Twoje własne konta, jedna po drugiej. Zamówienie, które wymaga zapłaty, nigdy nie jest potwierdzane."
+  },
+  "autoOn": {
+    "message": "Włącz i odbierz teraz"
+  },
+  "autoOnNote": {
+    "message": "Automatyczne odbieranie jest włączone. Możesz je wyłączyć w zakładce „Ustawienia”."
+  },
+  "notNow": {
+    "message": "Nie teraz"
+  },
+  "autoLaterTitle": {
+    "message": "Zapytaj ponownie za kilka dni"
+  },
+  "autoLaterNote": {
+    "message": "OK, pytanie wróci za kilka dni. Pojedyncze gry odbierzesz przyciskiem „Odbierz”."
+  },
+  "dontAsk": {
+    "message": "Nie pytaj więcej"
+  },
+  "autoNeverNote": {
+    "message": "OK, to pytanie już się nie pojawi. Opcję „Odbieraj automatycznie” znajdziesz w: Ustawienia → Harmonogram."
+  },
+  "rateTitle": {
+    "message": "Ocenić Free Game Claimer?"
+  },
+  "rateText": {
+    "message": "Szczera opinia pomaga innym zdecydować, czy warto z niego korzystać. Strona z opiniami w sklepie przeglądarki otworzy się w nowej karcie."
+  },
+  "rateYes": {
+    "message": "Oceń"
+  },
+  "rateYesNote": {
+    "message": "Strona z opiniami jest otwarta w nowej karcie."
+  },
+  "rateLastTitle": {
+    "message": "To pytanie już się nie pojawi"
+  },
+  "rateLaterTitle": {
+    "message": "Zapytaj jeszcze raz za 60 dni"
+  },
+  "rateLaterNote": {
+    "message": "OK, pytanie pojawi się jeszcze raz za 60 dni."
+  },
+  "rateNeverNote": {
+    "message": "OK, to pytanie już się nie pojawi."
+  },
+  "stInLibrary": {
+    "message": "W bibliotece"
+  },
+  "stClaimed": {
+    "message": "Odebrana"
+  },
+  "stSkipped": {
+    "message": "Pominięta"
+  },
+  "stClaimOnStore": {
+    "message": "Odbierz w sklepie"
+  },
+  "stIgnored": {
+    "message": "Ignorowana"
+  },
+  "stNotAvailable": {
+    "message": "Niedostępna"
+  },
+  "stNotFree": {
+    "message": "Dla Ciebie płatna"
+  },
+  "stLinkAccount": {
+    "message": "Połącz konto"
+  },
+  "stNotSelected": {
+    "message": "Niewybrana"
+  },
+  "stFailed": {
+    "message": "Nie udało się"
+  },
+  "stClaiming": {
+    "message": "Odbieranie…"
+  },
+  "stLoginNeeded": {
+    "message": "Zaloguj się"
+  },
+  "stNotClaimed": {
+    "message": "Nieodebrana"
+  },
+  "stRetrying": {
+    "message": "Ponawianie ($1/$2)"
+  },
+  "stWaiting": {
+    "message": "Czeka"
+  },
+  "freeFrom": {
+    "message": "Za darmo od $1"
+  },
+  "freeRange": {
+    "message": "Za darmo: $1 – $2"
+  },
+  "freeUntil": {
+    "message": "Za darmo do $1"
+  },
+  "freeToKeep": {
+    "message": "Za darmo na zawsze"
+  },
+  "percentPositive": {
+    "message": "$1% pozytywnych"
+  },
+  "welcome": {
+    "message": "Witaj!"
+  },
+  "welcomeText": {
+    "message": "Zaloguj się do swoich sklepów w tej przeglądarce, potem włącz je w zakładce „Ustawienia” i kliknij raz „Zezwól wszystkim”. Pierwsze sprawdzenie nastąpi 10 minut po instalacji; możesz też kliknąć „Sprawdź teraz”. Gry najpierw trafiają na listę, a Ty decydujesz, czy odbierać je automatycznie."
+  },
+  "gotIt": {
+    "message": "Rozumiem"
+  },
+  "updatedTo": {
+    "message": "Zaktualizowano do wersji $1."
+  },
+  "whatsNew": {
+    "message": "Co nowego"
+  },
+  "dismiss": {
+    "message": "Zamknij"
+  },
+  "dismissWhatsNew": {
+    "message": "Zamknij informację o nowościach"
+  },
+  "notLoggedInTo": {
+    "message": "Nie zalogowano do sklepu $1."
+  },
+  "logIn": {
+    "message": "Zaloguj się"
+  },
+  "loggedInContinue": {
+    "message": "Zalogowano, kontynuuj"
+  },
+  "loggedInTitle": {
+    "message": "Sprawdź sklep $1 ponownie teraz (lub zaraz po bieżącym sprawdzeniu)"
+  },
+  "queued": {
+    "message": "W kolejce na koniec tego sprawdzenia"
+  },
+  "checking": {
+    "message": "Sprawdzanie…"
+  },
+  "couldNotStart": {
+    "message": "Nie udało się rozpocząć"
+  },
+  "noPrimeText": {
+    "message": "Twoje konto Amazon nie ma członkostwa Prime, więc nie można odbierać ofert Prime Gaming."
+  },
+  "all": {
+    "message": "Wszystkie"
+  },
+  "codesTitle": {
+    "message": "Kody do zrealizowania ($1)"
+  },
+  "redeemOn": {
+    "message": "Realizacja: $1"
+  },
+  "theStore": {
+    "message": "strona sklepu"
+  },
+  "copy": {
+    "message": "Kopiuj"
+  },
+  "copied": {
+    "message": "Skopiowano"
+  },
+  "redeem": {
+    "message": "Zrealizuj"
+  },
+  "open": {
+    "message": "Otwórz"
+  },
+  "done": {
+    "message": "Gotowe"
+  },
+  "markRedeemed": {
+    "message": "Oznacz jako zrealizowany"
+  },
+  "noImage": {
+    "message": "Brak obrazu"
+  },
+  "new": {
+    "message": "Nowa"
+  },
+  "retry": {
+    "message": "Ponów"
+  },
+  "tryAnyway": {
+    "message": "Spróbuj mimo to"
+  },
+  "claimNow": {
+    "message": "Odbierz"
+  },
+  "ignore": {
+    "message": "Ignoruj"
+  },
+  "unignore": {
+    "message": "Nie ignoruj"
+  },
+  "ignoreTitle": {
+    "message": "Nigdy nie odbieraj tej gry"
+  },
+  "unignoreTitle": {
+    "message": "Znów zezwól na odbieranie tej gry"
+  },
+  "noChecksYet": {
+    "message": "Jeszcze nic nie sprawdzono"
+  },
+  "noChecksYetText": {
+    "message": "Kliknij „Sprawdź teraz”, aby poszukać darmowych gier."
+  },
+  "noGiveaways": {
+    "message": "Teraz nie ma żadnych darmowych gier"
+  },
+  "noGiveawaysText": {
+    "message": "Gry pojawią się tutaj, gdy któryś sklep będzie je rozdawać."
+  },
+  "caughtUp_one": {
+    "message": "Wszystko odebrane: darmowa gra jest w Twojej bibliotece."
+  },
+  "caughtUp_few": {
+    "message": "Wszystko odebrane: wszystkie $1 darmowe gry są w Twojej bibliotece."
+  },
+  "caughtUp_many": {
+    "message": "Wszystko odebrane: wszystkie darmowe gry ($1) są w Twojej bibliotece."
+  },
+  "caughtUp_other": {
+    "message": "Wszystko odebrane: wszystkie darmowe gry ($1) są w Twojej bibliotece."
+  },
+  "secNow": {
+    "message": "Teraz za darmo"
+  },
+  "secUpcoming": {
+    "message": "Wkrótce"
+  },
+  "secOther": {
+    "message": "W innych sklepach"
+  },
+  "secDone": {
+    "message": "Gotowe"
+  },
+  "secIgnored": {
+    "message": "Ignorowane"
+  },
+  "alreadyOwned": {
+    "message": "Już posiadana"
+  },
+  "checkedInLibrary": {
+    "message": "Potwierdzono w bibliotece"
+  },
+  "noMatches": {
+    "message": "Brak wyników"
+  },
+  "nothingClaimed": {
+    "message": "Nic jeszcze nie odebrano"
+  },
+  "nothingClaimedText": {
+    "message": "Gry pojawią się tutaj po dodaniu do Twoich bibliotek."
+  },
+  "waitBeforeClaim": {
+    "message": "Następne odbieranie ($2) za $1 s…"
+  },
+  "working": {
+    "message": "W toku…"
+  },
+  "lastCheck": {
+    "message": "Ostatnie sprawdzenie: $1"
+  },
+  "notCheckedYet": {
+    "message": "Jeszcze nie sprawdzano"
+  },
+  "nextCheck": {
+    "message": "następne: $1"
+  },
+  "nextAtStart": {
+    "message": "następne: przy starcie przeglądarki"
+  },
+  "checksOff": {
+    "message": "automatyczne sprawdzanie wyłączone"
+  },
+  "optSales": {
+    "message": "Odbieraj też gry przecenione o 100%"
+  },
+  "optSalesHint": {
+    "message": "Płatne gry, które wydawca na pewien czas udostępnił za darmo"
+  },
+  "optAndroid": {
+    "message": "Gra tygodnia na Androida"
+  },
+  "optAndroidHint": {
+    "message": "Dodawana do Twojego konta Epic w sklepie mobilnym"
+  },
+  "optIos": {
+    "message": "Gra tygodnia na iOS"
+  },
+  "optIosHint": {
+    "message": "Tylko w UE"
+  },
+  "optPace": {
+    "message": "Przerwa 30–90 s między odbieraniem gier z Epic"
+  },
+  "optPaceHint": {
+    "message": "Mniej kontroli bezpieczeństwa"
+  },
+  "atLeastPositive": {
+    "message": "Co najmniej $1% pozytywnych"
+  },
+  "off": {
+    "message": "Wyłączone"
+  },
+  "optMinPositive": {
+    "message": "Minimum pozytywnych recenzji"
+  },
+  "optMinReviews": {
+    "message": "Minimalna liczba recenzji"
+  },
+  "optSkipMature": {
+    "message": "Pomijaj gry z nagością lub treściami seksualnymi"
+  },
+  "optSkipAi": {
+    "message": "Pomijaj gry, które używają generatywnej AI"
+  },
+  "optSkipAiHint": {
+    "message": "Na podstawie deklaracji twórcy gry"
+  },
+  "optDlc": {
+    "message": "Uwzględniaj DLC i ścieżki dźwiękowe"
+  },
+  "optGogMail": {
+    "message": "Wyłączaj e-maile marketingowe GOG po odebraniu gry"
+  },
+  "optGogMailHint": {
+    "message": "Odebranie rozdawanej gry zapisuje Cię do nich"
+  },
+  "optFabEula": {
+    "message": "Akceptuj za mnie umowę licencyjną Fab"
+  },
+  "optFabEulaHint": {
+    "message": "Fab pyta o to raz na konto. Gdy opcja jest włączona, rozszerzenie zaznacza pole i akceptuje umowę; gdy wyłączona, czeka, aż zrobisz to samodzielnie."
+  },
+  "primeGoTo": {
+    "message": "Odbieraj oferty przeznaczone dla:"
+  },
+  "primeInPlace": {
+    "message": "Odbierane od razu na miejscu"
+  },
+  "primeEpicLink": {
+    "message": "Wymaga połączenia konta Epic na stronie Amazon"
+  },
+  "primeCode": {
+    "message": "Daje kod do zrealizowania"
+  },
+  "optRedeemGog": {
+    "message": "Realizuj kody GOG automatycznie"
+  },
+  "optRedeemGogHint": {
+    "message": "Wymaga włączonego sklepu GOG"
+  },
+  "stateNoAccess": {
+    "message": "Potrzebny dostęp do strony"
+  },
+  "stateLoggedOut": {
+    "message": "Nie zalogowano"
+  },
+  "stateNoPrime": {
+    "message": "Brak członkostwa Prime"
+  },
+  "stateErrors": {
+    "message": "Błędy przy ostatnim sprawdzeniu"
+  },
+  "stateOk": {
+    "message": "Działa"
+  },
+  "openSite": {
+    "message": "Otwórz stronę"
+  },
+  "every_1h": {
+    "message": "Co godzinę"
+  },
+  "every_3h": {
+    "message": "Co 3 godziny"
+  },
+  "every_6h": {
+    "message": "Co 6 godzin"
+  },
+  "every_12h": {
+    "message": "Co 12 godzin"
+  },
+  "every_daily": {
+    "message": "Raz dziennie o…"
+  },
+  "every_startup": {
+    "message": "Tylko przy starcie przeglądarki"
+  },
+  "every_manual": {
+    "message": "Tylko gdy kliknę „Sprawdź teraz”"
+  },
+  "inTab": {
+    "message": "karcie w tle"
+  },
+  "inWindow": {
+    "message": "zminimalizowanym oknie"
+  },
+  "schedule": {
+    "message": "Harmonogram"
+  },
+  "checkEvery": {
+    "message": "Szukaj darmowych gier"
+  },
+  "atHour": {
+    "message": "Godzina"
+  },
+  "checkOnStart": {
+    "message": "Sprawdzaj też przy starcie przeglądarki"
+  },
+  "claimAuto": {
+    "message": "Odbieraj automatycznie"
+  },
+  "claimAutoHint": {
+    "message": "Przy każdym sprawdzeniu darmowe gry są odbierane na Twoje konta. Gdy wyłączone: gry trafiają tylko na listę, a każda ma przycisk „Odbierz”"
+  },
+  "openPagesIn": {
+    "message": "Otwieraj strony odbioru w"
+  },
+  "notifications": {
+    "message": "Powiadomienia"
+  },
+  "notifyClaimed": {
+    "message": "Gdy gry zostaną odebrane"
+  },
+  "notifyClaimedHint": {
+    "message": "Także o kodach do zrealizowania"
+  },
+  "notifyNew": {
+    "message": "Gdy pojawią się nowe darmowe gry"
+  },
+  "notifyNewHint": {
+    "message": "Przydatne, gdy automatyczne odbieranie jest wyłączone, oraz dla listy „Inne sklepy”"
+  },
+  "notifyAlways": {
+    "message": "Powiadomienia o logowaniu, kontrolach bezpieczeństwa i kodach są zawsze włączone"
+  },
+  "sendTest": {
+    "message": "Wyślij test"
+  },
+  "testSent": {
+    "message": "Wysłano. Nic się nie pojawiło? Powiadomienia z tej przeglądarki są wyłączone w systemie (Windows: Ustawienia → System → Powiadomienia; macOS: Ustawienia systemowe → Powiadomienia) albo włączony jest tryb „Nie przeszkadzać”."
+  },
+  "testRefused": {
+    "message": "Przeglądarka odmówiła: $1."
+  },
+  "testBlocked": {
+    "message": "powiadomienia są zablokowane"
+  },
+  "stores": {
+    "message": "Sklepy"
+  },
+  "data": {
+    "message": "Dane"
+  },
+  "forget": {
+    "message": "Usuń z pamięci odebrane gry, ponowne próby i dziennik aktywności"
+  },
+  "forgetHint": {
+    "message": "Kody do zrealizowania zostaną zachowane. Nic nie zniknie z Twoich bibliotek w sklepach"
+  },
+  "reset": {
+    "message": "Resetuj"
+  },
+  "forgetConfirm": {
+    "message": "Usunąć z pamięci wszystkie odebrane gry, ponowne próby i dziennik aktywności?"
+  },
+  "version": {
+    "message": "Wersja $1"
+  },
+  "privacyText": {
+    "message": "Prywatność w założeniu: wszystko zostaje w tej przeglądarce. Żadne dane nigdy nie są wysyłane do twórcy ani do nikogo innego (bez analityki, bez serwera). Rozszerzenie nie ma uprawnienia do plików cookie i nie widzi Twoich haseł ani plików cookie logowania. Łączy się tylko ze stronami sklepów (oraz z gamerpower.com dla listy „Inne sklepy”), a skrypty na stronach sklepów uruchamia tylko w kartach, które samo otwiera."
+  },
+  "diagCopied": {
+    "message": "Skopiowano tylko do Twojego schowka. Bez plików cookie, danych logowania, danych konta i kodów."
+  },
+  "reportCopied": {
+    "message": "Skopiowano diagnostykę. Wklej ją do formularza, który właśnie się otworzył, i przeczytaj przed wysłaniem: zgłoszenie jest publiczne."
+  },
+  "reportRefused": {
+    "message": "Odmówiono dostępu do schowka. Kliknij „Kopiuj diagnostykę”, a potem wklej ją do formularza, który właśnie się otworzył."
+  },
+  "storeOther": {
+    "message": "Inne sklepy"
+  },
+  "storeOtherShort": {
+    "message": "Inne"
+  },
+  "storeFab": {
+    "message": "Fab (zasoby do Unreal)"
+  },
+  "noteNeedsPrime": {
+    "message": "Wymaga Amazon Prime"
+  },
+  "noteFab": {
+    "message": "Eksperymentalne · używa logowania Epic"
+  },
+  "noteOther": {
+    "message": "Ubisoft, itch.io, Battle.net… · tylko lista i powiadomienia"
+  },
+  "needsYou": {
+    "message": "$1 czeka na Ciebie"
+  },
+  "attnCaptcha": {
+    "message": "Przejdź kontrolę bezpieczeństwa w otwartej karcie. Potem odbieranie będzie kontynuowane."
+  },
+  "attnEpicGate": {
+    "message": "Epic prosi o potwierdzenie wieku lub PIN rodzicielski. Podaj je w otwartej karcie."
+  },
+  "attnFabEula": {
+    "message": "Fab prosi o jednorazową akceptację Umowy licencyjnej użytkownika końcowego. Przeczytaj ją i zaznacz pole w otwartej karcie."
+  },
+  "bannerCaptcha": {
+    "message": "przejdź kontrolę bezpieczeństwa na tej stronie."
+  },
+  "bannerAfter": {
+    "message": "Potem odbieranie będzie kontynuowane samo. Nie zamykaj tej karty."
+  },
+  "titleCaptcha": {
+    "message": "Kontrola bezpieczeństwa"
+  },
+  "titleNeedsYou": {
+    "message": "Czeka na Ciebie"
+  },
+  "testTitle": {
+    "message": "Powiadomienia działają"
+  },
+  "testText": {
+    "message": "Tak Free Game Claimer informuje o odebranych grach, logowaniu i kontrolach bezpieczeństwa."
+  },
+  "claimedGames_one": {
+    "message": "Odebrano $1 darmową grę"
+  },
+  "claimedGames_few": {
+    "message": "Odebrano $1 darmowe gry"
+  },
+  "claimedGames_many": {
+    "message": "Odebrano $1 darmowych gier"
+  },
+  "claimedGames_other": {
+    "message": "Odebrano $1 darmowej gry"
+  },
+  "newGames_one": {
+    "message": "$1 nowa darmowa gra"
+  },
+  "newGames_few": {
+    "message": "$1 nowe darmowe gry"
+  },
+  "newGames_many": {
+    "message": "$1 nowych darmowych gier"
+  },
+  "newGames_other": {
+    "message": "$1 nowej darmowej gry"
+  },
+  "waitingText": {
+    "message": "Otwórz Free Game Claimer, aby odebrać gry lub włączyć ich automatyczne odbieranie od teraz."
+  },
+  "logInTo": {
+    "message": "Zaloguj się do sklepu $1"
+  },
+  "logInText": {
+    "message": "Free Game Claimer korzysta z Twojego logowania w sklepie $1. Kliknij, aby się zalogować."
+  },
+  "codeReady": {
+    "message": "Kod gotowy do zrealizowania"
+  },
+  "codeReadyText": {
+    "message": "$1 – realizacja: $2. Kod znajdziesz w okienku rozszerzenia."
+  },
+  "linkNeeded": {
+    "message": "Trzeba połączyć konta"
+  },
+  "checkingStores": {
+    "message": "Sprawdzanie sklepów…"
+  },
+  "checkingStore": {
+    "message": "Sprawdzanie: $1…"
+  },
+  "claimingGame": {
+    "message": "Odbieranie: $1…"
+  },
+  "checkingLibrary": {
+    "message": "Sprawdzanie, czy gra $1 jest w Twojej bibliotece…"
+  },
+  "redeemingCode": {
+    "message": "Realizowanie kodu GOG na grę $1…"
+  },
+  "noteSale": {
+    "message": "Przecena o 100%"
+  },
+  "noteAsset": {
+    "message": "Zasób darmowy przez ograniczony czas"
+  },
+  "noteMobile": {
+    "message": "Gra mobilna · $1"
+  },
+  "noteNeedsBase": {
+    "message": "Najpierw potrzebujesz podstawowej wersji gry (to jest dodatek)"
+  },
+  "noteNotFreeTotal": {
+    "message": "Dla Ciebie płatna (razem: $1)"
+  },
+  "noteAsksPayment": {
+    "message": "Sklep żąda zapłaty przy zamówieniu"
+  },
+  "noteNoLongerFree": {
+    "message": "Już nie jest za darmo"
+  },
+  "noteRegion": {
+    "message": "Niedostępna w Twoim regionie"
+  },
+  "noteCheckoutUnfinished": {
+    "message": "Zamówienie nie zostało ukończone"
+  },
+  "noteAgeCheck": {
+    "message": "Nie ukończono weryfikacji wieku"
+  },
+  "noteCheckNotDone": {
+    "message": "Nie ukończono kontroli bezpieczeństwa na czas"
+  },
+  "noteTimedOut": {
+    "message": "Przekroczono limit czasu"
+  },
+  "noteNotInLibrary": {
+    "message": "Sklep potwierdził odebranie, ale gry nie ma w Twojej bibliotece. Próba zostanie ponowiona."
+  },
+  "noteEnded": {
+    "message": "Wygląda na to, że ta oferta już się skończyła"
+  },
+  "noteLinkAccount": {
+    "message": "Amazon prosi o połączenie Twojego konta w sklepie. Dokończ to w otwartej karcie."
+  },
+  "noteEulaNotAccepted": {
+    "message": "Umowa licencyjna Fab nie została zaakceptowana"
+  },
+  "noteNotConfirmed": {
+    "message": "Sklep nie potwierdził odebrania"
+  },
+  "noteStoreBusy": {
+    "message": "Sklep ogranicza liczbę żądań. Próba zostanie ponowiona później."
+  },
+  "noteCodeSaved": {
+    "message": "Kod zapisany"
+  },
+  "noteCodeOnPage": {
+    "message": "Odebrano. Otwórz stronę oferty, aby zobaczyć kod."
   }
 }

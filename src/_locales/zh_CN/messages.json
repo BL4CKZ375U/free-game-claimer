@@ -4,5 +4,707 @@
   },
   "extDescription": {
     "message": "查找免费赠送的游戏，并利用浏览器中已有的登录状态，将它们领取到你自己的商店账户。"
+  },
+  "langTag": {
+    "message": "zh-CN"
+  },
+  "checkNow": {
+    "message": "立即检查"
+  },
+  "tabGames": {
+    "message": "免费游戏"
+  },
+  "tabClaimed": {
+    "message": "已领取"
+  },
+  "tabSettings": {
+    "message": "设置"
+  },
+  "searchClaimed": {
+    "message": "搜索已领取的游戏"
+  },
+  "exportCsv": {
+    "message": "导出 CSV"
+  },
+  "exportCsvTitle": {
+    "message": "将列表下载为 CSV 文件"
+  },
+  "activityLog": {
+    "message": "活动日志"
+  },
+  "copyDiagnostics": {
+    "message": "复制诊断信息"
+  },
+  "copyDiagnosticsTitle": {
+    "message": "复制版本、设置和近期日志，以便粘贴到错误报告中"
+  },
+  "reportProblem": {
+    "message": "报告问题"
+  },
+  "reportProblemTitle": {
+    "message": "复制诊断信息并打开 GitHub 问题报告页面，由你自行粘贴"
+  },
+  "gamesClaimed_other": {
+    "message": "已领取 $1 款游戏"
+  },
+  "running": {
+    "message": "检查中…"
+  },
+  "checkNowTitleClaim": {
+    "message": "立即检查所有商店，并领取免费游戏"
+  },
+  "checkNowTitleList": {
+    "message": "立即检查所有商店（仅列出游戏）"
+  },
+  "justNow": {
+    "message": "刚刚"
+  },
+  "accessNeeded_other": {
+    "message": "需要网站访问权限：$2。"
+  },
+  "allow": {
+    "message": "允许"
+  },
+  "allowAll": {
+    "message": "全部允许"
+  },
+  "allowTitle": {
+    "message": "浏览器只需确认一次，即可全部允许"
+  },
+  "gamesWaiting_other": {
+    "message": "有 $1 款免费游戏待领取。"
+  },
+  "autoTitle": {
+    "message": "要自动领取免费游戏吗？"
+  },
+  "autoText": {
+    "message": "开启后，每次检查都会将免费游戏逐一领取到你自己的账户。凡是要求付款的结账，一律不会确认。"
+  },
+  "autoOn": {
+    "message": "开启并立即领取"
+  },
+  "autoOnNote": {
+    "message": "已开启自动领取。你可以在“设置”中关闭。"
+  },
+  "notNow": {
+    "message": "以后再说"
+  },
+  "autoLaterTitle": {
+    "message": "过几天再问"
+  },
+  "autoLaterNote": {
+    "message": "好的，过几天再问你。你可以点击“立即领取”按钮单独领取游戏。"
+  },
+  "dontAsk": {
+    "message": "不再询问"
+  },
+  "autoNeverNote": {
+    "message": "好的，不会再问了。你可以在“设置”→“计划”中找到“自动领取”。"
+  },
+  "rateTitle": {
+    "message": "给 Free Game Claimer 评分？"
+  },
+  "rateText": {
+    "message": "真实的评价能帮助其他人决定是否使用。将在新标签页中打开浏览器商店的评价页面。"
+  },
+  "rateYes": {
+    "message": "去评分"
+  },
+  "rateYesNote": {
+    "message": "评价页面已在新标签页中打开。"
+  },
+  "rateLastTitle": {
+    "message": "不会再询问"
+  },
+  "rateLaterTitle": {
+    "message": "60 天后再问一次"
+  },
+  "rateLaterNote": {
+    "message": "好的，60 天后再问一次。"
+  },
+  "rateNeverNote": {
+    "message": "好的，不会再问了。"
+  },
+  "stInLibrary": {
+    "message": "已在库中"
+  },
+  "stClaimed": {
+    "message": "已领取"
+  },
+  "stSkipped": {
+    "message": "已跳过"
+  },
+  "stClaimOnStore": {
+    "message": "去商店领取"
+  },
+  "stIgnored": {
+    "message": "已忽略"
+  },
+  "stNotAvailable": {
+    "message": "不可用"
+  },
+  "stNotFree": {
+    "message": "对你不免费"
+  },
+  "stLinkAccount": {
+    "message": "需关联账户"
+  },
+  "stNotSelected": {
+    "message": "未选择"
+  },
+  "stFailed": {
+    "message": "失败"
+  },
+  "stClaiming": {
+    "message": "领取中…"
+  },
+  "stLoginNeeded": {
+    "message": "需要登录"
+  },
+  "stNotClaimed": {
+    "message": "未领取"
+  },
+  "stRetrying": {
+    "message": "重试中（$1/$2）"
+  },
+  "stWaiting": {
+    "message": "等待中"
+  },
+  "freeFrom": {
+    "message": "$1起免费"
+  },
+  "freeRange": {
+    "message": "$1 – $2 免费"
+  },
+  "freeUntil": {
+    "message": "免费至 $1"
+  },
+  "freeToKeep": {
+    "message": "免费永久拥有"
+  },
+  "percentPositive": {
+    "message": "好评率 $1%"
+  },
+  "welcome": {
+    "message": "欢迎！"
+  },
+  "welcomeText": {
+    "message": "请先在此浏览器中登录各个商店，然后在“设置”中启用它们，并点击一次“全部允许”。首次检查会在安装 10 分钟后进行，你也可以点击“立即检查”。游戏会先列出来，是否自动领取由你决定。"
+  },
+  "gotIt": {
+    "message": "知道了"
+  },
+  "updatedTo": {
+    "message": "已更新到 $1。"
+  },
+  "whatsNew": {
+    "message": "更新内容"
+  },
+  "dismiss": {
+    "message": "关闭"
+  },
+  "dismissWhatsNew": {
+    "message": "关闭更新内容提示"
+  },
+  "notLoggedInTo": {
+    "message": "你尚未登录 $1。"
+  },
+  "logIn": {
+    "message": "登录"
+  },
+  "loggedInContinue": {
+    "message": "我已登录，继续"
+  },
+  "loggedInTitle": {
+    "message": "立即重新检查 $1（或在当前检查结束后马上进行）"
+  },
+  "queued": {
+    "message": "将在本次检查结束后进行"
+  },
+  "checking": {
+    "message": "检查中…"
+  },
+  "couldNotStart": {
+    "message": "无法开始"
+  },
+  "noPrimeText": {
+    "message": "你的 Amazon 账户没有 Prime 会员资格，因此无法领取 Prime Gaming 的优惠。"
+  },
+  "all": {
+    "message": "全部"
+  },
+  "codesTitle": {
+    "message": "待兑换的代码（$1）"
+  },
+  "redeemOn": {
+    "message": "兑换平台：$1"
+  },
+  "theStore": {
+    "message": "对应商店"
+  },
+  "copy": {
+    "message": "复制"
+  },
+  "copied": {
+    "message": "已复制"
+  },
+  "redeem": {
+    "message": "兑换"
+  },
+  "open": {
+    "message": "打开"
+  },
+  "done": {
+    "message": "完成"
+  },
+  "markRedeemed": {
+    "message": "标记为已兑换"
+  },
+  "noImage": {
+    "message": "无图片"
+  },
+  "new": {
+    "message": "新"
+  },
+  "retry": {
+    "message": "重试"
+  },
+  "tryAnyway": {
+    "message": "仍然尝试"
+  },
+  "claimNow": {
+    "message": "立即领取"
+  },
+  "ignore": {
+    "message": "忽略"
+  },
+  "unignore": {
+    "message": "取消忽略"
+  },
+  "ignoreTitle": {
+    "message": "永不领取此游戏"
+  },
+  "unignoreTitle": {
+    "message": "恢复领取此游戏"
+  },
+  "noChecksYet": {
+    "message": "尚未检查"
+  },
+  "noChecksYetText": {
+    "message": "点击“立即检查”查找免费游戏。"
+  },
+  "noGiveaways": {
+    "message": "目前没有赠送活动"
+  },
+  "noGiveawaysText": {
+    "message": "商店举办赠送活动时，免费游戏会显示在这里。"
+  },
+  "caughtUp_other": {
+    "message": "全部领完：$1 款免费游戏都已在你的库中。"
+  },
+  "secNow": {
+    "message": "正在免费"
+  },
+  "secUpcoming": {
+    "message": "即将免费"
+  },
+  "secOther": {
+    "message": "其他商店"
+  },
+  "secDone": {
+    "message": "已完成"
+  },
+  "secIgnored": {
+    "message": "已忽略"
+  },
+  "alreadyOwned": {
+    "message": "已拥有"
+  },
+  "checkedInLibrary": {
+    "message": "已在库中确认"
+  },
+  "noMatches": {
+    "message": "没有匹配结果"
+  },
+  "nothingClaimed": {
+    "message": "尚未领取任何游戏"
+  },
+  "nothingClaimedText": {
+    "message": "游戏添加到你的库后会显示在这里。"
+  },
+  "waitBeforeClaim": {
+    "message": "等待 $1 秒后进行下一次 $2 领取…"
+  },
+  "working": {
+    "message": "处理中…"
+  },
+  "lastCheck": {
+    "message": "上次检查：$1"
+  },
+  "notCheckedYet": {
+    "message": "尚未检查"
+  },
+  "nextCheck": {
+    "message": "下次：$1"
+  },
+  "nextAtStart": {
+    "message": "下次：浏览器启动时"
+  },
+  "checksOff": {
+    "message": "自动检查已关闭"
+  },
+  "optSales": {
+    "message": "同时领取 100% 折扣（免费）的游戏"
+  },
+  "optSalesHint": {
+    "message": "发行商限时免费的付费游戏"
+  },
+  "optAndroid": {
+    "message": "每周 Android 游戏"
+  },
+  "optAndroidHint": {
+    "message": "添加到你的 Epic 账户，用于移动版商店"
+  },
+  "optIos": {
+    "message": "每周 iOS 游戏"
+  },
+  "optIosHint": {
+    "message": "仅限欧盟"
+  },
+  "optPace": {
+    "message": "每次 Epic 领取之间暂停 30–90 秒"
+  },
+  "optPaceHint": {
+    "message": "减少安全验证"
+  },
+  "atLeastPositive": {
+    "message": "好评率至少 $1%"
+  },
+  "off": {
+    "message": "关闭"
+  },
+  "optMinPositive": {
+    "message": "最低好评率"
+  },
+  "optMinReviews": {
+    "message": "最少评测数"
+  },
+  "optSkipMature": {
+    "message": "跳过含有裸露或色情内容的游戏"
+  },
+  "optSkipAi": {
+    "message": "跳过使用生成式 AI 的游戏"
+  },
+  "optSkipAiHint": {
+    "message": "以开发者披露的信息为准"
+  },
+  "optDlc": {
+    "message": "包括 DLC 和原声音轨"
+  },
+  "optGogMail": {
+    "message": "领取后关闭 GOG 营销邮件"
+  },
+  "optGogMailHint": {
+    "message": "领取赠送的游戏会让你订阅这些邮件"
+  },
+  "optFabEula": {
+    "message": "代我接受 Fab 的许可协议"
+  },
+  "optFabEulaHint": {
+    "message": "Fab 对每个账户只询问一次。开启后，扩展会勾选复选框并接受协议；关闭时，会等待你自行操作。"
+  },
+  "primeGoTo": {
+    "message": "领取以下平台的优惠："
+  },
+  "primeInPlace": {
+    "message": "直接领取，无需兑换"
+  },
+  "primeEpicLink": {
+    "message": "需要在 Amazon 上关联你的 Epic 账户"
+  },
+  "primeCode": {
+    "message": "提供兑换代码"
+  },
+  "optRedeemGog": {
+    "message": "自动兑换 GOG 代码"
+  },
+  "optRedeemGogHint": {
+    "message": "需要启用 GOG 商店"
+  },
+  "stateNoAccess": {
+    "message": "需要网站访问权限"
+  },
+  "stateLoggedOut": {
+    "message": "未登录"
+  },
+  "stateNoPrime": {
+    "message": "没有 Prime 会员资格"
+  },
+  "stateErrors": {
+    "message": "上次检查出错"
+  },
+  "stateOk": {
+    "message": "正常"
+  },
+  "openSite": {
+    "message": "打开网站"
+  },
+  "every_1h": {
+    "message": "每小时"
+  },
+  "every_3h": {
+    "message": "每 3 小时"
+  },
+  "every_6h": {
+    "message": "每 6 小时"
+  },
+  "every_12h": {
+    "message": "每 12 小时"
+  },
+  "every_daily": {
+    "message": "每天一次，指定时间"
+  },
+  "every_startup": {
+    "message": "仅在浏览器启动时"
+  },
+  "every_manual": {
+    "message": "仅在我点击“立即检查”时"
+  },
+  "inTab": {
+    "message": "后台标签页"
+  },
+  "inWindow": {
+    "message": "最小化窗口"
+  },
+  "schedule": {
+    "message": "计划"
+  },
+  "checkEvery": {
+    "message": "检查赠送活动"
+  },
+  "atHour": {
+    "message": "时间"
+  },
+  "checkOnStart": {
+    "message": "浏览器启动时也检查"
+  },
+  "claimAuto": {
+    "message": "自动领取"
+  },
+  "claimAutoHint": {
+    "message": "每次检查都会将免费游戏领取到你的账户。关闭时仅列出游戏，每款游戏都有“立即领取”按钮"
+  },
+  "openPagesIn": {
+    "message": "领取页面打开于"
+  },
+  "notifications": {
+    "message": "通知"
+  },
+  "notifyClaimed": {
+    "message": "领取游戏时"
+  },
+  "notifyClaimedHint": {
+    "message": "有待兑换的代码时也会通知"
+  },
+  "notifyNew": {
+    "message": "出现新的免费游戏时"
+  },
+  "notifyNewHint": {
+    "message": "适合关闭自动领取时使用，也适用于“其他商店”"
+  },
+  "notifyAlways": {
+    "message": "登录、安全验证和代码始终会通知"
+  },
+  "sendTest": {
+    "message": "发送测试"
+  },
+  "testSent": {
+    "message": "已发送。没有看到通知？可能是系统关闭了此浏览器的通知（Windows：设置 → 系统 → 通知；macOS：系统设置 → 通知），或者开启了勿扰模式。"
+  },
+  "testRefused": {
+    "message": "浏览器拒绝了请求：$1。"
+  },
+  "testBlocked": {
+    "message": "通知已被阻止"
+  },
+  "stores": {
+    "message": "商店"
+  },
+  "data": {
+    "message": "数据"
+  },
+  "forget": {
+    "message": "清除已领取游戏、重试和活动日志的记录"
+  },
+  "forgetHint": {
+    "message": "待兑换的代码会保留。不会从你的商店库中移除任何内容"
+  },
+  "reset": {
+    "message": "重置"
+  },
+  "forgetConfirm": {
+    "message": "要清除所有已领取游戏、重试和活动日志的记录吗？"
+  },
+  "version": {
+    "message": "版本 $1"
+  },
+  "privacyText": {
+    "message": "隐私为先：一切都保留在此浏览器中。绝不会向开发者或任何其他人发送数据（没有分析统计，没有服务器）。本扩展没有 Cookie 权限，无法看到你的密码或登录 Cookie。它只与商店网站通信（“其他商店”还会用到 gamerpower.com），并且只在它自己打开的标签页中对商店页面运行脚本。"
+  },
+  "diagCopied": {
+    "message": "仅复制到你的剪贴板。不包含 Cookie、登录信息、账户详情或代码。"
+  },
+  "reportCopied": {
+    "message": "诊断信息已复制。请粘贴到刚刚打开的表单中，并在发布前仔细阅读：该报告是公开的。"
+  },
+  "reportRefused": {
+    "message": "无法写入剪贴板。请点击“复制诊断信息”，然后粘贴到刚刚打开的表单中。"
+  },
+  "storeOther": {
+    "message": "其他商店"
+  },
+  "storeOtherShort": {
+    "message": "其他"
+  },
+  "storeFab": {
+    "message": "Fab（Unreal 资产）"
+  },
+  "noteNeedsPrime": {
+    "message": "需要 Amazon Prime"
+  },
+  "noteFab": {
+    "message": "实验性功能 · 使用你的 Epic 登录"
+  },
+  "noteOther": {
+    "message": "Ubisoft、itch.io、Battle.net 等 · 仅列出和通知"
+  },
+  "needsYou": {
+    "message": "$1 需要你操作"
+  },
+  "attnCaptcha": {
+    "message": "请在打开的标签页中完成安全验证。之后会继续领取。"
+  },
+  "attnEpicGate": {
+    "message": "Epic 要求进行年龄验证或输入家长 PIN 码。请在打开的标签页中完成。"
+  },
+  "attnFabEula": {
+    "message": "Fab 要求你接受一次最终用户许可协议。请在打开的标签页中阅读并勾选复选框。"
+  },
+  "bannerCaptcha": {
+    "message": "请完成此页面上的安全验证。"
+  },
+  "bannerAfter": {
+    "message": "之后会自动继续领取。请不要关闭此标签页。"
+  },
+  "titleCaptcha": {
+    "message": "安全验证"
+  },
+  "titleNeedsYou": {
+    "message": "需要你操作"
+  },
+  "testTitle": {
+    "message": "通知正常"
+  },
+  "testText": {
+    "message": "Free Game Claimer 会这样通知你领取、登录和安全验证的情况。"
+  },
+  "claimedGames_other": {
+    "message": "已领取 $1 款免费游戏"
+  },
+  "newGames_other": {
+    "message": "$1 款新的免费游戏"
+  },
+  "waitingText": {
+    "message": "打开 Free Game Claimer 即可领取，或让它今后自动领取。"
+  },
+  "logInTo": {
+    "message": "请登录 $1"
+  },
+  "logInText": {
+    "message": "Free Game Claimer 使用你现有的 $1 登录。点击即可登录。"
+  },
+  "codeReady": {
+    "message": "代码可以兑换了"
+  },
+  "codeReadyText": {
+    "message": "$1：请在 $2 兑换。代码在弹出窗口中。"
+  },
+  "linkNeeded": {
+    "message": "需要关联账户"
+  },
+  "checkingStores": {
+    "message": "正在检查商店…"
+  },
+  "checkingStore": {
+    "message": "正在检查 $1…"
+  },
+  "claimingGame": {
+    "message": "正在领取 $1…"
+  },
+  "checkingLibrary": {
+    "message": "正在确认 $1 是否在你的库中…"
+  },
+  "redeemingCode": {
+    "message": "正在兑换 $1 的 GOG 代码…"
+  },
+  "noteSale": {
+    "message": "100% 折扣"
+  },
+  "noteAsset": {
+    "message": "限时免费资产"
+  },
+  "noteMobile": {
+    "message": "手机游戏 · $1"
+  },
+  "noteNeedsBase": {
+    "message": "需要先拥有基础游戏（这是附加内容）"
+  },
+  "noteNotFreeTotal": {
+    "message": "对你不免费（总计 $1）"
+  },
+  "noteAsksPayment": {
+    "message": "结账时要求付款"
+  },
+  "noteNoLongerFree": {
+    "message": "不再免费"
+  },
+  "noteRegion": {
+    "message": "在你所在的地区不可用"
+  },
+  "noteCheckoutUnfinished": {
+    "message": "结账未完成"
+  },
+  "noteAgeCheck": {
+    "message": "年龄验证未完成"
+  },
+  "noteCheckNotDone": {
+    "message": "安全验证未及时完成"
+  },
+  "noteTimedOut": {
+    "message": "超时"
+  },
+  "noteNotInLibrary": {
+    "message": "商店显示领取成功，但游戏不在你的库中。会再次尝试。"
+  },
+  "noteEnded": {
+    "message": "此优惠似乎已结束"
+  },
+  "noteLinkAccount": {
+    "message": "Amazon 要求你关联商店账户。请在打开的标签页中完成。"
+  },
+  "noteEulaNotAccepted": {
+    "message": "未接受 Fab 的许可协议"
+  },
+  "noteNotConfirmed": {
+    "message": "商店未确认领取"
+  },
+  "noteStoreBusy": {
+    "message": "商店正在限制请求。稍后会重试。"
+  },
+  "noteCodeSaved": {
+    "message": "代码已保存"
+  },
+  "noteCodeOnPage": {
+    "message": "已领取。打开优惠页面即可查看代码。"
   }
 }

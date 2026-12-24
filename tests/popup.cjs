@@ -76,7 +76,7 @@ const check = (name, ok, detail = '') => {
 
   // Countdown: a pause stored by the background ticks down in the status bar.
   await sw.evaluate(() => chrome.storage.local.set({
-    running: { startedAt: Date.now(), message: 'Waiting 30 s before the next Epic claim…', waitUntil: Date.now() + 30_000, waitFor: 'the next Epic claim' },
+    running: { startedAt: Date.now(), message: 'Waiting 30 s before the next Epic claim…', waitUntil: Date.now() + 30_000, waitStore: 'epic' },
   }));
   await page.waitForTimeout(1200);
   const a = await page.locator('#status').textContent();

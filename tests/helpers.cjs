@@ -25,13 +25,14 @@ function testBuild(name = 'ext-test') {
   return out;
 }
 
-/** Launch options for Chromium with the extension loaded. */
-function launchOptions(ext) {
+/** Launch options for Chromium with the extension loaded. The tests look for the English texts. */
+function launchOptions(ext, lang = 'en-US') {
   return {
     headless: true,
     channel: 'chromium', // the new headless mode, which runs extensions
     serviceWorkers: 'allow',
-    args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
+    env: { ...process.env, LANGUAGE: lang.replace('-', '_') }, // Linux takes the language from here
+    args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, `--lang=${lang}`],
   };
 }
 

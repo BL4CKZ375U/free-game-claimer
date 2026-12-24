@@ -16,27 +16,29 @@ What's left to do, so the owner and contributors can follow along. Finished work
 - [ ] Store links on the website and README, once listings are approved (`site/links.json`)
 - [x] Daily store check in CI: catch store site changes before users do
 - [x] Translations: the store listing (2.0.2). The long texts need a native check and are pasted into the store dashboards by hand
-- [ ] Translations: the popup and notifications
+- [x] Translations: the popup, the notifications and the security-check bar (2.1.0). They need a native check too
 
 ## Future features (not scheduled yet)
 
 ### New stores
-- [ ] Humble Bundle: its free games and giveaways
-- [ ] itch.io: claim free and 100%-off games (for example garagemonke.itch.io). Today itch.io is list-only, from the GamerPower feed
-- [ ] STOVE (store.onstove.com)
-- [ ] Meta Quest: free experiences (meta.com/experiences)
+- [x] Researched and skipped: Humble Bundle. Giveaways are rare, and its robots.txt forbids automated tools ([why](research/humble-bundle.md))
+- [ ] itch.io, step 1: list paid games that are 100% off from itch.io itself, with end dates ([research](research/itch-io.md))
+- [ ] itch.io, step 2: claim them in a tab (needs optional access to `*.itch.io`; the signed-in steps are confirmed)
+- [ ] STOVE: list its limited-time free games, then claim them once the checkout is checked with an account ([research](research/stove.md))
+- [x] Researched and skipped: Meta Quest. No public list of offers, and Meta's terms forbid automated access ([why](research/meta-quest.md))
 
 ### Seen in a similar extension, missing here
 From the competitor research in December 2026 (ideas only; their code is GPL and isn't copied).
-- [ ] IndieGala's daily Wheel of Fortune, and activating the Steam keys it wins
-- [ ] Prime Gaming codes redeemed on Microsoft and Legacy Games (only GOG codes are redeemed today)
+- [ ] IndieGala's daily Wheel of Fortune: opt-in, off by default, after a logged-in check ([research](research/indiegala-wheel.md))
+- [x] Researched and skipped: activating Steam keys automatically ([why](research/steam-keys.md)), and redeeming codes on Microsoft and Legacy Games ([why](research/prime-code-redeeming.md)). Copy and Open stay
 - [x] A banner on the store page during a security check, and resuming the claim after Cloudflare reloads the page (2.0.2)
 - [x] Skip Epic games not sold in your region before opening a claim tab (2.0.2)
 - [x] Release safety: a test that updates from the last release with real saved data
 - [x] Release safety: a staged Chrome rollout (10% first) with rollback steps ([PUBLISHING.md](PUBLISHING.md))
 - [x] GitHub automation: an alert issue when several problem reports name the same problem, and hiding scam "download this fix" comments
 - [x] A gentle "rate us" prompt after several successful claims (2.0.2; off until `REVIEW_URLS` in `src/shared/constants.js` has the store links)
-- [ ] A way to run it on a server (Docker), proposed in the other project
+- [ ] A way to run it on a server (Docker): researched, the prototype was never run; decide after a trial at home ([research](research/server-mode.md))
+- [ ] Publishing on Edge Add-ons: the steps and a draft release job are ready ([research](research/edge-addons.md)); needs a Partner Center account and 7 more listing translations
 
 ## Testing
 
@@ -50,4 +52,3 @@ From the competitor research in December 2026 (ideas only; their code is GPL and
 
 - [x] Move the GitHub Actions to versions that don't run on Node 20 (deprecated by GitHub)
 - [x] Store extras: a 1400×560 marquee image (`docs/store/promo-marquee.png`)
-- [ ] Publishing on Edge Add-ons (needs a Microsoft Partner Center account)

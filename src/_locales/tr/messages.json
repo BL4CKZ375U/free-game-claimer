@@ -4,5 +4,725 @@
   },
   "extDescription": {
     "message": "Ücretsiz dağıtılan oyunları bulur ve tarayıcınızda zaten açık olan oturumlarla kendi mağaza hesaplarınıza ekler."
+  },
+  "langTag": {
+    "message": "tr"
+  },
+  "checkNow": {
+    "message": "Kontrol et"
+  },
+  "tabGames": {
+    "message": "Ücretsiz oyunlar"
+  },
+  "tabClaimed": {
+    "message": "Alınanlar"
+  },
+  "tabSettings": {
+    "message": "Ayarlar"
+  },
+  "searchClaimed": {
+    "message": "Alınan oyunlarda ara"
+  },
+  "exportCsv": {
+    "message": "CSV dışa aktar"
+  },
+  "exportCsvTitle": {
+    "message": "Listeyi CSV dosyası olarak indir"
+  },
+  "activityLog": {
+    "message": "Etkinlik günlüğü"
+  },
+  "copyDiagnostics": {
+    "message": "Tanılamayı kopyala"
+  },
+  "copyDiagnosticsTitle": {
+    "message": "Hata bildirimine yapıştırmak için sürümü, ayarları ve son günlük kayıtlarını kopyalar"
+  },
+  "reportProblem": {
+    "message": "Sorun bildir"
+  },
+  "reportProblemTitle": {
+    "message": "Tanılama bilgilerini kopyalar ve yapıştırmanız için GitHub üzerinde bir sorun bildirimi açar"
+  },
+  "gamesClaimed_one": {
+    "message": "$1 oyun alındı"
+  },
+  "gamesClaimed_other": {
+    "message": "$1 oyun alındı"
+  },
+  "running": {
+    "message": "Sürüyor…"
+  },
+  "checkNowTitleClaim": {
+    "message": "Tüm mağazaları şimdi kontrol et ve ücretsiz olanları al"
+  },
+  "checkNowTitleList": {
+    "message": "Tüm mağazaları şimdi kontrol et (oyunlar yalnızca listelenir)"
+  },
+  "justNow": {
+    "message": "az önce"
+  },
+  "accessNeeded_one": {
+    "message": "Site erişimi gerekiyor: $2."
+  },
+  "accessNeeded_other": {
+    "message": "Sitelere erişim gerekiyor: $2."
+  },
+  "allow": {
+    "message": "İzin ver"
+  },
+  "allowAll": {
+    "message": "Tümüne izin ver"
+  },
+  "allowTitle": {
+    "message": "Tarayıcı hepsi için tek seferde sorar"
+  },
+  "gamesWaiting_one": {
+    "message": "$1 ücretsiz oyun sizi bekliyor."
+  },
+  "gamesWaiting_other": {
+    "message": "$1 ücretsiz oyun sizi bekliyor."
+  },
+  "autoTitle": {
+    "message": "Ücretsiz oyunlar otomatik alınsın mı?"
+  },
+  "autoText": {
+    "message": "Bu özellik açıkken her kontrolde ücretsiz oyunlar tek tek kendi hesaplarınıza eklenir. Para isteyen bir ödeme adımı asla onaylanmaz."
+  },
+  "autoOn": {
+    "message": "Aç ve şimdi al"
+  },
+  "autoOnNote": {
+    "message": "Otomatik alma açık. Ayarlar bölümünden kapatabilirsiniz."
+  },
+  "notNow": {
+    "message": "Şimdi değil"
+  },
+  "autoLaterTitle": {
+    "message": "Birkaç gün sonra tekrar sor"
+  },
+  "autoLaterNote": {
+    "message": "Tamam, birkaç gün sonra tekrar soracağız. Oyunları tek tek almak için “Şimdi al” düğmesini kullanın."
+  },
+  "dontAsk": {
+    "message": "Bir daha sorma"
+  },
+  "autoNeverNote": {
+    "message": "Tamam, bir daha sormayacağız. “Otomatik al” seçeneği Ayarlar → Zamanlama bölümünde."
+  },
+  "rateTitle": {
+    "message": "Free Game Claimer için puan verir misiniz?"
+  },
+  "rateText": {
+    "message": "Dürüst bir yorum, başkalarının kullanıp kullanmamaya karar vermesine yardımcı olur. Tarayıcı mağazasının yorum sayfası yeni bir sekmede açılır."
+  },
+  "rateYes": {
+    "message": "Puan ver"
+  },
+  "rateYesNote": {
+    "message": "Yorum sayfası yeni bir sekmede açıldı."
+  },
+  "rateLastTitle": {
+    "message": "Bu soru bir daha sorulmaz"
+  },
+  "rateLaterTitle": {
+    "message": "60 gün sonra bir kez daha sor"
+  },
+  "rateLaterNote": {
+    "message": "Tamam, 60 gün sonra bir kez daha soracağız."
+  },
+  "rateNeverNote": {
+    "message": "Tamam, bir daha sormayacağız."
+  },
+  "stInLibrary": {
+    "message": "Kütüphanede"
+  },
+  "stClaimed": {
+    "message": "Alındı"
+  },
+  "stSkipped": {
+    "message": "Atlandı"
+  },
+  "stClaimOnStore": {
+    "message": "Mağazadan alın"
+  },
+  "stIgnored": {
+    "message": "Yok sayıldı"
+  },
+  "stNotAvailable": {
+    "message": "Mevcut değil"
+  },
+  "stNotFree": {
+    "message": "Size ücretsiz değil"
+  },
+  "stLinkAccount": {
+    "message": "Hesabı bağlayın"
+  },
+  "stNotSelected": {
+    "message": "Seçilmedi"
+  },
+  "stFailed": {
+    "message": "Başarısız"
+  },
+  "stClaiming": {
+    "message": "Alınıyor…"
+  },
+  "stLoginNeeded": {
+    "message": "Giriş gerekli"
+  },
+  "stNotClaimed": {
+    "message": "Alınmadı"
+  },
+  "stRetrying": {
+    "message": "Tekrar deneme ($1/$2)"
+  },
+  "stWaiting": {
+    "message": "Sırada"
+  },
+  "freeFrom": {
+    "message": "Başlangıç: $1"
+  },
+  "freeRange": {
+    "message": "Ücretsiz: $1 – $2"
+  },
+  "freeUntil": {
+    "message": "Ücretsiz, son gün: $1"
+  },
+  "freeToKeep": {
+    "message": "Kalıcı olarak ücretsiz"
+  },
+  "percentPositive": {
+    "message": "%$1 olumlu"
+  },
+  "welcome": {
+    "message": "Hoş geldiniz!"
+  },
+  "welcomeText": {
+    "message": "Bu tarayıcıda mağazalarınıza giriş yapın, ardından onları Ayarlar bölümünde açın ve bir kez “Tümüne izin ver” düğmesine tıklayın. İlk kontrol, kurulumdan 10 dakika sonra yapılır; isterseniz “Kontrol et” düğmesine tıklayın. Oyunlar önce yalnızca listelenir; otomatik alınıp alınmayacağına siz karar verirsiniz."
+  },
+  "gotIt": {
+    "message": "Anladım"
+  },
+  "updatedTo": {
+    "message": "$1 sürümüne güncellendi."
+  },
+  "whatsNew": {
+    "message": "Yenilikler"
+  },
+  "dismiss": {
+    "message": "Kapat"
+  },
+  "dismissWhatsNew": {
+    "message": "Yenilikler notunu kapat"
+  },
+  "notLoggedInTo": {
+    "message": "$1 mağazasına giriş yapmadınız."
+  },
+  "logIn": {
+    "message": "Giriş yap"
+  },
+  "loggedInContinue": {
+    "message": "Giriş yaptım, devam et"
+  },
+  "loggedInTitle": {
+    "message": "$1 mağazasını şimdi (veya süren kontrolün hemen ardından) yeniden kontrol et"
+  },
+  "queued": {
+    "message": "Bu kontrolün sonuna eklendi"
+  },
+  "checking": {
+    "message": "Kontrol ediliyor…"
+  },
+  "couldNotStart": {
+    "message": "Başlatılamadı"
+  },
+  "noPrimeText": {
+    "message": "Amazon hesabınızda Prime üyeliği yok, bu yüzden Prime Gaming teklifleri alınamıyor."
+  },
+  "all": {
+    "message": "Tümü"
+  },
+  "codesTitle": {
+    "message": "Kullanılacak kodlar ($1)"
+  },
+  "redeemOn": {
+    "message": "Kullanılacağı yer: $1"
+  },
+  "theStore": {
+    "message": "mağazanın sitesi"
+  },
+  "copy": {
+    "message": "Kopyala"
+  },
+  "copied": {
+    "message": "Kopyalandı"
+  },
+  "redeem": {
+    "message": "Kodu kullan"
+  },
+  "open": {
+    "message": "Aç"
+  },
+  "done": {
+    "message": "Tamam"
+  },
+  "markRedeemed": {
+    "message": "Kullanıldı olarak işaretle"
+  },
+  "noImage": {
+    "message": "Görsel yok"
+  },
+  "new": {
+    "message": "Yeni"
+  },
+  "retry": {
+    "message": "Tekrar dene"
+  },
+  "tryAnyway": {
+    "message": "Yine de dene"
+  },
+  "claimNow": {
+    "message": "Şimdi al"
+  },
+  "ignore": {
+    "message": "Yok say"
+  },
+  "unignore": {
+    "message": "Geri getir"
+  },
+  "ignoreTitle": {
+    "message": "Bu oyunu asla alma"
+  },
+  "unignoreTitle": {
+    "message": "Bu oyunun alınmasına yeniden izin ver"
+  },
+  "noChecksYet": {
+    "message": "Henüz kontrol yapılmadı"
+  },
+  "noChecksYetText": {
+    "message": "Ücretsiz oyunları aramak için “Kontrol et” düğmesine tıklayın."
+  },
+  "noGiveaways": {
+    "message": "Şu anda ücretsiz dağıtım yok"
+  },
+  "noGiveawaysText": {
+    "message": "Bir mağaza oyun dağıttığında ücretsiz oyunlar burada görünür."
+  },
+  "caughtUp_one": {
+    "message": "Her şey tamam: ücretsiz oyun kütüphanenizde."
+  },
+  "caughtUp_other": {
+    "message": "Her şey tamam: $1 ücretsiz oyunun tümü kütüphanenizde."
+  },
+  "secNow": {
+    "message": "Şu anda ücretsiz"
+  },
+  "secUpcoming": {
+    "message": "Yakında"
+  },
+  "secOther": {
+    "message": "Diğer mağazalarda"
+  },
+  "secDone": {
+    "message": "Tamamlananlar"
+  },
+  "secIgnored": {
+    "message": "Yok sayılanlar"
+  },
+  "alreadyOwned": {
+    "message": "Zaten sizde"
+  },
+  "checkedInLibrary": {
+    "message": "Kütüphanenizde doğrulandı"
+  },
+  "noMatches": {
+    "message": "Sonuç yok"
+  },
+  "nothingClaimed": {
+    "message": "Henüz bir şey alınmadı"
+  },
+  "nothingClaimedText": {
+    "message": "Oyunlar, kütüphanelerinize eklendikten sonra burada görünür."
+  },
+  "waitBeforeClaim": {
+    "message": "Sıradaki oyun ($2) için $1 sn bekleniyor…"
+  },
+  "working": {
+    "message": "Sürüyor…"
+  },
+  "lastCheck": {
+    "message": "Son kontrol: $1"
+  },
+  "notCheckedYet": {
+    "message": "Henüz kontrol edilmedi"
+  },
+  "nextCheck": {
+    "message": "sonraki: $1"
+  },
+  "nextAtStart": {
+    "message": "sonraki: tarayıcı açılınca"
+  },
+  "checksOff": {
+    "message": "otomatik kontrol kapalı"
+  },
+  "optSales": {
+    "message": "%100 indirimli oyunları da al"
+  },
+  "optSalesHint": {
+    "message": "Yayıncının bir süreliğine ücretsiz yaptığı ücretli oyunlar"
+  },
+  "optAndroid": {
+    "message": "Haftalık Android oyunu"
+  },
+  "optAndroidHint": {
+    "message": "Mobil mağaza için Epic hesabınıza eklenir"
+  },
+  "optIos": {
+    "message": "Haftalık iOS oyunu"
+  },
+  "optIosHint": {
+    "message": "Yalnızca AB"
+  },
+  "optPace": {
+    "message": "Epic oyunları arasında 30–90 sn bekle"
+  },
+  "optPaceHint": {
+    "message": "Daha az güvenlik doğrulaması"
+  },
+  "atLeastPositive": {
+    "message": "En az %$1 olumlu"
+  },
+  "off": {
+    "message": "Kapalı"
+  },
+  "optMinPositive": {
+    "message": "En düşük olumlu inceleme oranı"
+  },
+  "optMinReviews": {
+    "message": "En az inceleme sayısı"
+  },
+  "optSkipMature": {
+    "message": "Çıplaklık veya cinsel içerik bulunan oyunları atla"
+  },
+  "optSkipAi": {
+    "message": "Üretken yapay zekâ kullanan oyunları atla"
+  },
+  "optSkipAiHint": {
+    "message": "Geliştiricinin beyanına göre"
+  },
+  "optDlc": {
+    "message": "DLC ve oyun müziklerini dahil et"
+  },
+  "optGogMail": {
+    "message": "Oyun aldıktan sonra GOG pazarlama e-postalarını kapat"
+  },
+  "optGogMailHint": {
+    "message": "Dağıtılan bir oyunu almak sizi bu e-postalara abone eder"
+  },
+  "optFabEula": {
+    "message": "Fab lisans sözleşmesini benim yerime kabul et"
+  },
+  "optFabEulaHint": {
+    "message": "Fab bunu her hesap için bir kez sorar. Açıkken uzantı kutuyu işaretler ve sözleşmeyi kabul eder; kapalıyken bunu sizin yapmanızı bekler."
+  },
+  "primeGoTo": {
+    "message": "Şuralara giden teklifleri al:"
+  },
+  "primeInPlace": {
+    "message": "Doğrudan yerinde alınır"
+  },
+  "primeEpicLink": {
+    "message": "Epic hesabınızın Amazon üzerinde bağlı olması gerekir"
+  },
+  "primeCode": {
+    "message": "Kullanılacak bir kod verir"
+  },
+  "optRedeemGog": {
+    "message": "GOG kodlarını otomatik kullan"
+  },
+  "optRedeemGogHint": {
+    "message": "GOG mağazasının açık olması gerekir"
+  },
+  "stateNoAccess": {
+    "message": "Site erişimi gerekiyor"
+  },
+  "stateLoggedOut": {
+    "message": "Giriş yapılmadı"
+  },
+  "stateNoPrime": {
+    "message": "Prime üyeliği yok"
+  },
+  "stateErrors": {
+    "message": "Son kontrolde hatalar oluştu"
+  },
+  "stateOk": {
+    "message": "Çalışıyor"
+  },
+  "openSite": {
+    "message": "Siteyi aç"
+  },
+  "every_1h": {
+    "message": "Her saat"
+  },
+  "every_3h": {
+    "message": "3 saatte bir"
+  },
+  "every_6h": {
+    "message": "6 saatte bir"
+  },
+  "every_12h": {
+    "message": "12 saatte bir"
+  },
+  "every_daily": {
+    "message": "Günde bir kez, saat…"
+  },
+  "every_startup": {
+    "message": "Yalnızca tarayıcı açılınca"
+  },
+  "every_manual": {
+    "message": "Yalnızca “Kontrol et” düğmesiyle"
+  },
+  "inTab": {
+    "message": "Arka plan sekmesi"
+  },
+  "inWindow": {
+    "message": "Küçültülmüş pencere"
+  },
+  "schedule": {
+    "message": "Zamanlama"
+  },
+  "checkEvery": {
+    "message": "Ücretsiz oyunları ara"
+  },
+  "atHour": {
+    "message": "Saat"
+  },
+  "checkOnStart": {
+    "message": "Tarayıcı açılınca da kontrol et"
+  },
+  "claimAuto": {
+    "message": "Otomatik al"
+  },
+  "claimAutoHint": {
+    "message": "Her kontrolde ücretsiz oyunlar hesaplarınıza eklenir. Kapalıyken oyunlar yalnızca listelenir ve her birinde “Şimdi al” düğmesi bulunur"
+  },
+  "openPagesIn": {
+    "message": "Oyun alma sayfalarının açılacağı yer"
+  },
+  "notifications": {
+    "message": "Bildirimler"
+  },
+  "notifyClaimed": {
+    "message": "Oyunlar alındığında"
+  },
+  "notifyClaimedHint": {
+    "message": "Kullanılacak kodlar için de"
+  },
+  "notifyNew": {
+    "message": "Yeni ücretsiz oyunlar çıktığında"
+  },
+  "notifyNewHint": {
+    "message": "Otomatik alma kapalıyken ve “Diğer mağazalar” için kullanışlıdır"
+  },
+  "notifyAlways": {
+    "message": "Giriş, güvenlik doğrulaması ve kodlar her zaman bildirilir"
+  },
+  "sendTest": {
+    "message": "Test gönder"
+  },
+  "testSent": {
+    "message": "Gönderildi. Bir şey görünmedi mi? Sisteminizde bu tarayıcının bildirimleri kapalı (Windows: Ayarlar → Sistem → Bildirimler; macOS: Sistem Ayarları → Bildirimler) veya Rahatsız Etme modu açık."
+  },
+  "testRefused": {
+    "message": "Tarayıcı reddetti: $1."
+  },
+  "testBlocked": {
+    "message": "bildirimler engellenmiş"
+  },
+  "stores": {
+    "message": "Mağazalar"
+  },
+  "data": {
+    "message": "Veriler"
+  },
+  "forget": {
+    "message": "Alınan oyunları, yeniden denemeleri ve etkinlik günlüğünü unut"
+  },
+  "forgetHint": {
+    "message": "Kullanılacak kodlar korunur. Mağaza kütüphanelerinizden hiçbir şey silinmez"
+  },
+  "reset": {
+    "message": "Sıfırla"
+  },
+  "forgetConfirm": {
+    "message": "Alınan tüm oyunlar, yeniden denemeler ve etkinlik günlüğü unutulsun mu?"
+  },
+  "version": {
+    "message": "Sürüm $1"
+  },
+  "privacyText": {
+    "message": "Gizlilik temel alınarak tasarlandı: her şey bu tarayıcıda kalır. Geliştiriciye veya başka birine asla veri gönderilmez (analiz yok, sunucu yok). Uzantının çerez izni yoktur; parolalarınızı ve oturum çerezlerinizi göremez. Yalnızca mağaza siteleriyle (ve “Diğer mağazalar” için gamerpower.com ile) iletişim kurar; mağaza sayfalarında yalnızca kendi açtığı sekmelerde betik çalıştırır."
+  },
+  "diagCopied": {
+    "message": "Yalnızca panonuza kopyalandı. Çerezler, giriş bilgileri, hesap ayrıntıları ve kodlar dahil değildir."
+  },
+  "reportCopied": {
+    "message": "Tanılama bilgileri kopyalandı. Az önce açılan forma yapıştırın ve göndermeden önce okuyun: bildirim herkese açıktır."
+  },
+  "reportRefused": {
+    "message": "Panoya erişim reddedildi. “Tanılamayı kopyala” düğmesine tıklayın, ardından az önce açılan forma yapıştırın."
+  },
+  "storeOther": {
+    "message": "Diğer mağazalar"
+  },
+  "storeOtherShort": {
+    "message": "Diğer"
+  },
+  "storeFab": {
+    "message": "Fab (Unreal varlıkları)"
+  },
+  "noteNeedsPrime": {
+    "message": "Amazon Prime gerekir"
+  },
+  "noteFab": {
+    "message": "Deneysel · Epic girişinizi kullanır"
+  },
+  "noteOther": {
+    "message": "Ubisoft, itch.io, Battle.net… · yalnızca liste ve bildirim"
+  },
+  "needsYou": {
+    "message": "$1 sizi bekliyor"
+  },
+  "attnCaptcha": {
+    "message": "Lütfen açılan sekmede güvenlik doğrulamasını tamamlayın. Oyun alma işlemi ardından devam eder."
+  },
+  "attnEpicGate": {
+    "message": "Epic, yaş doğrulaması veya ebeveyn PIN kodu istiyor. Lütfen açılan sekmede yanıtlayın."
+  },
+  "attnFabEula": {
+    "message": "Fab, Son Kullanıcı Lisans Sözleşmesini bir kez kabul etmenizi istiyor. Lütfen açılan sekmede sözleşmeyi okuyup kutuyu işaretleyin."
+  },
+  "bannerCaptcha": {
+    "message": "lütfen bu sayfadaki güvenlik doğrulamasını tamamlayın."
+  },
+  "bannerAfter": {
+    "message": "Oyun alma işlemi ardından kendiliğinden devam eder. Bu sekmeyi açık tutun."
+  },
+  "titleCaptcha": {
+    "message": "Güvenlik doğrulaması"
+  },
+  "titleNeedsYou": {
+    "message": "Sizi bekliyor"
+  },
+  "testTitle": {
+    "message": "Bildirimler çalışıyor"
+  },
+  "testText": {
+    "message": "Free Game Claimer; alınan oyunları, girişleri ve güvenlik doğrulamalarını size böyle bildirir."
+  },
+  "claimedGames_one": {
+    "message": "$1 ücretsiz oyun alındı"
+  },
+  "claimedGames_other": {
+    "message": "$1 ücretsiz oyun alındı"
+  },
+  "newGames_one": {
+    "message": "$1 yeni ücretsiz oyun"
+  },
+  "newGames_other": {
+    "message": "$1 yeni ücretsiz oyun"
+  },
+  "waitingText": {
+    "message": "Oyunları almak veya bundan sonra otomatik alınmalarını sağlamak için Free Game Claimer uzantısını açın."
+  },
+  "logInTo": {
+    "message": "$1 mağazasına giriş yapın"
+  },
+  "logInText": {
+    "message": "Free Game Claimer, $1 mağazasındaki mevcut oturumunuzu kullanır. Giriş yapmak için tıklayın."
+  },
+  "codeReady": {
+    "message": "Kod kullanıma hazır"
+  },
+  "codeReadyText": {
+    "message": "$1 – kodun kullanılacağı yer: $2. Kod, uzantı penceresinde."
+  },
+  "linkNeeded": {
+    "message": "Hesap bağlama gerekiyor"
+  },
+  "checkingStores": {
+    "message": "Mağazalar kontrol ediliyor…"
+  },
+  "checkingStore": {
+    "message": "Kontrol ediliyor: $1…"
+  },
+  "claimingGame": {
+    "message": "Alınıyor: $1…"
+  },
+  "checkingLibrary": {
+    "message": "Kütüphanenizde kontrol ediliyor: $1…"
+  },
+  "redeemingCode": {
+    "message": "GOG kodu kullanılıyor: $1…"
+  },
+  "noteSale": {
+    "message": "%100 indirim"
+  },
+  "noteAsset": {
+    "message": "Sınırlı süre ücretsiz varlık"
+  },
+  "noteMobile": {
+    "message": "Mobil oyun · $1"
+  },
+  "noteNeedsBase": {
+    "message": "Önce ana oyun gerekiyor (bu bir ek içerik)"
+  },
+  "noteNotFreeTotal": {
+    "message": "Size ücretsiz değil (toplam: $1)"
+  },
+  "noteAsksPayment": {
+    "message": "Ödeme adımında para isteniyor"
+  },
+  "noteNoLongerFree": {
+    "message": "Artık ücretsiz değil"
+  },
+  "noteRegion": {
+    "message": "Bölgenizde mevcut değil"
+  },
+  "noteCheckoutUnfinished": {
+    "message": "Ödeme adımı tamamlanmadı"
+  },
+  "noteAgeCheck": {
+    "message": "Yaş doğrulaması tamamlanmadı"
+  },
+  "noteCheckNotDone": {
+    "message": "Güvenlik doğrulaması zamanında tamamlanmadı"
+  },
+  "noteTimedOut": {
+    "message": "Zaman aşımı"
+  },
+  "noteNotInLibrary": {
+    "message": "Mağaza işlemin başarılı olduğunu bildirdi ama oyun kütüphanenizde yok. Yeniden denenecek."
+  },
+  "noteEnded": {
+    "message": "Bu teklif sona ermiş görünüyor"
+  },
+  "noteLinkAccount": {
+    "message": "Amazon, mağaza hesabınızı bağlamanızı istiyor. İşlemi açılan sekmede tamamlayın."
+  },
+  "noteEulaNotAccepted": {
+    "message": "Fab lisans sözleşmesi kabul edilmedi"
+  },
+  "noteNotConfirmed": {
+    "message": "Mağaza, oyunun alındığını onaylamadı"
+  },
+  "noteStoreBusy": {
+    "message": "Mağaza istekleri sınırlıyor. Daha sonra yeniden denenecek."
+  },
+  "noteCodeSaved": {
+    "message": "Kod kaydedildi"
+  },
+  "noteCodeOnPage": {
+    "message": "Alındı. Kodu görmek için teklif sayfasını açın."
   }
 }

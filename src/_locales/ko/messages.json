@@ -4,5 +4,707 @@
   },
   "extDescription": {
     "message": "무료로 배포되는 게임을 찾아, 브라우저에 이미 로그인된 상태를 이용해 내 스토어 계정에 등록합니다."
+  },
+  "langTag": {
+    "message": "ko"
+  },
+  "checkNow": {
+    "message": "지금 확인"
+  },
+  "tabGames": {
+    "message": "무료 게임"
+  },
+  "tabClaimed": {
+    "message": "등록됨"
+  },
+  "tabSettings": {
+    "message": "설정"
+  },
+  "searchClaimed": {
+    "message": "등록한 게임 검색"
+  },
+  "exportCsv": {
+    "message": "CSV 내보내기"
+  },
+  "exportCsvTitle": {
+    "message": "목록을 CSV 파일로 다운로드합니다"
+  },
+  "activityLog": {
+    "message": "활동 기록"
+  },
+  "copyDiagnostics": {
+    "message": "진단 정보 복사"
+  },
+  "copyDiagnosticsTitle": {
+    "message": "버전, 설정, 최근 기록을 복사합니다. 버그 신고에 붙여넣으세요"
+  },
+  "reportProblem": {
+    "message": "문제 신고"
+  },
+  "reportProblemTitle": {
+    "message": "진단 정보를 복사하고 GitHub 신고 페이지를 엽니다. 붙여넣기는 직접 해 주세요"
+  },
+  "gamesClaimed_other": {
+    "message": "게임 $1개 등록됨"
+  },
+  "running": {
+    "message": "확인 중…"
+  },
+  "checkNowTitleClaim": {
+    "message": "지금 모든 스토어를 확인하고 무료 게임을 등록합니다"
+  },
+  "checkNowTitleList": {
+    "message": "지금 모든 스토어를 확인합니다(게임은 목록에만 표시)"
+  },
+  "justNow": {
+    "message": "방금"
+  },
+  "accessNeeded_other": {
+    "message": "웹사이트 접근 권한이 필요합니다: $2"
+  },
+  "allow": {
+    "message": "허용"
+  },
+  "allowAll": {
+    "message": "모두 허용"
+  },
+  "allowTitle": {
+    "message": "브라우저 확인 창 하나로 모두 허용합니다"
+  },
+  "gamesWaiting_other": {
+    "message": "무료 게임 $1개가 기다리고 있습니다."
+  },
+  "autoTitle": {
+    "message": "무료 게임을 자동으로 등록할까요?"
+  },
+  "autoText": {
+    "message": "이 기능을 켜면 확인할 때마다 무료 게임을 내 계정에 하나씩 등록합니다. 돈을 요구하는 결제는 절대 확정하지 않습니다."
+  },
+  "autoOn": {
+    "message": "켜고 지금 등록"
+  },
+  "autoOnNote": {
+    "message": "자동 등록을 켰습니다. ‘설정’에서 끌 수 있습니다."
+  },
+  "notNow": {
+    "message": "나중에"
+  },
+  "autoLaterTitle": {
+    "message": "며칠 후 다시 묻기"
+  },
+  "autoLaterNote": {
+    "message": "알겠습니다. 며칠 후 다시 물어보겠습니다. 게임을 하나씩 등록하려면 ‘지금 등록’ 버튼을 누르세요."
+  },
+  "dontAsk": {
+    "message": "다시 묻지 않기"
+  },
+  "autoNeverNote": {
+    "message": "알겠습니다. 다시 묻지 않겠습니다. ‘자동으로 등록’은 ‘설정’ → ‘일정’에 있습니다."
+  },
+  "rateTitle": {
+    "message": "Free Game Claimer를 평가하시겠어요?"
+  },
+  "rateText": {
+    "message": "솔직한 리뷰는 다른 사람들이 사용 여부를 결정하는 데 도움이 됩니다. 브라우저 스토어의 리뷰 페이지가 새 탭에서 열립니다."
+  },
+  "rateYes": {
+    "message": "평가하기"
+  },
+  "rateYesNote": {
+    "message": "리뷰 페이지를 새 탭에서 열었습니다."
+  },
+  "rateLastTitle": {
+    "message": "다시 묻지 않습니다"
+  },
+  "rateLaterTitle": {
+    "message": "60일 후 한 번만 더 묻기"
+  },
+  "rateLaterNote": {
+    "message": "알겠습니다. 60일 후 한 번만 더 물어보겠습니다."
+  },
+  "rateNeverNote": {
+    "message": "알겠습니다. 다시 묻지 않겠습니다."
+  },
+  "stInLibrary": {
+    "message": "라이브러리에 있음"
+  },
+  "stClaimed": {
+    "message": "등록됨"
+  },
+  "stSkipped": {
+    "message": "건너뜀"
+  },
+  "stClaimOnStore": {
+    "message": "스토어에서 등록"
+  },
+  "stIgnored": {
+    "message": "무시됨"
+  },
+  "stNotAvailable": {
+    "message": "이용 불가"
+  },
+  "stNotFree": {
+    "message": "무료 대상 아님"
+  },
+  "stLinkAccount": {
+    "message": "계정 연결 필요"
+  },
+  "stNotSelected": {
+    "message": "선택 안 됨"
+  },
+  "stFailed": {
+    "message": "실패"
+  },
+  "stClaiming": {
+    "message": "등록 중…"
+  },
+  "stLoginNeeded": {
+    "message": "로그인 필요"
+  },
+  "stNotClaimed": {
+    "message": "등록 안 됨"
+  },
+  "stRetrying": {
+    "message": "재시도 중($1/$2)"
+  },
+  "stWaiting": {
+    "message": "대기 중"
+  },
+  "freeFrom": {
+    "message": "$1부터 무료"
+  },
+  "freeRange": {
+    "message": "$1 ~ $2 무료"
+  },
+  "freeUntil": {
+    "message": "$1까지 무료"
+  },
+  "freeToKeep": {
+    "message": "무료로 영구 소장"
+  },
+  "percentPositive": {
+    "message": "긍정적 $1%"
+  },
+  "welcome": {
+    "message": "환영합니다!"
+  },
+  "welcomeText": {
+    "message": "이 브라우저에서 스토어에 로그인한 다음, ‘설정’에서 스토어를 켜고 ‘모두 허용’을 한 번 누르세요. 첫 확인은 설치 10분 후에 시작되며, ‘지금 확인’을 눌러 바로 시작할 수도 있습니다. 게임은 먼저 목록에 표시되고, 자동으로 등록할지는 직접 선택합니다."
+  },
+  "gotIt": {
+    "message": "확인"
+  },
+  "updatedTo": {
+    "message": "$1 버전으로 업데이트되었습니다."
+  },
+  "whatsNew": {
+    "message": "새로운 기능"
+  },
+  "dismiss": {
+    "message": "닫기"
+  },
+  "dismissWhatsNew": {
+    "message": "새로운 기능 알림 닫기"
+  },
+  "notLoggedInTo": {
+    "message": "$1에 로그인되어 있지 않습니다."
+  },
+  "logIn": {
+    "message": "로그인"
+  },
+  "loggedInContinue": {
+    "message": "로그인했어요, 계속하기"
+  },
+  "loggedInTitle": {
+    "message": "지금(또는 진행 중인 확인이 끝난 직후) $1 다시 확인"
+  },
+  "queued": {
+    "message": "이번 확인이 끝나면 실행됩니다"
+  },
+  "checking": {
+    "message": "확인 중…"
+  },
+  "couldNotStart": {
+    "message": "시작할 수 없음"
+  },
+  "noPrimeText": {
+    "message": "Amazon 계정에 Prime 멤버십이 없어 Prime Gaming 혜택을 등록할 수 없습니다."
+  },
+  "all": {
+    "message": "전체"
+  },
+  "codesTitle": {
+    "message": "사용할 코드($1)"
+  },
+  "redeemOn": {
+    "message": "$1에서 사용"
+  },
+  "theStore": {
+    "message": "스토어"
+  },
+  "copy": {
+    "message": "복사"
+  },
+  "copied": {
+    "message": "복사됨"
+  },
+  "redeem": {
+    "message": "코드 사용"
+  },
+  "open": {
+    "message": "열기"
+  },
+  "done": {
+    "message": "완료"
+  },
+  "markRedeemed": {
+    "message": "사용한 코드로 표시"
+  },
+  "noImage": {
+    "message": "이미지 없음"
+  },
+  "new": {
+    "message": "신규"
+  },
+  "retry": {
+    "message": "재시도"
+  },
+  "tryAnyway": {
+    "message": "그래도 시도"
+  },
+  "claimNow": {
+    "message": "지금 등록"
+  },
+  "ignore": {
+    "message": "무시"
+  },
+  "unignore": {
+    "message": "무시 해제"
+  },
+  "ignoreTitle": {
+    "message": "이 게임을 등록하지 않습니다"
+  },
+  "unignoreTitle": {
+    "message": "이 게임을 다시 등록 대상에 포함합니다"
+  },
+  "noChecksYet": {
+    "message": "아직 확인하지 않음"
+  },
+  "noChecksYetText": {
+    "message": "‘지금 확인’을 눌러 무료 게임을 찾아보세요."
+  },
+  "noGiveaways": {
+    "message": "지금은 무료 배포가 없습니다"
+  },
+  "noGiveawaysText": {
+    "message": "스토어에서 무료 배포를 시작하면 여기에 게임이 표시됩니다."
+  },
+  "caughtUp_other": {
+    "message": "모두 등록했습니다. 무료 게임 $1개가 라이브러리에 있습니다."
+  },
+  "secNow": {
+    "message": "지금 무료"
+  },
+  "secUpcoming": {
+    "message": "예정"
+  },
+  "secOther": {
+    "message": "기타 스토어"
+  },
+  "secDone": {
+    "message": "완료"
+  },
+  "secIgnored": {
+    "message": "무시됨"
+  },
+  "alreadyOwned": {
+    "message": "이미 보유 중"
+  },
+  "checkedInLibrary": {
+    "message": "라이브러리에서 확인됨"
+  },
+  "noMatches": {
+    "message": "검색 결과 없음"
+  },
+  "nothingClaimed": {
+    "message": "아직 등록한 게임이 없습니다"
+  },
+  "nothingClaimedText": {
+    "message": "라이브러리에 추가된 게임이 여기에 표시됩니다."
+  },
+  "waitBeforeClaim": {
+    "message": "다음 $2 게임 등록까지 $1초 대기 중…"
+  },
+  "working": {
+    "message": "작업 중…"
+  },
+  "lastCheck": {
+    "message": "마지막 확인: $1"
+  },
+  "notCheckedYet": {
+    "message": "아직 확인하지 않음"
+  },
+  "nextCheck": {
+    "message": "다음: $1"
+  },
+  "nextAtStart": {
+    "message": "다음: 브라우저 시작 시"
+  },
+  "checksOff": {
+    "message": "자동 확인 꺼짐"
+  },
+  "optSales": {
+    "message": "100% 할인 게임도 등록"
+  },
+  "optSalesHint": {
+    "message": "배급사가 한동안 무료로 제공하는 유료 게임"
+  },
+  "optAndroid": {
+    "message": "주간 Android 게임"
+  },
+  "optAndroidHint": {
+    "message": "모바일 스토어용으로 Epic 계정에 추가됩니다"
+  },
+  "optIos": {
+    "message": "주간 iOS 게임"
+  },
+  "optIosHint": {
+    "message": "EU 전용"
+  },
+  "optPace": {
+    "message": "Epic 게임 등록 사이에 30~90초 쉬기"
+  },
+  "optPaceHint": {
+    "message": "보안 확인이 줄어듭니다"
+  },
+  "atLeastPositive": {
+    "message": "긍정적 $1% 이상"
+  },
+  "off": {
+    "message": "꺼짐"
+  },
+  "optMinPositive": {
+    "message": "최소 긍정적 평가 비율"
+  },
+  "optMinReviews": {
+    "message": "최소 평가 수"
+  },
+  "optSkipMature": {
+    "message": "노출이나 성적인 콘텐츠가 있는 게임 건너뛰기"
+  },
+  "optSkipAi": {
+    "message": "생성형 AI를 사용한 게임 건너뛰기"
+  },
+  "optSkipAiHint": {
+    "message": "개발사가 공개한 정보 기준"
+  },
+  "optDlc": {
+    "message": "DLC 및 사운드트랙 포함"
+  },
+  "optGogMail": {
+    "message": "등록 후 GOG 마케팅 이메일 끄기"
+  },
+  "optGogMailHint": {
+    "message": "무료 배포 게임을 등록하면 수신이 신청됩니다"
+  },
+  "optFabEula": {
+    "message": "Fab 라이선스 계약에 대신 동의"
+  },
+  "optFabEulaHint": {
+    "message": "Fab에서 계정당 한 번 묻습니다. 켜면 확장 프로그램이 체크란에 표시하고 동의합니다. 끄면 직접 하실 때까지 기다립니다."
+  },
+  "primeGoTo": {
+    "message": "다음 플랫폼의 혜택 등록:"
+  },
+  "primeInPlace": {
+    "message": "바로 등록됨"
+  },
+  "primeEpicLink": {
+    "message": "Amazon에서 Epic 계정 연결 필요"
+  },
+  "primeCode": {
+    "message": "사용할 코드 제공"
+  },
+  "optRedeemGog": {
+    "message": "GOG 코드 자동 사용"
+  },
+  "optRedeemGogHint": {
+    "message": "GOG 스토어를 켜야 합니다"
+  },
+  "stateNoAccess": {
+    "message": "사이트 접근 권한 필요"
+  },
+  "stateLoggedOut": {
+    "message": "로그인되지 않음"
+  },
+  "stateNoPrime": {
+    "message": "Prime 멤버십 없음"
+  },
+  "stateErrors": {
+    "message": "마지막 확인에서 오류 발생"
+  },
+  "stateOk": {
+    "message": "정상"
+  },
+  "openSite": {
+    "message": "사이트 열기"
+  },
+  "every_1h": {
+    "message": "1시간마다"
+  },
+  "every_3h": {
+    "message": "3시간마다"
+  },
+  "every_6h": {
+    "message": "6시간마다"
+  },
+  "every_12h": {
+    "message": "12시간마다"
+  },
+  "every_daily": {
+    "message": "하루 한 번, 시각 지정"
+  },
+  "every_startup": {
+    "message": "브라우저를 시작할 때만"
+  },
+  "every_manual": {
+    "message": "‘지금 확인’을 누를 때만"
+  },
+  "inTab": {
+    "message": "백그라운드 탭"
+  },
+  "inWindow": {
+    "message": "최소화된 창"
+  },
+  "schedule": {
+    "message": "일정"
+  },
+  "checkEvery": {
+    "message": "무료 배포 확인"
+  },
+  "atHour": {
+    "message": "시각"
+  },
+  "checkOnStart": {
+    "message": "브라우저를 시작할 때도 확인"
+  },
+  "claimAuto": {
+    "message": "자동으로 등록"
+  },
+  "claimAutoHint": {
+    "message": "확인할 때마다 무료 게임을 내 계정에 등록합니다. 끄면 게임이 목록에만 표시되고 게임마다 ‘지금 등록’ 버튼이 나타납니다"
+  },
+  "openPagesIn": {
+    "message": "등록 페이지를 여는 곳"
+  },
+  "notifications": {
+    "message": "알림"
+  },
+  "notifyClaimed": {
+    "message": "게임을 등록했을 때"
+  },
+  "notifyClaimedHint": {
+    "message": "사용할 코드가 있을 때도 알림"
+  },
+  "notifyNew": {
+    "message": "새 무료 게임이 나왔을 때"
+  },
+  "notifyNewHint": {
+    "message": "자동 등록을 껐을 때와 ‘기타 스토어’에 유용합니다"
+  },
+  "notifyAlways": {
+    "message": "로그인, 보안 확인, 코드는 항상 알려 드립니다"
+  },
+  "sendTest": {
+    "message": "테스트 보내기"
+  },
+  "testSent": {
+    "message": "보냈습니다. 아무것도 나타나지 않았나요? 시스템에서 이 브라우저의 알림이 꺼져 있거나(Windows: 설정 → 시스템 → 알림, macOS: 시스템 설정 → 알림) 방해 금지 모드가 켜져 있습니다."
+  },
+  "testRefused": {
+    "message": "브라우저에서 거부했습니다: $1"
+  },
+  "testBlocked": {
+    "message": "알림이 차단되어 있습니다"
+  },
+  "stores": {
+    "message": "스토어"
+  },
+  "data": {
+    "message": "데이터"
+  },
+  "forget": {
+    "message": "등록한 게임, 재시도, 활동 기록 지우기"
+  },
+  "forgetHint": {
+    "message": "사용할 코드는 유지됩니다. 스토어 라이브러리에서는 아무것도 삭제되지 않습니다"
+  },
+  "reset": {
+    "message": "초기화"
+  },
+  "forgetConfirm": {
+    "message": "등록한 게임, 재시도, 활동 기록을 모두 지울까요?"
+  },
+  "version": {
+    "message": "버전 $1"
+  },
+  "privacyText": {
+    "message": "개인정보 보호를 기본으로 설계했습니다. 모든 정보는 이 브라우저 안에만 남습니다. 개발자나 다른 누구에게도 데이터를 절대 보내지 않습니다(분석 도구 없음, 서버 없음). 쿠키 권한이 없으며 비밀번호나 로그인 쿠키를 볼 수 없습니다. 스토어 웹사이트하고만 통신하며(‘기타 스토어’의 경우 gamerpower.com 포함), 스토어 페이지에서의 스크립트 실행은 확장 프로그램이 직접 연 탭에서만 이루어집니다."
+  },
+  "diagCopied": {
+    "message": "클립보드에만 복사했습니다. 쿠키, 로그인 정보, 계정 정보, 코드는 포함되지 않습니다."
+  },
+  "reportCopied": {
+    "message": "진단 정보를 복사했습니다. 방금 열린 양식에 붙여넣고, 게시하기 전에 내용을 읽어 보세요. 신고 내용은 공개됩니다."
+  },
+  "reportRefused": {
+    "message": "클립보드에 복사하지 못했습니다. ‘진단 정보 복사’를 누른 다음 방금 열린 양식에 붙여넣으세요."
+  },
+  "storeOther": {
+    "message": "기타 스토어"
+  },
+  "storeOtherShort": {
+    "message": "기타"
+  },
+  "storeFab": {
+    "message": "Fab(Unreal 에셋)"
+  },
+  "noteNeedsPrime": {
+    "message": "Amazon Prime 필요"
+  },
+  "noteFab": {
+    "message": "실험적 기능 · Epic 로그인 사용"
+  },
+  "noteOther": {
+    "message": "Ubisoft, itch.io, Battle.net 등 · 목록 표시 및 알림만"
+  },
+  "needsYou": {
+    "message": "$1에서 직접 처리할 일이 있습니다"
+  },
+  "attnCaptcha": {
+    "message": "열린 탭에서 보안 확인을 완료해 주세요. 그러면 등록이 계속됩니다."
+  },
+  "attnEpicGate": {
+    "message": "Epic에서 연령 확인 또는 자녀 보호 PIN을 요청합니다. 열린 탭에서 입력해 주세요."
+  },
+  "attnFabEula": {
+    "message": "Fab에서 최종 사용자 라이선스 계약 동의를 한 번 요청합니다. 열린 탭에서 내용을 읽고 체크란에 표시해 주세요."
+  },
+  "bannerCaptcha": {
+    "message": "이 페이지의 보안 확인을 완료해 주세요."
+  },
+  "bannerAfter": {
+    "message": "그러면 등록이 자동으로 계속됩니다. 이 탭을 닫지 마세요."
+  },
+  "titleCaptcha": {
+    "message": "보안 확인"
+  },
+  "titleNeedsYou": {
+    "message": "직접 처리 필요"
+  },
+  "testTitle": {
+    "message": "알림이 정상 작동합니다"
+  },
+  "testText": {
+    "message": "Free Game Claimer는 등록, 로그인, 보안 확인 소식을 이렇게 알려 드립니다."
+  },
+  "claimedGames_other": {
+    "message": "무료 게임 $1개를 등록했습니다"
+  },
+  "newGames_other": {
+    "message": "새 무료 게임 $1개"
+  },
+  "waitingText": {
+    "message": "Free Game Claimer를 열어 게임을 등록하거나, 앞으로 자동으로 등록되도록 설정하세요."
+  },
+  "logInTo": {
+    "message": "$1에 로그인하세요"
+  },
+  "logInText": {
+    "message": "Free Game Claimer는 기존 $1 로그인을 사용합니다. 클릭하여 로그인하세요."
+  },
+  "codeReady": {
+    "message": "코드를 사용할 수 있습니다"
+  },
+  "codeReadyText": {
+    "message": "$1: $2에서 코드를 사용하세요. 코드는 팝업에 있습니다."
+  },
+  "linkNeeded": {
+    "message": "계정 연결 필요"
+  },
+  "checkingStores": {
+    "message": "스토어 확인 중…"
+  },
+  "checkingStore": {
+    "message": "$1 확인 중…"
+  },
+  "claimingGame": {
+    "message": "$1 등록 중…"
+  },
+  "checkingLibrary": {
+    "message": "라이브러리에서 $1 확인 중…"
+  },
+  "redeemingCode": {
+    "message": "$1 GOG 코드 사용 중…"
+  },
+  "noteSale": {
+    "message": "100% 할인"
+  },
+  "noteAsset": {
+    "message": "기간 한정 무료 에셋"
+  },
+  "noteMobile": {
+    "message": "모바일 게임 · $1"
+  },
+  "noteNeedsBase": {
+    "message": "기본 게임이 먼저 필요합니다(추가 콘텐츠)"
+  },
+  "noteNotFreeTotal": {
+    "message": "무료 대상 아님(합계 $1)"
+  },
+  "noteAsksPayment": {
+    "message": "결제 단계에서 돈을 요구합니다"
+  },
+  "noteNoLongerFree": {
+    "message": "더 이상 무료가 아닙니다"
+  },
+  "noteRegion": {
+    "message": "현재 지역에서는 이용할 수 없습니다"
+  },
+  "noteCheckoutUnfinished": {
+    "message": "결제 단계가 완료되지 않았습니다"
+  },
+  "noteAgeCheck": {
+    "message": "연령 확인이 완료되지 않았습니다"
+  },
+  "noteCheckNotDone": {
+    "message": "보안 확인이 제시간에 완료되지 않았습니다"
+  },
+  "noteTimedOut": {
+    "message": "시간 초과"
+  },
+  "noteNotInLibrary": {
+    "message": "스토어에서는 성공했다고 했지만 게임이 라이브러리에 없습니다. 다시 시도합니다."
+  },
+  "noteEnded": {
+    "message": "무료 제공이 종료된 것 같습니다"
+  },
+  "noteLinkAccount": {
+    "message": "Amazon에서 스토어 계정 연결을 요청합니다. 열린 탭에서 완료해 주세요."
+  },
+  "noteEulaNotAccepted": {
+    "message": "Fab 라이선스 계약에 동의하지 않았습니다"
+  },
+  "noteNotConfirmed": {
+    "message": "스토어에서 등록을 확인해 주지 않았습니다"
+  },
+  "noteStoreBusy": {
+    "message": "스토어에서 요청을 제한하고 있습니다. 나중에 다시 시도합니다."
+  },
+  "noteCodeSaved": {
+    "message": "코드 저장됨"
+  },
+  "noteCodeOnPage": {
+    "message": "등록했습니다. 혜택 페이지를 열어 코드를 확인하세요."
   }
 }

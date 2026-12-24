@@ -4,5 +4,725 @@
   },
   "extDescription": {
     "message": "Trouve les jeux offerts et les ajoute à vos propres comptes de boutique, avec les connexions déjà ouvertes dans votre navigateur."
+  },
+  "langTag": {
+    "message": "fr"
+  },
+  "checkNow": {
+    "message": "Vérifier"
+  },
+  "tabGames": {
+    "message": "Jeux gratuits"
+  },
+  "tabClaimed": {
+    "message": "Récupérés"
+  },
+  "tabSettings": {
+    "message": "Paramètres"
+  },
+  "searchClaimed": {
+    "message": "Chercher un jeu récupéré"
+  },
+  "exportCsv": {
+    "message": "Exporter (CSV)"
+  },
+  "exportCsvTitle": {
+    "message": "Télécharger la liste au format CSV"
+  },
+  "activityLog": {
+    "message": "Journal d'activité"
+  },
+  "copyDiagnostics": {
+    "message": "Copier le diagnostic"
+  },
+  "copyDiagnosticsTitle": {
+    "message": "Copier la version, les paramètres et le journal récent, à coller dans un rapport de bug"
+  },
+  "reportProblem": {
+    "message": "Signaler un problème"
+  },
+  "reportProblemTitle": {
+    "message": "Copier le diagnostic et ouvrir un formulaire de signalement sur GitHub, où vous pourrez le coller"
+  },
+  "gamesClaimed_one": {
+    "message": "$1 jeu récupéré"
+  },
+  "gamesClaimed_other": {
+    "message": "$1 jeux récupérés"
+  },
+  "running": {
+    "message": "En cours…"
+  },
+  "checkNowTitleClaim": {
+    "message": "Vérifier toutes les boutiques maintenant et récupérer ce qui est gratuit"
+  },
+  "checkNowTitleList": {
+    "message": "Vérifier toutes les boutiques maintenant (les jeux sont seulement listés)"
+  },
+  "justNow": {
+    "message": "à l'instant"
+  },
+  "accessNeeded_one": {
+    "message": "Accès au site web requis pour $2."
+  },
+  "accessNeeded_other": {
+    "message": "Accès aux sites web requis pour $2."
+  },
+  "allow": {
+    "message": "Autoriser"
+  },
+  "allowAll": {
+    "message": "Tout autoriser"
+  },
+  "allowTitle": {
+    "message": "Une seule demande du navigateur pour toutes"
+  },
+  "gamesWaiting_one": {
+    "message": "$1 jeu gratuit vous attend."
+  },
+  "gamesWaiting_other": {
+    "message": "$1 jeux gratuits vous attendent."
+  },
+  "autoTitle": {
+    "message": "Récupérer les jeux gratuits automatiquement ?"
+  },
+  "autoText": {
+    "message": "Si vous l'activez, chaque vérification récupère les jeux gratuits sur vos propres comptes, un par un. Une commande qui demande de l'argent n'est jamais validée."
+  },
+  "autoOn": {
+    "message": "Activer et récupérer"
+  },
+  "autoOnNote": {
+    "message": "La récupération automatique est activée. Vous pouvez la désactiver dans les Paramètres."
+  },
+  "notNow": {
+    "message": "Pas maintenant"
+  },
+  "autoLaterTitle": {
+    "message": "Redemander dans quelques jours"
+  },
+  "autoLaterNote": {
+    "message": "D'accord, je vous redemanderai dans quelques jours. Pour récupérer un seul jeu, utilisez son bouton « Récupérer »."
+  },
+  "dontAsk": {
+    "message": "Ne plus demander"
+  },
+  "autoNeverNote": {
+    "message": "D'accord, je ne demanderai plus. « Récupérer automatiquement » se trouve dans Paramètres → Planification."
+  },
+  "rateTitle": {
+    "message": "Noter Free Game Claimer ?"
+  },
+  "rateText": {
+    "message": "Un avis honnête aide les autres à décider s'ils veulent l'utiliser. La page d'avis de la boutique du navigateur s'ouvrira dans un nouvel onglet."
+  },
+  "rateYes": {
+    "message": "Noter"
+  },
+  "rateYesNote": {
+    "message": "La page d'avis est ouverte dans un nouvel onglet."
+  },
+  "rateLastTitle": {
+    "message": "La question ne vous sera plus posée"
+  },
+  "rateLaterTitle": {
+    "message": "Redemander une fois dans 60 jours"
+  },
+  "rateLaterNote": {
+    "message": "D'accord, je vous redemanderai une fois dans 60 jours."
+  },
+  "rateNeverNote": {
+    "message": "D'accord, je ne demanderai plus."
+  },
+  "stInLibrary": {
+    "message": "En bibliothèque"
+  },
+  "stClaimed": {
+    "message": "Récupéré"
+  },
+  "stSkipped": {
+    "message": "Écarté"
+  },
+  "stClaimOnStore": {
+    "message": "À récupérer sur le site"
+  },
+  "stIgnored": {
+    "message": "Ignoré"
+  },
+  "stNotAvailable": {
+    "message": "Non disponible"
+  },
+  "stNotFree": {
+    "message": "Payant pour vous"
+  },
+  "stLinkAccount": {
+    "message": "Compte à lier"
+  },
+  "stNotSelected": {
+    "message": "Non sélectionné"
+  },
+  "stFailed": {
+    "message": "Échec"
+  },
+  "stClaiming": {
+    "message": "Récupération…"
+  },
+  "stLoginNeeded": {
+    "message": "Connexion requise"
+  },
+  "stNotClaimed": {
+    "message": "Non récupéré"
+  },
+  "stRetrying": {
+    "message": "Nouvel essai ($1/$2)"
+  },
+  "stWaiting": {
+    "message": "En attente"
+  },
+  "freeFrom": {
+    "message": "Gratuit dès le $1"
+  },
+  "freeRange": {
+    "message": "Gratuit : $1 – $2"
+  },
+  "freeUntil": {
+    "message": "Gratuit jusqu'au $1"
+  },
+  "freeToKeep": {
+    "message": "Gratuit, à garder"
+  },
+  "percentPositive": {
+    "message": "$1 % d'avis positifs"
+  },
+  "welcome": {
+    "message": "Bienvenue !"
+  },
+  "welcomeText": {
+    "message": "Connectez-vous à vos boutiques dans ce navigateur, puis activez-les dans les Paramètres et cliquez une fois sur « Tout autoriser ». La première vérification a lieu 10 minutes après l'installation, ou dès que vous cliquez sur « Vérifier ». Les jeux sont d'abord listés, et vous choisissez s'ils doivent être récupérés automatiquement."
+  },
+  "gotIt": {
+    "message": "Compris"
+  },
+  "updatedTo": {
+    "message": "Mise à jour vers la version $1 effectuée."
+  },
+  "whatsNew": {
+    "message": "Nouveautés"
+  },
+  "dismiss": {
+    "message": "Fermer"
+  },
+  "dismissWhatsNew": {
+    "message": "Fermer le message sur les nouveautés"
+  },
+  "notLoggedInTo": {
+    "message": "Vous n'êtes pas connecté à $1."
+  },
+  "logIn": {
+    "message": "Se connecter"
+  },
+  "loggedInContinue": {
+    "message": "C'est fait, continuer"
+  },
+  "loggedInTitle": {
+    "message": "Revérifier $1 maintenant (ou juste après la vérification en cours)"
+  },
+  "queued": {
+    "message": "Prévu après cette vérification"
+  },
+  "checking": {
+    "message": "Vérification…"
+  },
+  "couldNotStart": {
+    "message": "Démarrage impossible"
+  },
+  "noPrimeText": {
+    "message": "Votre compte Amazon n'a pas d'abonnement Prime : les offres Prime Gaming ne peuvent donc pas être récupérées."
+  },
+  "all": {
+    "message": "Tout"
+  },
+  "codesTitle": {
+    "message": "Codes à activer ($1)"
+  },
+  "redeemOn": {
+    "message": "À activer sur $1"
+  },
+  "theStore": {
+    "message": "la boutique"
+  },
+  "copy": {
+    "message": "Copier"
+  },
+  "copied": {
+    "message": "Copié"
+  },
+  "redeem": {
+    "message": "Activer"
+  },
+  "open": {
+    "message": "Ouvrir"
+  },
+  "done": {
+    "message": "Terminé"
+  },
+  "markRedeemed": {
+    "message": "Marquer comme activé"
+  },
+  "noImage": {
+    "message": "Pas d'image"
+  },
+  "new": {
+    "message": "Nouveau"
+  },
+  "retry": {
+    "message": "Réessayer"
+  },
+  "tryAnyway": {
+    "message": "Essayer quand même"
+  },
+  "claimNow": {
+    "message": "Récupérer"
+  },
+  "ignore": {
+    "message": "Ignorer"
+  },
+  "unignore": {
+    "message": "Ne plus ignorer"
+  },
+  "ignoreTitle": {
+    "message": "Ne jamais récupérer ce jeu"
+  },
+  "unignoreTitle": {
+    "message": "Autoriser à nouveau la récupération de ce jeu"
+  },
+  "noChecksYet": {
+    "message": "Aucune vérification pour l'instant"
+  },
+  "noChecksYetText": {
+    "message": "Cliquez sur « Vérifier » pour chercher des jeux gratuits."
+  },
+  "noGiveaways": {
+    "message": "Aucun jeu offert en ce moment"
+  },
+  "noGiveawaysText": {
+    "message": "Les jeux gratuits s'affichent ici quand une boutique en offre."
+  },
+  "caughtUp_one": {
+    "message": "Tout est à jour : le jeu gratuit est dans votre bibliothèque."
+  },
+  "caughtUp_other": {
+    "message": "Tout est à jour : les $1 jeux gratuits sont dans votre bibliothèque."
+  },
+  "secNow": {
+    "message": "Gratuits maintenant"
+  },
+  "secUpcoming": {
+    "message": "À venir"
+  },
+  "secOther": {
+    "message": "Sur d'autres boutiques"
+  },
+  "secDone": {
+    "message": "Terminé"
+  },
+  "secIgnored": {
+    "message": "Ignorés"
+  },
+  "alreadyOwned": {
+    "message": "Déjà possédé"
+  },
+  "checkedInLibrary": {
+    "message": "Présence vérifiée dans votre bibliothèque"
+  },
+  "noMatches": {
+    "message": "Aucun résultat"
+  },
+  "nothingClaimed": {
+    "message": "Rien de récupéré pour l'instant"
+  },
+  "nothingClaimedText": {
+    "message": "Les jeux apparaissent ici une fois ajoutés à vos bibliothèques."
+  },
+  "waitBeforeClaim": {
+    "message": "Encore $1 s avant la prochaine récupération sur $2…"
+  },
+  "working": {
+    "message": "En cours…"
+  },
+  "lastCheck": {
+    "message": "Dernière vérification : $1"
+  },
+  "notCheckedYet": {
+    "message": "Pas encore vérifié"
+  },
+  "nextCheck": {
+    "message": "prochaine : $1"
+  },
+  "nextAtStart": {
+    "message": "prochaine au démarrage du navigateur"
+  },
+  "checksOff": {
+    "message": "vérifications automatiques désactivées"
+  },
+  "optSales": {
+    "message": "Récupérer aussi les jeux à -100 %"
+  },
+  "optSalesHint": {
+    "message": "Des jeux payants rendus gratuits par l'éditeur pour un temps"
+  },
+  "optAndroid": {
+    "message": "Jeu Android de la semaine"
+  },
+  "optAndroidHint": {
+    "message": "Ajouté à votre compte Epic pour la boutique mobile"
+  },
+  "optIos": {
+    "message": "Jeu iOS de la semaine"
+  },
+  "optIosHint": {
+    "message": "UE uniquement"
+  },
+  "optPace": {
+    "message": "Pause de 30 à 90 s entre deux jeux Epic"
+  },
+  "optPaceHint": {
+    "message": "Moins de contrôles de sécurité"
+  },
+  "atLeastPositive": {
+    "message": "Au moins $1 % d'avis positifs"
+  },
+  "off": {
+    "message": "Désactivé"
+  },
+  "optMinPositive": {
+    "message": "Minimum d'avis positifs"
+  },
+  "optMinReviews": {
+    "message": "Nombre minimum d'avis"
+  },
+  "optSkipMature": {
+    "message": "Écarter les jeux avec nudité ou contenu sexuel"
+  },
+  "optSkipAi": {
+    "message": "Écarter les jeux qui utilisent l'IA générative"
+  },
+  "optSkipAiHint": {
+    "message": "D'après les déclarations du développeur"
+  },
+  "optDlc": {
+    "message": "Inclure les DLC et bandes-son"
+  },
+  "optGogMail": {
+    "message": "Désactiver les e-mails promotionnels de GOG après une récupération"
+  },
+  "optGogMailHint": {
+    "message": "Récupérer un jeu offert vous y abonne"
+  },
+  "optFabEula": {
+    "message": "Accepter le contrat de licence de Fab à ma place"
+  },
+  "optFabEulaHint": {
+    "message": "Fab le demande une fois par compte. Si l'option est activée, l'extension coche la case et accepte le contrat ; sinon, elle attend que vous le fassiez."
+  },
+  "primeGoTo": {
+    "message": "Récupérer les offres destinées à :"
+  },
+  "primeInPlace": {
+    "message": "Récupéré directement"
+  },
+  "primeEpicLink": {
+    "message": "Votre compte Epic doit être lié sur Amazon"
+  },
+  "primeCode": {
+    "message": "Donne un code à activer"
+  },
+  "optRedeemGog": {
+    "message": "Activer les codes GOG automatiquement"
+  },
+  "optRedeemGogHint": {
+    "message": "La boutique GOG doit être activée"
+  },
+  "stateNoAccess": {
+    "message": "Accès au site requis"
+  },
+  "stateLoggedOut": {
+    "message": "Non connecté"
+  },
+  "stateNoPrime": {
+    "message": "Pas d'abonnement Prime"
+  },
+  "stateErrors": {
+    "message": "Erreurs lors de la dernière vérification"
+  },
+  "stateOk": {
+    "message": "Fonctionne"
+  },
+  "openSite": {
+    "message": "Ouvrir le site"
+  },
+  "every_1h": {
+    "message": "Toutes les heures"
+  },
+  "every_3h": {
+    "message": "Toutes les 3 heures"
+  },
+  "every_6h": {
+    "message": "Toutes les 6 heures"
+  },
+  "every_12h": {
+    "message": "Toutes les 12 heures"
+  },
+  "every_daily": {
+    "message": "Une fois par jour à…"
+  },
+  "every_startup": {
+    "message": "Seulement au démarrage du navigateur"
+  },
+  "every_manual": {
+    "message": "Seulement quand je clique sur « Vérifier »"
+  },
+  "inTab": {
+    "message": "un onglet en arrière-plan"
+  },
+  "inWindow": {
+    "message": "une fenêtre réduite"
+  },
+  "schedule": {
+    "message": "Planification"
+  },
+  "checkEvery": {
+    "message": "Chercher des jeux offerts"
+  },
+  "atHour": {
+    "message": "À"
+  },
+  "checkOnStart": {
+    "message": "Vérifier aussi au démarrage du navigateur"
+  },
+  "claimAuto": {
+    "message": "Récupérer automatiquement"
+  },
+  "claimAutoHint": {
+    "message": "Chaque vérification récupère les jeux gratuits sur vos comptes. Désactivé : les jeux sont seulement listés, chacun avec un bouton « Récupérer »"
+  },
+  "openPagesIn": {
+    "message": "Ouvrir les pages de récupération dans"
+  },
+  "notifications": {
+    "message": "Notifications"
+  },
+  "notifyClaimed": {
+    "message": "Quand des jeux sont récupérés"
+  },
+  "notifyClaimedHint": {
+    "message": "Aussi pour les codes à activer"
+  },
+  "notifyNew": {
+    "message": "Quand de nouveaux jeux gratuits apparaissent"
+  },
+  "notifyNewHint": {
+    "message": "Pratique si la récupération automatique est désactivée, et pour « Autres boutiques »"
+  },
+  "notifyAlways": {
+    "message": "Les connexions, contrôles de sécurité et codes sont toujours notifiés"
+  },
+  "sendTest": {
+    "message": "Tester"
+  },
+  "testSent": {
+    "message": "Envoyé. Rien ne s'affiche ? Les notifications de ce navigateur sont désactivées dans votre système (Windows : Paramètres → Système → Notifications ; macOS : Réglages Système → Notifications), ou le mode Ne pas déranger est activé."
+  },
+  "testRefused": {
+    "message": "Le navigateur a refusé : $1."
+  },
+  "testBlocked": {
+    "message": "les notifications sont bloquées"
+  },
+  "stores": {
+    "message": "Boutiques"
+  },
+  "data": {
+    "message": "Données"
+  },
+  "forget": {
+    "message": "Oublier les jeux récupérés, les tentatives et le journal d'activité"
+  },
+  "forgetHint": {
+    "message": "Les codes à activer sont conservés. Rien n'est retiré de vos bibliothèques"
+  },
+  "reset": {
+    "message": "Réinitialiser"
+  },
+  "forgetConfirm": {
+    "message": "Oublier tous les jeux récupérés, les tentatives et le journal d'activité ?"
+  },
+  "version": {
+    "message": "Version $1"
+  },
+  "privacyText": {
+    "message": "Privé dès la conception : tout reste dans ce navigateur. Aucune donnée n'est jamais envoyée au développeur ni à qui que ce soit d'autre (aucun outil d'analyse, aucun serveur). L'extension n'a pas l'autorisation d'accéder aux cookies et ne peut voir ni vos mots de passe ni vos cookies de connexion. Elle ne communique qu'avec les sites des boutiques (ainsi que gamerpower.com pour « Autres boutiques ») et n'exécute des scripts sur les pages des boutiques que dans les onglets qu'elle ouvre elle-même."
+  },
+  "diagCopied": {
+    "message": "Copié uniquement dans votre presse-papiers. Aucun cookie, identifiant de connexion, détail de compte ou code n'est inclus."
+  },
+  "reportCopied": {
+    "message": "Diagnostic copié. Collez-le dans le formulaire qui vient de s'ouvrir et relisez-le avant de l'envoyer : le signalement est public."
+  },
+  "reportRefused": {
+    "message": "L'accès au presse-papiers a été refusé. Cliquez sur « Copier le diagnostic », puis collez-le dans le formulaire qui vient de s'ouvrir."
+  },
+  "storeOther": {
+    "message": "Autres boutiques"
+  },
+  "storeOtherShort": {
+    "message": "Autres"
+  },
+  "storeFab": {
+    "message": "Fab (assets Unreal)"
+  },
+  "noteNeedsPrime": {
+    "message": "Nécessite Amazon Prime"
+  },
+  "noteFab": {
+    "message": "Expérimental · utilise votre connexion Epic"
+  },
+  "noteOther": {
+    "message": "Ubisoft, itch.io, Battle.net… · liste et notifications seulement"
+  },
+  "needsYou": {
+    "message": "$1 a besoin de vous"
+  },
+  "attnCaptcha": {
+    "message": "Veuillez effectuer le contrôle de sécurité dans l'onglet ouvert. La récupération reprendra ensuite."
+  },
+  "attnEpicGate": {
+    "message": "Epic demande une vérification de l'âge ou un code PIN parental. Veuillez y répondre dans l'onglet ouvert."
+  },
+  "attnFabEula": {
+    "message": "Fab vous demande d'accepter une fois son contrat de licence utilisateur final. Veuillez le lire et cocher la case dans l'onglet ouvert."
+  },
+  "bannerCaptcha": {
+    "message": "veuillez effectuer le contrôle de sécurité sur cette page."
+  },
+  "bannerAfter": {
+    "message": "La récupération reprendra ensuite toute seule. Gardez cet onglet ouvert."
+  },
+  "titleCaptcha": {
+    "message": "Contrôle de sécurité"
+  },
+  "titleNeedsYou": {
+    "message": "À vous de jouer"
+  },
+  "testTitle": {
+    "message": "Les notifications fonctionnent"
+  },
+  "testText": {
+    "message": "C'est ainsi que Free Game Claimer vous informe des récupérations, des connexions et des contrôles de sécurité."
+  },
+  "claimedGames_one": {
+    "message": "$1 jeu gratuit récupéré"
+  },
+  "claimedGames_other": {
+    "message": "$1 jeux gratuits récupérés"
+  },
+  "newGames_one": {
+    "message": "$1 nouveau jeu gratuit"
+  },
+  "newGames_other": {
+    "message": "$1 nouveaux jeux gratuits"
+  },
+  "waitingText": {
+    "message": "Ouvrez Free Game Claimer pour récupérer vos jeux, ou pour que ce soit automatique à partir de maintenant."
+  },
+  "logInTo": {
+    "message": "Connectez-vous à $1"
+  },
+  "logInText": {
+    "message": "Free Game Claimer utilise votre connexion $1 existante. Cliquez pour vous connecter."
+  },
+  "codeReady": {
+    "message": "Code prêt à activer"
+  },
+  "codeReadyText": {
+    "message": "$1 : à activer sur $2. Le code est dans la fenêtre de l'extension."
+  },
+  "linkNeeded": {
+    "message": "Compte à lier"
+  },
+  "checkingStores": {
+    "message": "Vérification des boutiques…"
+  },
+  "checkingStore": {
+    "message": "Vérification de $1…"
+  },
+  "claimingGame": {
+    "message": "Récupération de $1…"
+  },
+  "checkingLibrary": {
+    "message": "Recherche de $1 dans votre bibliothèque…"
+  },
+  "redeemingCode": {
+    "message": "Activation du code GOG pour $1…"
+  },
+  "noteSale": {
+    "message": "Promotion à -100 %"
+  },
+  "noteAsset": {
+    "message": "Asset gratuit pour une durée limitée"
+  },
+  "noteMobile": {
+    "message": "Jeu mobile · $1"
+  },
+  "noteNeedsBase": {
+    "message": "Il vous faut d'abord le jeu de base (ceci est une extension)"
+  },
+  "noteNotFreeTotal": {
+    "message": "Payant pour vous (total : $1)"
+  },
+  "noteAsksPayment": {
+    "message": "La commande demande un paiement"
+  },
+  "noteNoLongerFree": {
+    "message": "N'est plus gratuit"
+  },
+  "noteRegion": {
+    "message": "Non disponible dans votre région"
+  },
+  "noteCheckoutUnfinished": {
+    "message": "La commande n'a pas abouti"
+  },
+  "noteAgeCheck": {
+    "message": "La vérification de l'âge n'a pas été effectuée"
+  },
+  "noteCheckNotDone": {
+    "message": "Le contrôle de sécurité n'a pas été effectué à temps"
+  },
+  "noteTimedOut": {
+    "message": "Délai dépassé"
+  },
+  "noteNotInLibrary": {
+    "message": "La boutique a confirmé, mais le jeu n'est pas dans votre bibliothèque. Un nouvel essai aura lieu."
+  },
+  "noteEnded": {
+    "message": "Cette offre semble terminée"
+  },
+  "noteLinkAccount": {
+    "message": "Amazon vous demande de lier votre compte de boutique. Terminez dans l'onglet ouvert."
+  },
+  "noteEulaNotAccepted": {
+    "message": "Le contrat de licence de Fab n'a pas été accepté"
+  },
+  "noteNotConfirmed": {
+    "message": "La boutique n'a pas confirmé la récupération"
+  },
+  "noteStoreBusy": {
+    "message": "La boutique limite les requêtes. Un nouvel essai aura lieu plus tard."
+  },
+  "noteCodeSaved": {
+    "message": "Code enregistré"
+  },
+  "noteCodeOnPage": {
+    "message": "Récupéré. Ouvrez la page de l'offre pour voir le code."
   }
 }

@@ -116,7 +116,7 @@ main { flex: 1; overflow-y: auto; }
   font-weight: 550;
 }
 .chip[aria-pressed="true"] { color: var(--text); border-color: var(--accent); background: #13261b; }
-.chip .n { color: var(--muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
+.chip .n { color: var(--muted); display: inline-block; margin-inline-start: 4px; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
 
 /* ---- game list */
 .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
@@ -219,7 +219,7 @@ main { flex: 1; overflow-y: auto; }
 .log ol { list-style: none; margin: 6px 0 0; padding: 0; font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; max-height: 220px; overflow: auto; }
 .log li { padding: 2px 0; border-bottom: 1px solid #1b2026; }
 .log li.error { color: #ff9b9b; }
-.log time { color: #5f6976; margin-right: 6px; }
+.log time { color: #5f6976; margin-inline-end: 6px; }
 
 /* ---- settings */
 h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 14px 2px 6px; font-weight: 650; }
@@ -228,7 +228,7 @@ h2:first-child { margin-top: 2px; }
 .store-block { border-bottom: 1px solid var(--line); }
 .store-block:last-child { border-bottom: 0; }
 .store-block > .row { border-bottom: 0; }
-.sub-options { margin: 0 0 6px 12px; border-left: 2px solid var(--line); }
+.sub-options { margin: 0; margin-block-end: 6px; margin-inline-start: 12px; border-inline-start: 2px solid var(--line); }
 .sub-options .row { min-height: 34px; padding: 5px 12px; border-bottom: 0; font-size: 12.5px; }
 .sub-options .sub { margin: 4px 12px 0; }
 .row {
@@ -276,7 +276,7 @@ input[type="range"] { accent-color: var(--accent); width: 130px; }
   content: "";
   position: absolute;
   top: 2px;
-  left: 2px;
+  inset-inline-start: 2px;
   width: 16px;
   height: 16px;
   border-radius: 50%;
@@ -285,6 +285,7 @@ input[type="range"] { accent-color: var(--accent); width: 130px; }
 }
 .switch:checked { background: var(--accent); }
 .switch:checked::after { transform: translateX(14px); }
+[dir="rtl"] .switch:checked::after { transform: translateX(-14px); }
 .switch:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
 
 .ghost { background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; }
@@ -336,7 +337,7 @@ input[type="range"] { accent-color: var(--accent); width: 130px; }
   background: none;
   border: 0;
   padding: 4px 2px;
-  margin-left: auto;
+  margin-inline-start: auto;
   color: var(--muted);
   font-size: 12px;
   text-decoration: underline;

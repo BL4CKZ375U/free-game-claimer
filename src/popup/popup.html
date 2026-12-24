@@ -11,15 +11,15 @@
     <img class="logo" src="../icons/icon-48.png" alt="">
     <div class="brand">
       <h1>Free Game Claimer</h1>
-      <p id="claimedCount">0 games claimed</p>
+      <p id="claimedCount"></p>
     </div>
-    <button id="runBtn" class="run" title="Check all stores now and claim what's free">Check now</button>
+    <button id="runBtn" class="run" data-i18n="checkNow">Check now</button>
   </header>
 
   <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="games" aria-selected="true">Free Games</button>
-    <button role="tab" data-tab="history" aria-selected="false">Claimed</button>
-    <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
+    <button role="tab" data-tab="games" aria-selected="true" data-i18n="tabGames">Free Games</button>
+    <button role="tab" data-tab="history" aria-selected="false" data-i18n="tabClaimed">Claimed</button>
+    <button role="tab" data-tab="settings" aria-selected="false" data-i18n="tabSettings">Settings</button>
   </nav>
 
   <div id="banners"></div>
@@ -33,16 +33,16 @@
 
     <section id="tab-history" class="panel" hidden>
       <div class="toolbar">
-        <input type="search" id="historySearch" placeholder="Search claimed games" aria-label="Search claimed games">
-        <button id="exportBtn" class="ghost" title="Download the list as a CSV file">Export CSV</button>
+        <input type="search" id="historySearch" data-i18n-placeholder="searchClaimed" data-i18n-label="searchClaimed">
+        <button id="exportBtn" class="ghost" data-i18n="exportCsv" data-i18n-title="exportCsvTitle">Export CSV</button>
       </div>
       <p class="sub" id="historySummary"></p>
       <ul class="list" id="historyList"></ul>
       <details class="log">
-        <summary>Activity log</summary>
+        <summary data-i18n="activityLog">Activity log</summary>
         <div class="toolbar">
-          <button id="copyDiagBtn" class="ghost" title="Copy the version, settings and recent log, to paste into a bug report">Copy diagnostics</button>
-          <button id="reportBtn" class="ghost" title="Copy the diagnostics and open a problem report on GitHub, for you to paste them in">Report a problem</button>
+          <button id="copyDiagBtn" class="ghost" data-i18n="copyDiagnostics" data-i18n-title="copyDiagnosticsTitle">Copy diagnostics</button>
+          <button id="reportBtn" class="ghost" data-i18n="reportProblem" data-i18n-title="reportProblemTitle">Report a problem</button>
           <span id="copyDiagNote" class="sub"></span>
         </div>
         <ol id="logList"></ol>

@@ -77,7 +77,7 @@ function run(name, file, args) {
     }
   }
 
-  for (const extra of ['security', 'popup', 'upgrade']) {
+  for (const extra of ['security', 'popup', 'languages', 'upgrade']) {
     if (only.length && !only.includes(extra)) continue;
     const r = await run(extra, path.join(__dirname, `${extra}.cjs`), []);
     console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${extra.padEnd(14)} ${String(r.secs).padStart(3)} s`);

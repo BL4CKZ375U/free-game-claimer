@@ -4,5 +4,707 @@
   },
   "extDescription": {
     "message": "無料配布中のゲームを見つけ、ブラウザーの既存のログインを使って、あなた自身のストアアカウントに受け取ります。"
+  },
+  "langTag": {
+    "message": "ja"
+  },
+  "checkNow": {
+    "message": "今すぐ確認"
+  },
+  "tabGames": {
+    "message": "無料ゲーム"
+  },
+  "tabClaimed": {
+    "message": "受け取り済み"
+  },
+  "tabSettings": {
+    "message": "設定"
+  },
+  "searchClaimed": {
+    "message": "受け取ったゲームを検索"
+  },
+  "exportCsv": {
+    "message": "CSVを書き出す"
+  },
+  "exportCsvTitle": {
+    "message": "一覧をCSVファイルとしてダウンロードします"
+  },
+  "activityLog": {
+    "message": "動作ログ"
+  },
+  "copyDiagnostics": {
+    "message": "診断情報をコピー"
+  },
+  "copyDiagnosticsTitle": {
+    "message": "バージョン、設定、最近のログをコピーします。不具合の報告に貼り付けてください"
+  },
+  "reportProblem": {
+    "message": "問題を報告"
+  },
+  "reportProblemTitle": {
+    "message": "診断情報をコピーして、GitHubの報告ページを開きます。貼り付けはご自身で行ってください"
+  },
+  "gamesClaimed_other": {
+    "message": "$1本のゲームを受け取り済み"
+  },
+  "running": {
+    "message": "確認中…"
+  },
+  "checkNowTitleClaim": {
+    "message": "すべてのストアを今すぐ確認し、無料のゲームを受け取ります"
+  },
+  "checkNowTitleList": {
+    "message": "すべてのストアを今すぐ確認します（ゲームは一覧に表示するだけです）"
+  },
+  "justNow": {
+    "message": "たった今"
+  },
+  "accessNeeded_other": {
+    "message": "$2のサイトへのアクセス許可が必要です。"
+  },
+  "allow": {
+    "message": "許可"
+  },
+  "allowAll": {
+    "message": "すべて許可"
+  },
+  "allowTitle": {
+    "message": "ブラウザーの確認は1回にまとめて表示されます"
+  },
+  "gamesWaiting_other": {
+    "message": "無料ゲームが$1本あります。"
+  },
+  "autoTitle": {
+    "message": "無料ゲームを自動で受け取りますか？"
+  },
+  "autoText": {
+    "message": "オンにすると、確認のたびに無料ゲームを1本ずつ、あなた自身のアカウントに受け取ります。支払いを求める購入手続きを確定することは決してありません。"
+  },
+  "autoOn": {
+    "message": "オンにして今すぐ受け取る"
+  },
+  "autoOnNote": {
+    "message": "自動受け取りをオンにしました。「設定」でオフにできます。"
+  },
+  "notNow": {
+    "message": "後で"
+  },
+  "autoLaterTitle": {
+    "message": "数日後にもう一度お聞きします"
+  },
+  "autoLaterNote": {
+    "message": "わかりました。数日後にもう一度お聞きします。ゲームを個別に受け取るには「今すぐ受け取る」を押してください。"
+  },
+  "dontAsk": {
+    "message": "今後は表示しない"
+  },
+  "autoNeverNote": {
+    "message": "わかりました。今後はお聞きしません。「自動で受け取る」は「設定」→「スケジュール」にあります。"
+  },
+  "rateTitle": {
+    "message": "Free Game Claimerを評価しますか？"
+  },
+  "rateText": {
+    "message": "率直なレビューは、使うかどうか迷っている人の参考になります。ブラウザーのストアのレビューページを新しいタブで開きます。"
+  },
+  "rateYes": {
+    "message": "評価する"
+  },
+  "rateYesNote": {
+    "message": "レビューページを新しいタブで開きました。"
+  },
+  "rateLastTitle": {
+    "message": "今後はお聞きしません"
+  },
+  "rateLaterTitle": {
+    "message": "60日後にもう一度だけお聞きします"
+  },
+  "rateLaterNote": {
+    "message": "わかりました。60日後にもう一度だけお聞きします。"
+  },
+  "rateNeverNote": {
+    "message": "わかりました。今後はお聞きしません。"
+  },
+  "stInLibrary": {
+    "message": "ライブラリにあり"
+  },
+  "stClaimed": {
+    "message": "受け取り済み"
+  },
+  "stSkipped": {
+    "message": "スキップ"
+  },
+  "stClaimOnStore": {
+    "message": "ストアで受け取る"
+  },
+  "stIgnored": {
+    "message": "無視中"
+  },
+  "stNotAvailable": {
+    "message": "利用不可"
+  },
+  "stNotFree": {
+    "message": "無料対象外"
+  },
+  "stLinkAccount": {
+    "message": "要アカウント連携"
+  },
+  "stNotSelected": {
+    "message": "選択なし"
+  },
+  "stFailed": {
+    "message": "失敗"
+  },
+  "stClaiming": {
+    "message": "受け取り中…"
+  },
+  "stLoginNeeded": {
+    "message": "要ログイン"
+  },
+  "stNotClaimed": {
+    "message": "未受け取り"
+  },
+  "stRetrying": {
+    "message": "再試行中（$1/$2）"
+  },
+  "stWaiting": {
+    "message": "待機中"
+  },
+  "freeFrom": {
+    "message": "$1から無料"
+  },
+  "freeRange": {
+    "message": "$1～$2 無料"
+  },
+  "freeUntil": {
+    "message": "$1まで無料"
+  },
+  "freeToKeep": {
+    "message": "ずっと無料で所有"
+  },
+  "percentPositive": {
+    "message": "好評 $1%"
+  },
+  "welcome": {
+    "message": "ようこそ！"
+  },
+  "welcomeText": {
+    "message": "まず、このブラウザーで各ストアにログインしてください。次に「設定」でストアをオンにし、「すべて許可」を1回押します。最初の確認はインストールの10分後に始まります。「今すぐ確認」を押せばすぐに確認できます。ゲームはまず一覧に表示され、自動で受け取るかどうかは自分で選べます。"
+  },
+  "gotIt": {
+    "message": "OK"
+  },
+  "updatedTo": {
+    "message": "$1に更新しました。"
+  },
+  "whatsNew": {
+    "message": "更新内容"
+  },
+  "dismiss": {
+    "message": "閉じる"
+  },
+  "dismissWhatsNew": {
+    "message": "更新内容のお知らせを閉じる"
+  },
+  "notLoggedInTo": {
+    "message": "$1にログインしていません。"
+  },
+  "logIn": {
+    "message": "ログイン"
+  },
+  "loggedInContinue": {
+    "message": "ログインしたので続ける"
+  },
+  "loggedInTitle": {
+    "message": "$1を今すぐ（確認中の場合はその直後に）もう一度確認します"
+  },
+  "queued": {
+    "message": "今の確認が終わりしだい実行します"
+  },
+  "checking": {
+    "message": "確認中…"
+  },
+  "couldNotStart": {
+    "message": "開始できませんでした"
+  },
+  "noPrimeText": {
+    "message": "お使いのAmazonアカウントはプライム会員ではないため、Prime Gamingの特典を受け取れません。"
+  },
+  "all": {
+    "message": "すべて"
+  },
+  "codesTitle": {
+    "message": "未使用のコード（$1）"
+  },
+  "redeemOn": {
+    "message": "$1で引き換え"
+  },
+  "theStore": {
+    "message": "ストア"
+  },
+  "copy": {
+    "message": "コピー"
+  },
+  "copied": {
+    "message": "コピーしました"
+  },
+  "redeem": {
+    "message": "引き換える"
+  },
+  "open": {
+    "message": "開く"
+  },
+  "done": {
+    "message": "完了"
+  },
+  "markRedeemed": {
+    "message": "引き換え済みにする"
+  },
+  "noImage": {
+    "message": "画像なし"
+  },
+  "new": {
+    "message": "新着"
+  },
+  "retry": {
+    "message": "再試行"
+  },
+  "tryAnyway": {
+    "message": "それでも試す"
+  },
+  "claimNow": {
+    "message": "今すぐ受け取る"
+  },
+  "ignore": {
+    "message": "無視"
+  },
+  "unignore": {
+    "message": "無視を解除"
+  },
+  "ignoreTitle": {
+    "message": "このゲームを受け取らないようにします"
+  },
+  "unignoreTitle": {
+    "message": "このゲームをまた受け取れるようにします"
+  },
+  "noChecksYet": {
+    "message": "まだ確認していません"
+  },
+  "noChecksYetText": {
+    "message": "「今すぐ確認」を押すと、無料ゲームを探します。"
+  },
+  "noGiveaways": {
+    "message": "現在、無料配布はありません"
+  },
+  "noGiveawaysText": {
+    "message": "ストアで無料配布が始まると、ここに表示されます。"
+  },
+  "caughtUp_other": {
+    "message": "すべて受け取り済みです。無料ゲーム$1本がライブラリにあります。"
+  },
+  "secNow": {
+    "message": "現在無料"
+  },
+  "secUpcoming": {
+    "message": "近日無料"
+  },
+  "secOther": {
+    "message": "その他のストアで配布中"
+  },
+  "secDone": {
+    "message": "完了"
+  },
+  "secIgnored": {
+    "message": "無視中"
+  },
+  "alreadyOwned": {
+    "message": "所有済み"
+  },
+  "checkedInLibrary": {
+    "message": "ライブラリで確認済み"
+  },
+  "noMatches": {
+    "message": "見つかりませんでした"
+  },
+  "nothingClaimed": {
+    "message": "受け取ったゲームはまだありません"
+  },
+  "nothingClaimedText": {
+    "message": "ライブラリに追加されたゲームがここに表示されます。"
+  },
+  "waitBeforeClaim": {
+    "message": "次の$2の受け取りまで$1秒待機中…"
+  },
+  "working": {
+    "message": "処理中…"
+  },
+  "lastCheck": {
+    "message": "前回の確認：$1"
+  },
+  "notCheckedYet": {
+    "message": "まだ確認していません"
+  },
+  "nextCheck": {
+    "message": "次回：$1"
+  },
+  "nextAtStart": {
+    "message": "次回：ブラウザーの起動時"
+  },
+  "checksOff": {
+    "message": "自動確認はオフ"
+  },
+  "optSales": {
+    "message": "100%オフのセールも受け取る"
+  },
+  "optSalesHint": {
+    "message": "パブリッシャーが期間限定で無料にした有料ゲーム"
+  },
+  "optAndroid": {
+    "message": "毎週のAndroidゲーム"
+  },
+  "optAndroidHint": {
+    "message": "モバイル版ストア用にEpicアカウントへ追加されます"
+  },
+  "optIos": {
+    "message": "毎週のiOSゲーム"
+  },
+  "optIosHint": {
+    "message": "EUのみ"
+  },
+  "optPace": {
+    "message": "Epicの受け取りごとに30～90秒空ける"
+  },
+  "optPaceHint": {
+    "message": "セキュリティチェックが減ります"
+  },
+  "atLeastPositive": {
+    "message": "好評 $1%以上"
+  },
+  "off": {
+    "message": "オフ"
+  },
+  "optMinPositive": {
+    "message": "好評率の下限"
+  },
+  "optMinReviews": {
+    "message": "レビュー数の下限"
+  },
+  "optSkipMature": {
+    "message": "ヌードや性的な内容を含むゲームをスキップ"
+  },
+  "optSkipAi": {
+    "message": "生成AIを使用したゲームをスキップ"
+  },
+  "optSkipAiHint": {
+    "message": "開発元の申告に基づきます"
+  },
+  "optDlc": {
+    "message": "DLCとサウンドトラックも含める"
+  },
+  "optGogMail": {
+    "message": "受け取り後にGOGの宣伝メールを停止"
+  },
+  "optGogMailHint": {
+    "message": "無料配布を受け取ると、配信に登録されるためです"
+  },
+  "optFabEula": {
+    "message": "Fabの使用許諾契約に代わりに同意する"
+  },
+  "optFabEulaHint": {
+    "message": "Fabはアカウントごとに1回、同意を求めます。オンにすると、拡張機能がチェックを入れて同意します。オフの場合は、あなたが操作するまで待ちます。"
+  },
+  "primeGoTo": {
+    "message": "受け取る特典の提供先："
+  },
+  "primeInPlace": {
+    "message": "その場で受け取り完了"
+  },
+  "primeEpicLink": {
+    "message": "AmazonでEpicアカウントとの連携が必要"
+  },
+  "primeCode": {
+    "message": "引き換えコードがもらえます"
+  },
+  "optRedeemGog": {
+    "message": "GOGのコードを自動で引き換える"
+  },
+  "optRedeemGogHint": {
+    "message": "GOGストアをオンにする必要があります"
+  },
+  "stateNoAccess": {
+    "message": "サイトへのアクセス許可が必要"
+  },
+  "stateLoggedOut": {
+    "message": "未ログイン"
+  },
+  "stateNoPrime": {
+    "message": "プライム会員ではありません"
+  },
+  "stateErrors": {
+    "message": "前回の確認でエラーあり"
+  },
+  "stateOk": {
+    "message": "正常"
+  },
+  "openSite": {
+    "message": "サイトを開く"
+  },
+  "every_1h": {
+    "message": "1時間ごと"
+  },
+  "every_3h": {
+    "message": "3時間ごと"
+  },
+  "every_6h": {
+    "message": "6時間ごと"
+  },
+  "every_12h": {
+    "message": "12時間ごと"
+  },
+  "every_daily": {
+    "message": "1日1回、時刻を指定"
+  },
+  "every_startup": {
+    "message": "ブラウザーの起動時のみ"
+  },
+  "every_manual": {
+    "message": "「今すぐ確認」を押したときのみ"
+  },
+  "inTab": {
+    "message": "バックグラウンドのタブ"
+  },
+  "inWindow": {
+    "message": "最小化したウィンドウ"
+  },
+  "schedule": {
+    "message": "スケジュール"
+  },
+  "checkEvery": {
+    "message": "無料配布の確認"
+  },
+  "atHour": {
+    "message": "時刻"
+  },
+  "checkOnStart": {
+    "message": "ブラウザーの起動時にも確認"
+  },
+  "claimAuto": {
+    "message": "自動で受け取る"
+  },
+  "claimAutoHint": {
+    "message": "確認のたびに無料ゲームを自分のアカウントに受け取ります。オフの場合は一覧に表示するだけで、各ゲームに「今すぐ受け取る」ボタンが付きます"
+  },
+  "openPagesIn": {
+    "message": "受け取りページを開く場所"
+  },
+  "notifications": {
+    "message": "通知"
+  },
+  "notifyClaimed": {
+    "message": "ゲームを受け取ったとき"
+  },
+  "notifyClaimedHint": {
+    "message": "引き換えるコードがあるときも通知"
+  },
+  "notifyNew": {
+    "message": "新しい無料ゲームが出たとき"
+  },
+  "notifyNewHint": {
+    "message": "自動受け取りがオフのときや、「その他のストア」に便利です"
+  },
+  "notifyAlways": {
+    "message": "ログイン、セキュリティチェック、コードは常に通知されます"
+  },
+  "sendTest": {
+    "message": "テストを送信"
+  },
+  "testSent": {
+    "message": "送信しました。何も表示されない場合は、システム側でこのブラウザーの通知がオフになっているか（Windows：「設定」→「システム」→「通知」、macOS：「システム設定」→「通知」）、「応答不可」や「おやすみモード」がオンになっています。"
+  },
+  "testRefused": {
+    "message": "ブラウザーに拒否されました：$1"
+  },
+  "testBlocked": {
+    "message": "通知がブロックされています"
+  },
+  "stores": {
+    "message": "ストア"
+  },
+  "data": {
+    "message": "データ"
+  },
+  "forget": {
+    "message": "受け取ったゲーム、再試行、動作ログの記録を消去"
+  },
+  "forgetHint": {
+    "message": "引き換えるコードは残ります。ストアのライブラリからは何も削除されません"
+  },
+  "reset": {
+    "message": "リセット"
+  },
+  "forgetConfirm": {
+    "message": "受け取ったゲーム、再試行、動作ログの記録をすべて消去しますか？"
+  },
+  "version": {
+    "message": "バージョン $1"
+  },
+  "privacyText": {
+    "message": "プライバシーを第一に設計しています。すべての情報はこのブラウザー内にとどまります。開発者にも他の誰にも、データを送信することは一切ありません（アクセス解析なし、サーバーなし）。Cookieの権限を持たず、パスワードやログインCookieを見ることはできません。通信先はストアのサイトだけです（「その他のストア」ではgamerpower.comも含みます）。ストアのページでスクリプトを実行するのは、拡張機能が自分で開いたタブの中だけです。"
+  },
+  "diagCopied": {
+    "message": "クリップボードにコピーしただけです。Cookie、ログイン情報、アカウント情報、コードは含まれません。"
+  },
+  "reportCopied": {
+    "message": "診断情報をコピーしました。開いたフォームに貼り付け、投稿する前に内容を確認してください。報告は公開されます。"
+  },
+  "reportRefused": {
+    "message": "クリップボードにコピーできませんでした。「診断情報をコピー」を押してから、開いたフォームに貼り付けてください。"
+  },
+  "storeOther": {
+    "message": "その他のストア"
+  },
+  "storeOtherShort": {
+    "message": "その他"
+  },
+  "storeFab": {
+    "message": "Fab（Unrealアセット）"
+  },
+  "noteNeedsPrime": {
+    "message": "Amazon Primeが必要"
+  },
+  "noteFab": {
+    "message": "試験運用中 · Epicのログインを使用"
+  },
+  "noteOther": {
+    "message": "Ubisoft、itch.io、Battle.netなど · 一覧表示と通知のみ"
+  },
+  "needsYou": {
+    "message": "$1で操作が必要です"
+  },
+  "attnCaptcha": {
+    "message": "開いたタブでセキュリティチェックを完了してください。その後、受け取りを続けます。"
+  },
+  "attnEpicGate": {
+    "message": "Epicが年齢確認または保護者用PINを求めています。開いたタブで入力してください。"
+  },
+  "attnFabEula": {
+    "message": "Fabがエンドユーザー使用許諾契約への同意を1回だけ求めています。開いたタブで内容を読み、チェックを入れてください。"
+  },
+  "bannerCaptcha": {
+    "message": "このページのセキュリティチェックを完了してください。"
+  },
+  "bannerAfter": {
+    "message": "その後は自動で受け取りを続けます。このタブは開いたままにしてください。"
+  },
+  "titleCaptcha": {
+    "message": "セキュリティチェック"
+  },
+  "titleNeedsYou": {
+    "message": "操作が必要です"
+  },
+  "testTitle": {
+    "message": "通知は正常に動作しています"
+  },
+  "testText": {
+    "message": "受け取り、ログイン、セキュリティチェックについて、Free Game Claimerはこのようにお知らせします。"
+  },
+  "claimedGames_other": {
+    "message": "無料ゲームを$1本受け取りました"
+  },
+  "newGames_other": {
+    "message": "新しい無料ゲームが$1本あります"
+  },
+  "waitingText": {
+    "message": "Free Game Claimerを開くと、受け取ったり、今後の自動受け取りをオンにしたりできます。"
+  },
+  "logInTo": {
+    "message": "$1にログインしてください"
+  },
+  "logInText": {
+    "message": "Free Game Claimerは、$1の既存のログインを使います。クリックしてログインしてください。"
+  },
+  "codeReady": {
+    "message": "コードを引き換えられます"
+  },
+  "codeReadyText": {
+    "message": "$1：$2で引き換えてください。コードはポップアップにあります。"
+  },
+  "linkNeeded": {
+    "message": "アカウント連携が必要です"
+  },
+  "checkingStores": {
+    "message": "ストアを確認中…"
+  },
+  "checkingStore": {
+    "message": "$1を確認中…"
+  },
+  "claimingGame": {
+    "message": "$1を受け取り中…"
+  },
+  "checkingLibrary": {
+    "message": "$1がライブラリにあるか確認中…"
+  },
+  "redeemingCode": {
+    "message": "$1のGOGコードを引き換え中…"
+  },
+  "noteSale": {
+    "message": "100%オフのセール"
+  },
+  "noteAsset": {
+    "message": "期間限定の無料アセット"
+  },
+  "noteMobile": {
+    "message": "モバイルゲーム · $1"
+  },
+  "noteNeedsBase": {
+    "message": "先にゲーム本体が必要です（これは追加コンテンツです）"
+  },
+  "noteNotFreeTotal": {
+    "message": "無料対象外（合計 $1）"
+  },
+  "noteAsksPayment": {
+    "message": "購入手続きで支払いを求められています"
+  },
+  "noteNoLongerFree": {
+    "message": "無料ではなくなりました"
+  },
+  "noteRegion": {
+    "message": "お住まいの地域では利用できません"
+  },
+  "noteCheckoutUnfinished": {
+    "message": "購入手続きが完了しませんでした"
+  },
+  "noteAgeCheck": {
+    "message": "年齢確認が完了していません"
+  },
+  "noteCheckNotDone": {
+    "message": "セキュリティチェックが時間内に完了しませんでした"
+  },
+  "noteTimedOut": {
+    "message": "タイムアウトしました"
+  },
+  "noteNotInLibrary": {
+    "message": "ストアでは成功と表示されましたが、ゲームがライブラリにありません。もう一度試します。"
+  },
+  "noteEnded": {
+    "message": "この無料配布は終了したようです"
+  },
+  "noteLinkAccount": {
+    "message": "Amazonがストアアカウントの連携を求めています。開いたタブで手続きを完了してください。"
+  },
+  "noteEulaNotAccepted": {
+    "message": "Fabの使用許諾契約に同意されませんでした"
+  },
+  "noteNotConfirmed": {
+    "message": "ストアから受け取りの確認が得られませんでした"
+  },
+  "noteStoreBusy": {
+    "message": "ストアがアクセスを制限しています。後でもう一度試します。"
+  },
+  "noteCodeSaved": {
+    "message": "コードを保存しました"
+  },
+  "noteCodeOnPage": {
+    "message": "受け取りました。コードは特典のページで確認できます。"
   }
 }

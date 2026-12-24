@@ -393,7 +393,7 @@ FGC.run(async (task) => {
     }
     if (eula) {
       FGC.log('Fab asks you to accept its licence agreement (once per account)');
-      FGC.attention('Fab asks you to accept its End User License Agreement once. Please read it and tick the box in the opened tab.');
+      FGC.attention('fabEula');
       const answered = await waitFor(() => !eulaDialog() || eulaReady(), { timeout: 10 * 60_000, interval: 1500 });
       if (!answered) return { status: 'needsAttention', message: "Fab's licence agreement was not accepted" };
       FGC.attentionDone();

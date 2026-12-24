@@ -4,5 +4,797 @@
   },
   "extDescription": {
     "message": "يعثر على الألعاب الموزّعة مجانًا ويضيفها إلى حساباتك الخاصة في المتاجر، باستخدام تسجيلات الدخول الموجودة بالفعل في متصفحك."
+  },
+  "langTag": {
+    "message": "ar"
+  },
+  "checkNow": {
+    "message": "التحقق الآن"
+  },
+  "tabGames": {
+    "message": "ألعاب مجانية"
+  },
+  "tabClaimed": {
+    "message": "المستلَمة"
+  },
+  "tabSettings": {
+    "message": "الإعدادات"
+  },
+  "searchClaimed": {
+    "message": "البحث في الألعاب المستلَمة"
+  },
+  "exportCsv": {
+    "message": "تصدير CSV"
+  },
+  "exportCsvTitle": {
+    "message": "تنزيل القائمة كملف CSV"
+  },
+  "activityLog": {
+    "message": "سجل النشاط"
+  },
+  "copyDiagnostics": {
+    "message": "نسخ بيانات التشخيص"
+  },
+  "copyDiagnosticsTitle": {
+    "message": "نسخ الإصدار والإعدادات والسجل الحديث، للصقها في بلاغ عن خطأ"
+  },
+  "reportProblem": {
+    "message": "الإبلاغ عن مشكلة"
+  },
+  "reportProblemTitle": {
+    "message": "نسخ بيانات التشخيص وفتح صفحة بلاغ على GitHub، ويبقى عليك لصقها فيها"
+  },
+  "gamesClaimed_zero": {
+    "message": "لم تُستلم أي لعبة بعد"
+  },
+  "gamesClaimed_one": {
+    "message": "تم استلام لعبة واحدة"
+  },
+  "gamesClaimed_two": {
+    "message": "تم استلام لعبتين"
+  },
+  "gamesClaimed_few": {
+    "message": "تم استلام $1 ألعاب"
+  },
+  "gamesClaimed_many": {
+    "message": "تم استلام $1 لعبة"
+  },
+  "gamesClaimed_other": {
+    "message": "تم استلام $1 لعبة"
+  },
+  "running": {
+    "message": "جارٍ التحقق…"
+  },
+  "checkNowTitleClaim": {
+    "message": "التحقق من كل المتاجر الآن واستلام الألعاب المجانية"
+  },
+  "checkNowTitleList": {
+    "message": "التحقق من كل المتاجر الآن (تُعرض الألعاب في القائمة فقط)"
+  },
+  "justNow": {
+    "message": "الآن"
+  },
+  "accessNeeded_zero": {
+    "message": "يلزم إذن الوصول إلى مواقع المتاجر: $2."
+  },
+  "accessNeeded_one": {
+    "message": "يلزم إذن الوصول إلى موقع المتجر: $2."
+  },
+  "accessNeeded_two": {
+    "message": "يلزم إذن الوصول إلى موقعَي المتجرين: $2."
+  },
+  "accessNeeded_few": {
+    "message": "يلزم إذن الوصول إلى مواقع المتاجر: $2."
+  },
+  "accessNeeded_many": {
+    "message": "يلزم إذن الوصول إلى مواقع المتاجر: $2."
+  },
+  "accessNeeded_other": {
+    "message": "يلزم إذن الوصول إلى مواقع المتاجر: $2."
+  },
+  "allow": {
+    "message": "السماح"
+  },
+  "allowAll": {
+    "message": "السماح للكل"
+  },
+  "allowTitle": {
+    "message": "طلب واحد من المتصفح لها جميعًا"
+  },
+  "gamesWaiting_zero": {
+    "message": "لا توجد ألعاب مجانية بانتظارك."
+  },
+  "gamesWaiting_one": {
+    "message": "لعبة مجانية واحدة بانتظارك."
+  },
+  "gamesWaiting_two": {
+    "message": "لعبتان مجانيتان بانتظارك."
+  },
+  "gamesWaiting_few": {
+    "message": "$1 ألعاب مجانية بانتظارك."
+  },
+  "gamesWaiting_many": {
+    "message": "$1 لعبة مجانية بانتظارك."
+  },
+  "gamesWaiting_other": {
+    "message": "$1 لعبة مجانية بانتظارك."
+  },
+  "autoTitle": {
+    "message": "هل تريد استلام الألعاب المجانية تلقائيًا؟"
+  },
+  "autoText": {
+    "message": "عند تفعيل هذا الخيار، تُستلم الألعاب المجانية في حساباتك الخاصة مع كل عملية تحقق، واحدة تلو الأخرى. ولا يتم أبدًا تأكيد أي عملية شراء تطلب دفع المال."
+  },
+  "autoOn": {
+    "message": "التفعيل والاستلام الآن"
+  },
+  "autoOnNote": {
+    "message": "تم تفعيل الاستلام التلقائي. يمكنك إيقافه من «الإعدادات»."
+  },
+  "notNow": {
+    "message": "ليس الآن"
+  },
+  "autoLaterTitle": {
+    "message": "السؤال مجددًا بعد بضعة أيام"
+  },
+  "autoLaterNote": {
+    "message": "حسنًا، سنسألك مجددًا بعد بضعة أيام. يمكنك استلام كل لعبة على حدة بزر «الاستلام الآن»."
+  },
+  "dontAsk": {
+    "message": "عدم السؤال مجددًا"
+  },
+  "autoNeverNote": {
+    "message": "حسنًا، لن نسألك مجددًا. ستجد «الاستلام التلقائي» في «الإعدادات» ← «الجدولة»."
+  },
+  "rateTitle": {
+    "message": "هل تود تقييم Free Game Claimer؟"
+  },
+  "rateText": {
+    "message": "التقييم الصادق يساعد الآخرين على اتخاذ قرار استخدام هذه الإضافة. ستُفتح صفحة التقييمات في متجر المتصفح في علامة تبويب جديدة."
+  },
+  "rateYes": {
+    "message": "تقييم"
+  },
+  "rateYesNote": {
+    "message": "فُتحت صفحة التقييمات في علامة تبويب جديدة."
+  },
+  "rateLastTitle": {
+    "message": "لن نسألك مجددًا"
+  },
+  "rateLaterTitle": {
+    "message": "السؤال مرة أخرى فقط بعد 60 يومًا"
+  },
+  "rateLaterNote": {
+    "message": "حسنًا، سنسألك مرة أخرى فقط بعد 60 يومًا."
+  },
+  "rateNeverNote": {
+    "message": "حسنًا، لن نسألك مجددًا."
+  },
+  "stInLibrary": {
+    "message": "في المكتبة"
+  },
+  "stClaimed": {
+    "message": "تم الاستلام"
+  },
+  "stSkipped": {
+    "message": "تم التخطي"
+  },
+  "stClaimOnStore": {
+    "message": "الاستلام من المتجر"
+  },
+  "stIgnored": {
+    "message": "تم التجاهل"
+  },
+  "stNotAvailable": {
+    "message": "غير متاحة"
+  },
+  "stNotFree": {
+    "message": "ليست مجانية لك"
+  },
+  "stLinkAccount": {
+    "message": "يلزم ربط الحساب"
+  },
+  "stNotSelected": {
+    "message": "غير محددة"
+  },
+  "stFailed": {
+    "message": "فشل"
+  },
+  "stClaiming": {
+    "message": "جارٍ الاستلام…"
+  },
+  "stLoginNeeded": {
+    "message": "يلزم تسجيل الدخول"
+  },
+  "stNotClaimed": {
+    "message": "لم تُستلم"
+  },
+  "stRetrying": {
+    "message": "إعادة المحاولة ($1/$2)"
+  },
+  "stWaiting": {
+    "message": "في الانتظار"
+  },
+  "freeFrom": {
+    "message": "مجانية من $1"
+  },
+  "freeRange": {
+    "message": "مجانية من $1 إلى $2"
+  },
+  "freeUntil": {
+    "message": "مجانية حتى $1"
+  },
+  "freeToKeep": {
+    "message": "مجانية ولك دائمًا"
+  },
+  "percentPositive": {
+    "message": "$1% إيجابية"
+  },
+  "welcome": {
+    "message": "مرحبًا!"
+  },
+  "welcomeText": {
+    "message": "يُرجى تسجيل الدخول إلى متاجرك في هذا المتصفح، ثم تفعيلها في «الإعدادات» والضغط على «السماح للكل» مرة واحدة. يبدأ أول تحقق بعد 10 دقائق من التثبيت، أو عند الضغط على «التحقق الآن». تُعرض الألعاب في القائمة أولًا، ولك أن تختار استلامها تلقائيًا أو لا."
+  },
+  "gotIt": {
+    "message": "حسنًا"
+  },
+  "updatedTo": {
+    "message": "تم التحديث إلى الإصدار $1."
+  },
+  "whatsNew": {
+    "message": "ما الجديد"
+  },
+  "dismiss": {
+    "message": "إغلاق"
+  },
+  "dismissWhatsNew": {
+    "message": "إغلاق ملاحظة «ما الجديد»"
+  },
+  "notLoggedInTo": {
+    "message": "لم يتم تسجيل دخولك إلى $1."
+  },
+  "logIn": {
+    "message": "تسجيل الدخول"
+  },
+  "loggedInContinue": {
+    "message": "سجّلت الدخول، متابعة"
+  },
+  "loggedInTitle": {
+    "message": "التحقق من $1 مجددًا الآن (أو بعد التحقق الجاري مباشرةً)"
+  },
+  "queued": {
+    "message": "سيبدأ بعد انتهاء التحقق الجاري"
+  },
+  "checking": {
+    "message": "جارٍ التحقق…"
+  },
+  "couldNotStart": {
+    "message": "تعذّر البدء"
+  },
+  "noPrimeText": {
+    "message": "لا يتضمن حسابك على Amazon عضوية Prime، لذا لا يمكن استلام عروض Prime Gaming."
+  },
+  "all": {
+    "message": "الكل"
+  },
+  "codesTitle": {
+    "message": "رموز للاسترداد ($1)"
+  },
+  "redeemOn": {
+    "message": "الاسترداد على $1"
+  },
+  "theStore": {
+    "message": "المتجر"
+  },
+  "copy": {
+    "message": "نسخ"
+  },
+  "copied": {
+    "message": "تم النسخ"
+  },
+  "redeem": {
+    "message": "استرداد"
+  },
+  "open": {
+    "message": "فتح"
+  },
+  "done": {
+    "message": "تم"
+  },
+  "markRedeemed": {
+    "message": "وضع علامة «تم الاسترداد»"
+  },
+  "noImage": {
+    "message": "لا توجد صورة"
+  },
+  "new": {
+    "message": "جديد"
+  },
+  "retry": {
+    "message": "إعادة المحاولة"
+  },
+  "tryAnyway": {
+    "message": "المحاولة على أي حال"
+  },
+  "claimNow": {
+    "message": "الاستلام الآن"
+  },
+  "ignore": {
+    "message": "تجاهل"
+  },
+  "unignore": {
+    "message": "إلغاء التجاهل"
+  },
+  "ignoreTitle": {
+    "message": "عدم استلام هذه اللعبة أبدًا"
+  },
+  "unignoreTitle": {
+    "message": "السماح باستلام هذه اللعبة مجددًا"
+  },
+  "noChecksYet": {
+    "message": "لم يُجرَ أي تحقق بعد"
+  },
+  "noChecksYetText": {
+    "message": "يبدأ البحث عن ألعاب مجانية بالضغط على «التحقق الآن»."
+  },
+  "noGiveaways": {
+    "message": "لا توجد عروض مجانية حاليًا"
+  },
+  "noGiveawaysText": {
+    "message": "تظهر الألعاب المجانية هنا عندما يقدّم أحد المتاجر عرضًا مجانيًا."
+  },
+  "caughtUp_zero": {
+    "message": "لا شيء بانتظار الاستلام."
+  },
+  "caughtUp_one": {
+    "message": "لا شيء بانتظار الاستلام: اللعبة المجانية في مكتبتك."
+  },
+  "caughtUp_two": {
+    "message": "لا شيء بانتظار الاستلام: اللعبتان المجانيتان في مكتبتك."
+  },
+  "caughtUp_few": {
+    "message": "لا شيء بانتظار الاستلام: كل الألعاب المجانية ($1) في مكتبتك."
+  },
+  "caughtUp_many": {
+    "message": "لا شيء بانتظار الاستلام: كل الألعاب المجانية ($1) في مكتبتك."
+  },
+  "caughtUp_other": {
+    "message": "لا شيء بانتظار الاستلام: كل الألعاب المجانية ($1) في مكتبتك."
+  },
+  "secNow": {
+    "message": "مجانية الآن"
+  },
+  "secUpcoming": {
+    "message": "قريبًا"
+  },
+  "secOther": {
+    "message": "في متاجر أخرى"
+  },
+  "secDone": {
+    "message": "مكتملة"
+  },
+  "secIgnored": {
+    "message": "تم تجاهلها"
+  },
+  "alreadyOwned": {
+    "message": "لديك بالفعل"
+  },
+  "checkedInLibrary": {
+    "message": "تم التأكد من وجودها في مكتبتك"
+  },
+  "noMatches": {
+    "message": "لا توجد نتائج"
+  },
+  "nothingClaimed": {
+    "message": "لم تُستلم أي لعبة بعد"
+  },
+  "nothingClaimedText": {
+    "message": "تظهر الألعاب هنا بعد إضافتها إلى مكتباتك."
+  },
+  "waitBeforeClaim": {
+    "message": "الانتظار $1 ث قبل الاستلام التالي من $2…"
+  },
+  "working": {
+    "message": "جارٍ العمل…"
+  },
+  "lastCheck": {
+    "message": "آخر تحقق: $1"
+  },
+  "notCheckedYet": {
+    "message": "لم يُجرَ أي تحقق بعد"
+  },
+  "nextCheck": {
+    "message": "التالي: $1"
+  },
+  "nextAtStart": {
+    "message": "التالي: عند بدء تشغيل المتصفح"
+  },
+  "checksOff": {
+    "message": "التحقق التلقائي متوقف"
+  },
+  "optSales": {
+    "message": "استلام الألعاب المخفّضة 100% أيضًا"
+  },
+  "optSalesHint": {
+    "message": "ألعاب مدفوعة جعلها الناشر مجانية لفترة"
+  },
+  "optAndroid": {
+    "message": "لعبة Android الأسبوعية"
+  },
+  "optAndroidHint": {
+    "message": "تُضاف إلى حسابك على Epic لمتجر الأجهزة المحمولة"
+  },
+  "optIos": {
+    "message": "لعبة iOS الأسبوعية"
+  },
+  "optIosHint": {
+    "message": "في الاتحاد الأوروبي فقط"
+  },
+  "optPace": {
+    "message": "التوقف من 30 إلى 90 ثانية بين عمليات الاستلام من Epic"
+  },
+  "optPaceHint": {
+    "message": "عدد أقل من عمليات التحقق الأمني"
+  },
+  "atLeastPositive": {
+    "message": "$1% إيجابية على الأقل"
+  },
+  "off": {
+    "message": "متوقف"
+  },
+  "optMinPositive": {
+    "message": "الحد الأدنى للمراجعات الإيجابية"
+  },
+  "optMinReviews": {
+    "message": "الحد الأدنى لعدد المراجعات"
+  },
+  "optSkipMature": {
+    "message": "تخطي الألعاب التي تتضمن عُريًا أو محتوى جنسيًا"
+  },
+  "optSkipAi": {
+    "message": "تخطي الألعاب التي تستخدم الذكاء الاصطناعي التوليدي"
+  },
+  "optSkipAiHint": {
+    "message": "بناءً على ما يفصح عنه المطوّر"
+  },
+  "optDlc": {
+    "message": "تضمين محتوى DLC والموسيقى التصويرية"
+  },
+  "optGogMail": {
+    "message": "إيقاف رسائل GOG التسويقية بعد الاستلام"
+  },
+  "optGogMailHint": {
+    "message": "استلام لعبة من عرض مجاني يؤدي إلى اشتراكك فيها"
+  },
+  "optFabEula": {
+    "message": "قبول اتفاقية ترخيص Fab نيابةً عني"
+  },
+  "optFabEulaHint": {
+    "message": "يطلب Fab ذلك مرة واحدة لكل حساب. عند التفعيل، تحدد الإضافة المربع وتقبل الاتفاقية؛ وعند الإيقاف، تنتظر قيامك بذلك بنفسك."
+  },
+  "primeGoTo": {
+    "message": "استلام العروض المخصصة لـ:"
+  },
+  "primeInPlace": {
+    "message": "تُستلم مباشرةً"
+  },
+  "primeEpicLink": {
+    "message": "يلزم ربط حسابك على Epic في Amazon"
+  },
+  "primeCode": {
+    "message": "تمنحك رمزًا للاسترداد"
+  },
+  "optRedeemGog": {
+    "message": "استرداد رموز GOG تلقائيًا"
+  },
+  "optRedeemGogHint": {
+    "message": "يتطلب تفعيل متجر GOG"
+  },
+  "stateNoAccess": {
+    "message": "يلزم إذن الوصول إلى الموقع"
+  },
+  "stateLoggedOut": {
+    "message": "لم يتم تسجيل الدخول"
+  },
+  "stateNoPrime": {
+    "message": "لا توجد عضوية Prime"
+  },
+  "stateErrors": {
+    "message": "حدثت أخطاء في آخر تحقق"
+  },
+  "stateOk": {
+    "message": "يعمل"
+  },
+  "openSite": {
+    "message": "فتح الموقع"
+  },
+  "every_1h": {
+    "message": "كل ساعة"
+  },
+  "every_3h": {
+    "message": "كل 3 ساعات"
+  },
+  "every_6h": {
+    "message": "كل 6 ساعات"
+  },
+  "every_12h": {
+    "message": "كل 12 ساعة"
+  },
+  "every_daily": {
+    "message": "مرة يوميًا في وقت محدد"
+  },
+  "every_startup": {
+    "message": "عند بدء تشغيل المتصفح فقط"
+  },
+  "every_manual": {
+    "message": "عند الضغط على «التحقق الآن» فقط"
+  },
+  "inTab": {
+    "message": "علامة تبويب في الخلفية"
+  },
+  "inWindow": {
+    "message": "نافذة مصغّرة"
+  },
+  "schedule": {
+    "message": "الجدولة"
+  },
+  "checkEvery": {
+    "message": "البحث عن عروض مجانية"
+  },
+  "atHour": {
+    "message": "الساعة"
+  },
+  "checkOnStart": {
+    "message": "التحقق أيضًا عند بدء تشغيل المتصفح"
+  },
+  "claimAuto": {
+    "message": "الاستلام التلقائي"
+  },
+  "claimAutoHint": {
+    "message": "مع كل تحقق، تُستلم الألعاب المجانية في حساباتك. عند الإيقاف: تُعرض الألعاب في القائمة فقط، ولكل منها زر «الاستلام الآن»"
+  },
+  "openPagesIn": {
+    "message": "فتح صفحات الاستلام في"
+  },
+  "notifications": {
+    "message": "الإشعارات"
+  },
+  "notifyClaimed": {
+    "message": "عند استلام ألعاب"
+  },
+  "notifyClaimedHint": {
+    "message": "وكذلك عند وجود رموز للاسترداد"
+  },
+  "notifyNew": {
+    "message": "عند ظهور ألعاب مجانية جديدة"
+  },
+  "notifyNewHint": {
+    "message": "مفيد عند إيقاف الاستلام التلقائي، ولقسم «متاجر أخرى»"
+  },
+  "notifyAlways": {
+    "message": "تصلك دائمًا إشعارات تسجيل الدخول والتحقق الأمني والرموز"
+  },
+  "sendTest": {
+    "message": "إرسال إشعار تجريبي"
+  },
+  "testSent": {
+    "message": "تم الإرسال. لم يظهر شيء؟ إشعارات هذا المتصفح متوقفة في نظامك (Windows: الإعدادات ← النظام ← الإعلامات؛ macOS: إعدادات النظام ← الإشعارات)، أو أن وضع عدم الإزعاج مفعّل."
+  },
+  "testRefused": {
+    "message": "رفض المتصفح ذلك: $1."
+  },
+  "testBlocked": {
+    "message": "الإشعارات محظورة"
+  },
+  "stores": {
+    "message": "المتاجر"
+  },
+  "data": {
+    "message": "البيانات"
+  },
+  "forget": {
+    "message": "محو سجل الألعاب المستلَمة والمحاولات وسجل النشاط"
+  },
+  "forgetHint": {
+    "message": "تبقى الرموز غير المستردّة محفوظة. ولا يُزال أي شيء من مكتباتك في المتاجر"
+  },
+  "reset": {
+    "message": "إعادة تعيين"
+  },
+  "forgetConfirm": {
+    "message": "هل تريد محو سجل كل الألعاب المستلَمة والمحاولات وسجل النشاط؟"
+  },
+  "version": {
+    "message": "الإصدار $1"
+  },
+  "privacyText": {
+    "message": "الخصوصية أساس التصميم: يبقى كل شيء في هذا المتصفح. لا تُرسل أي بيانات أبدًا إلى المطوّر أو إلى أي شخص آخر (لا أدوات تحليل ولا خادم). لا تملك الإضافة إذن الوصول إلى ملفات تعريف الارتباط، ولا يمكنها رؤية كلمات مرورك أو ملفات تعريف الارتباط الخاصة بتسجيل الدخول. وهي لا تتصل إلا بمواقع المتاجر (إضافةً إلى gamerpower.com لقسم «متاجر أخرى»)، ولا تشغّل نصوصًا برمجية في صفحات المتاجر إلا في علامات التبويب التي تفتحها بنفسها."
+  },
+  "diagCopied": {
+    "message": "تم النسخ إلى الحافظة لديك فقط. لا يتضمن ذلك ملفات تعريف الارتباط أو بيانات تسجيل الدخول أو تفاصيل الحسابات أو الرموز."
+  },
+  "reportCopied": {
+    "message": "تم نسخ بيانات التشخيص. يُرجى لصقها في النموذج الذي فُتح للتو، وقراءتها قبل النشر: البلاغ علني."
+  },
+  "reportRefused": {
+    "message": "تعذّر النسخ إلى الحافظة. يُرجى الضغط على «نسخ بيانات التشخيص»، ثم لصقها في النموذج الذي فُتح للتو."
+  },
+  "storeOther": {
+    "message": "متاجر أخرى"
+  },
+  "storeOtherShort": {
+    "message": "أخرى"
+  },
+  "storeFab": {
+    "message": "Fab (أصول Unreal)"
+  },
+  "noteNeedsPrime": {
+    "message": "يتطلب Amazon Prime"
+  },
+  "noteFab": {
+    "message": "تجريبي · يستخدم تسجيل دخولك إلى Epic"
+  },
+  "noteOther": {
+    "message": "للعرض والإشعار فقط · Ubisoft وitch.io وBattle.net وغيرها"
+  },
+  "needsYou": {
+    "message": "مطلوب إجراء منك في $1"
+  },
+  "attnCaptcha": {
+    "message": "يُرجى إكمال التحقق الأمني في علامة التبويب المفتوحة. يستمر الاستلام بعد ذلك."
+  },
+  "attnEpicGate": {
+    "message": "يطلب Epic التحقق من العمر أو رمز PIN للرقابة الأبوية. يُرجى إدخال المطلوب في علامة التبويب المفتوحة."
+  },
+  "attnFabEula": {
+    "message": "يطلب Fab قبول اتفاقية ترخيص المستخدم النهائي مرة واحدة. يُرجى قراءتها وتحديد المربع في علامة التبويب المفتوحة."
+  },
+  "bannerCaptcha": {
+    "message": "يُرجى إكمال التحقق الأمني في هذه الصفحة."
+  },
+  "bannerAfter": {
+    "message": "يستمر الاستلام تلقائيًا بعد ذلك. يُرجى إبقاء علامة التبويب هذه مفتوحة."
+  },
+  "titleCaptcha": {
+    "message": "تحقق أمني"
+  },
+  "titleNeedsYou": {
+    "message": "مطلوب إجراء منك"
+  },
+  "testTitle": {
+    "message": "الإشعارات تعمل"
+  },
+  "testText": {
+    "message": "هكذا يصلك من Free Game Claimer كل ما يخص الاستلام وتسجيل الدخول والتحقق الأمني."
+  },
+  "claimedGames_zero": {
+    "message": "لم تُستلم أي لعبة مجانية"
+  },
+  "claimedGames_one": {
+    "message": "تم استلام لعبة مجانية واحدة"
+  },
+  "claimedGames_two": {
+    "message": "تم استلام لعبتين مجانيتين"
+  },
+  "claimedGames_few": {
+    "message": "تم استلام $1 ألعاب مجانية"
+  },
+  "claimedGames_many": {
+    "message": "تم استلام $1 لعبة مجانية"
+  },
+  "claimedGames_other": {
+    "message": "تم استلام $1 لعبة مجانية"
+  },
+  "newGames_zero": {
+    "message": "لا توجد ألعاب مجانية جديدة"
+  },
+  "newGames_one": {
+    "message": "لعبة مجانية جديدة"
+  },
+  "newGames_two": {
+    "message": "لعبتان مجانيتان جديدتان"
+  },
+  "newGames_few": {
+    "message": "$1 ألعاب مجانية جديدة"
+  },
+  "newGames_many": {
+    "message": "$1 لعبة مجانية جديدة"
+  },
+  "newGames_other": {
+    "message": "$1 لعبة مجانية جديدة"
+  },
+  "waitingText": {
+    "message": "يمكنك فتح Free Game Claimer لاستلامها، أو لتفعيل الاستلام التلقائي من الآن فصاعدًا."
+  },
+  "logInTo": {
+    "message": "يلزم تسجيل الدخول إلى $1"
+  },
+  "logInText": {
+    "message": "يستخدم Free Game Claimer تسجيل دخولك الحالي إلى $1. يمكنك تسجيل الدخول بالضغط هنا."
+  },
+  "codeReady": {
+    "message": "رمز جاهز للاسترداد"
+  },
+  "codeReadyText": {
+    "message": "رمز $1 جاهز للاسترداد على $2. ستجده في النافذة المنبثقة."
+  },
+  "linkNeeded": {
+    "message": "يلزم ربط الحساب"
+  },
+  "checkingStores": {
+    "message": "جارٍ التحقق من المتاجر…"
+  },
+  "checkingStore": {
+    "message": "جارٍ التحقق من $1…"
+  },
+  "claimingGame": {
+    "message": "جارٍ استلام $1…"
+  },
+  "checkingLibrary": {
+    "message": "جارٍ التأكد من وجود $1 في مكتبتك…"
+  },
+  "redeemingCode": {
+    "message": "جارٍ استرداد رمز GOG للعبة $1…"
+  },
+  "noteSale": {
+    "message": "تخفيض 100%"
+  },
+  "noteAsset": {
+    "message": "أصل مجاني لفترة محدودة"
+  },
+  "noteMobile": {
+    "message": "لعبة للأجهزة المحمولة · $1"
+  },
+  "noteNeedsBase": {
+    "message": "تلزمك اللعبة الأساسية أولًا (هذا محتوى إضافي)"
+  },
+  "noteNotFreeTotal": {
+    "message": "ليست مجانية لك (الإجمالي $1)"
+  },
+  "noteAsksPayment": {
+    "message": "تطلب صفحة إتمام الشراء الدفع"
+  },
+  "noteNoLongerFree": {
+    "message": "لم تعد مجانية"
+  },
+  "noteRegion": {
+    "message": "غير متاحة في منطقتك"
+  },
+  "noteCheckoutUnfinished": {
+    "message": "لم تكتمل عملية الشراء"
+  },
+  "noteAgeCheck": {
+    "message": "لم يكتمل التحقق من العمر"
+  },
+  "noteCheckNotDone": {
+    "message": "لم يكتمل التحقق الأمني في الوقت المحدد"
+  },
+  "noteTimedOut": {
+    "message": "انتهت المهلة"
+  },
+  "noteNotInLibrary": {
+    "message": "أبلغ المتجر عن نجاح العملية، لكن اللعبة ليست في مكتبتك. ستُعاد المحاولة."
+  },
+  "noteEnded": {
+    "message": "يبدو أن هذا العرض قد انتهى"
+  },
+  "noteLinkAccount": {
+    "message": "يطلب Amazon ربط حسابك في المتجر. يُرجى إكمال ذلك في علامة التبويب المفتوحة."
+  },
+  "noteEulaNotAccepted": {
+    "message": "لم تُقبل اتفاقية ترخيص Fab"
+  },
+  "noteNotConfirmed": {
+    "message": "لم يؤكد المتجر الاستلام"
+  },
+  "noteStoreBusy": {
+    "message": "يحدّ المتجر من عدد الطلبات. ستُعاد المحاولة لاحقًا."
+  },
+  "noteCodeSaved": {
+    "message": "تم حفظ الرمز"
+  },
+  "noteCodeOnPage": {
+    "message": "تم الاستلام. يمكنك رؤية الرمز في صفحة العرض."
   }
 }

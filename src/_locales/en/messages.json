@@ -6,5 +6,814 @@
   "extDescription": {
     "message": "Finds free game giveaways and claims them into your own store accounts, using the logins already in your browser.",
     "description": "The short description in the stores. At most 132 characters, and it names no store."
+  },
+  "langTag": {
+    "message": "en",
+    "description": "This file's language code, exactly as the folder but with a hyphen (pt-BR, zh-CN)"
+  },
+  "checkNow": {
+    "message": "Check now",
+    "description": "Button. Other texts quote it: use the same words there"
+  },
+  "tabGames": {
+    "message": "Free Games",
+    "description": "Tab"
+  },
+  "tabClaimed": {
+    "message": "Claimed",
+    "description": "Tab"
+  },
+  "tabSettings": {
+    "message": "Settings",
+    "description": "Tab. Other texts quote it"
+  },
+  "searchClaimed": {
+    "message": "Search claimed games"
+  },
+  "exportCsv": {
+    "message": "Export CSV"
+  },
+  "exportCsvTitle": {
+    "message": "Download the list as a CSV file"
+  },
+  "activityLog": {
+    "message": "Activity log"
+  },
+  "copyDiagnostics": {
+    "message": "Copy diagnostics",
+    "description": "Button. Another text quotes it"
+  },
+  "copyDiagnosticsTitle": {
+    "message": "Copy the version, settings and recent log, to paste into a bug report"
+  },
+  "reportProblem": {
+    "message": "Report a problem"
+  },
+  "reportProblemTitle": {
+    "message": "Copy the diagnostics and open a problem report on GitHub, for you to paste them in"
+  },
+  "gamesClaimed_one": {
+    "message": "$1 game claimed"
+  },
+  "gamesClaimed_other": {
+    "message": "$1 games claimed"
+  },
+  "running": {
+    "message": "Running…",
+    "description": "Button while a check runs"
+  },
+  "checkNowTitleClaim": {
+    "message": "Check all stores now and claim what's free"
+  },
+  "checkNowTitleList": {
+    "message": "Check all stores now (games are only listed)"
+  },
+  "justNow": {
+    "message": "just now",
+    "description": "Follows \"Last check\""
+  },
+  "accessNeeded_one": {
+    "message": "$2 needs access to its website.",
+    "description": "$1 is the number of stores (don't show it), $2 their names"
+  },
+  "accessNeeded_other": {
+    "message": "$2 need access to their websites.",
+    "description": "$1 is the number of stores (don't show it), $2 their names"
+  },
+  "allow": {
+    "message": "Allow",
+    "description": "Button: give access to a website"
+  },
+  "allowAll": {
+    "message": "Allow all",
+    "description": "Button. Another text quotes it"
+  },
+  "allowTitle": {
+    "message": "One browser prompt for all of them"
+  },
+  "gamesWaiting_one": {
+    "message": "$1 free game is waiting."
+  },
+  "gamesWaiting_other": {
+    "message": "$1 free games are waiting."
+  },
+  "autoTitle": {
+    "message": "Claim free games automatically?"
+  },
+  "autoText": {
+    "message": "With this on, every check claims free games into your own accounts, one at a time. A checkout that asks for money is never confirmed."
+  },
+  "autoOn": {
+    "message": "Turn on and claim now"
+  },
+  "autoOnNote": {
+    "message": "Automatic claiming is on. You can turn it off in Settings."
+  },
+  "notNow": {
+    "message": "Not now"
+  },
+  "autoLaterTitle": {
+    "message": "Ask again in a few days"
+  },
+  "autoLaterNote": {
+    "message": "OK, I'll ask again in a few days. Claim single games with their \"Claim now\" button."
+  },
+  "dontAsk": {
+    "message": "Don't ask again"
+  },
+  "autoNeverNote": {
+    "message": "OK, I won't ask again. \"Claim automatically\" is in Settings → Schedule."
+  },
+  "rateTitle": {
+    "message": "Rate Free Game Claimer?"
+  },
+  "rateText": {
+    "message": "An honest review helps other people decide whether to use it. This opens the browser store's review page in a new tab."
+  },
+  "rateYes": {
+    "message": "Rate it"
+  },
+  "rateYesNote": {
+    "message": "The review page is open in a new tab."
+  },
+  "rateLastTitle": {
+    "message": "You won't be asked again"
+  },
+  "rateLaterTitle": {
+    "message": "Ask once more in 60 days"
+  },
+  "rateLaterNote": {
+    "message": "OK, I'll ask once more in 60 days."
+  },
+  "rateNeverNote": {
+    "message": "OK, I won't ask again."
+  },
+  "stInLibrary": {
+    "message": "In library",
+    "description": "Short label on a game"
+  },
+  "stClaimed": {
+    "message": "Claimed",
+    "description": "Short label on a game"
+  },
+  "stSkipped": {
+    "message": "Skipped",
+    "description": "Short label on a game"
+  },
+  "stClaimOnStore": {
+    "message": "Claim on the store",
+    "description": "Short label: you have to claim it on the store's own site"
+  },
+  "stIgnored": {
+    "message": "Ignored",
+    "description": "Short label on a game"
+  },
+  "stNotAvailable": {
+    "message": "Not available",
+    "description": "Short label on a game"
+  },
+  "stNotFree": {
+    "message": "Not free for you",
+    "description": "Short label on a game"
+  },
+  "stLinkAccount": {
+    "message": "Link account",
+    "description": "Short label: two store accounts must be linked"
+  },
+  "stNotSelected": {
+    "message": "Not selected",
+    "description": "Short label on a game"
+  },
+  "stFailed": {
+    "message": "Failed",
+    "description": "Short label on a game"
+  },
+  "stClaiming": {
+    "message": "Claiming…",
+    "description": "Short label on a game"
+  },
+  "stLoginNeeded": {
+    "message": "Log in needed",
+    "description": "Short label on a game"
+  },
+  "stNotClaimed": {
+    "message": "Not claimed",
+    "description": "Short label on a game"
+  },
+  "stRetrying": {
+    "message": "Retrying ($1/$2)",
+    "description": "Short label: attempt $1 of $2"
+  },
+  "stWaiting": {
+    "message": "Waiting",
+    "description": "Short label: this game's turn hasn't come yet"
+  },
+  "freeFrom": {
+    "message": "Free from $1",
+    "description": "$1 is a date"
+  },
+  "freeRange": {
+    "message": "Free $1 – $2",
+    "description": "Two dates"
+  },
+  "freeUntil": {
+    "message": "Free until $1",
+    "description": "$1 is a date"
+  },
+  "freeToKeep": {
+    "message": "Free to keep"
+  },
+  "percentPositive": {
+    "message": "$1% positive",
+    "description": "Share of good user reviews"
+  },
+  "welcome": {
+    "message": "Welcome!"
+  },
+  "welcomeText": {
+    "message": "Log in to your stores in this browser, then switch them on in Settings and click \"Allow all\" once. The first check runs 10 minutes after install, or click \"Check now\". Games are listed first, and you choose whether to claim them automatically."
+  },
+  "gotIt": {
+    "message": "Got it"
+  },
+  "updatedTo": {
+    "message": "Updated to $1.",
+    "description": "$1 is a version number"
+  },
+  "whatsNew": {
+    "message": "What's new"
+  },
+  "dismiss": {
+    "message": "Dismiss"
+  },
+  "dismissWhatsNew": {
+    "message": "Dismiss the What's new note"
+  },
+  "notLoggedInTo": {
+    "message": "You're not logged in to $1.",
+    "description": "$1 is a store"
+  },
+  "logIn": {
+    "message": "Log in",
+    "description": "Button"
+  },
+  "loggedInContinue": {
+    "message": "I've logged in, continue",
+    "description": "Button"
+  },
+  "loggedInTitle": {
+    "message": "Check $1 again now (or right after the current check)",
+    "description": "$1 is a store"
+  },
+  "queued": {
+    "message": "Queued for the end of this check"
+  },
+  "checking": {
+    "message": "Checking…"
+  },
+  "couldNotStart": {
+    "message": "Could not start"
+  },
+  "noPrimeText": {
+    "message": "Your Amazon account has no Prime membership, so Prime Gaming offers can't be claimed."
+  },
+  "all": {
+    "message": "All",
+    "description": "Filter button: all stores"
+  },
+  "codesTitle": {
+    "message": "Codes to redeem ($1)",
+    "description": "$1 is how many"
+  },
+  "redeemOn": {
+    "message": "Redeem on $1",
+    "description": "$1 is a store"
+  },
+  "theStore": {
+    "message": "the store",
+    "description": "Fills $1 of \"Redeem on $1\""
+  },
+  "copy": {
+    "message": "Copy",
+    "description": "Button"
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "redeem": {
+    "message": "Redeem",
+    "description": "Button"
+  },
+  "open": {
+    "message": "Open",
+    "description": "Button: opens a page"
+  },
+  "done": {
+    "message": "Done",
+    "description": "Button: the code was used"
+  },
+  "markRedeemed": {
+    "message": "Mark as redeemed"
+  },
+  "noImage": {
+    "message": "No image"
+  },
+  "new": {
+    "message": "New",
+    "description": "Tag on a newly listed game"
+  },
+  "retry": {
+    "message": "Retry",
+    "description": "Button"
+  },
+  "tryAnyway": {
+    "message": "Try anyway",
+    "description": "Button"
+  },
+  "claimNow": {
+    "message": "Claim now",
+    "description": "Button. Another text quotes it"
+  },
+  "ignore": {
+    "message": "Ignore",
+    "description": "Button"
+  },
+  "unignore": {
+    "message": "Unignore",
+    "description": "Button"
+  },
+  "ignoreTitle": {
+    "message": "Never claim this game"
+  },
+  "unignoreTitle": {
+    "message": "Claim this game again"
+  },
+  "noChecksYet": {
+    "message": "No checks yet"
+  },
+  "noChecksYetText": {
+    "message": "Click \"Check now\" to look for free games."
+  },
+  "noGiveaways": {
+    "message": "No giveaways right now"
+  },
+  "noGiveawaysText": {
+    "message": "Free games show up here when a store runs a giveaway."
+  },
+  "caughtUp_one": {
+    "message": "All caught up: the free game is in your library."
+  },
+  "caughtUp_other": {
+    "message": "All caught up: all $1 free games are in your library."
+  },
+  "secNow": {
+    "message": "Free now",
+    "description": "Heading above games"
+  },
+  "secUpcoming": {
+    "message": "Upcoming",
+    "description": "Heading above games"
+  },
+  "secOther": {
+    "message": "On other stores",
+    "description": "Heading above games"
+  },
+  "secDone": {
+    "message": "Done",
+    "description": "Heading above games already claimed"
+  },
+  "secIgnored": {
+    "message": "Ignored",
+    "description": "Heading above games"
+  },
+  "alreadyOwned": {
+    "message": "Already owned",
+    "description": "Short label on a game"
+  },
+  "checkedInLibrary": {
+    "message": "Checked in your library",
+    "description": "After a claim, the game was found in the library"
+  },
+  "noMatches": {
+    "message": "No matches"
+  },
+  "nothingClaimed": {
+    "message": "Nothing claimed yet"
+  },
+  "nothingClaimedText": {
+    "message": "Games appear here once they are added to your libraries."
+  },
+  "waitBeforeClaim": {
+    "message": "Waiting $1 s before the next $2 claim…",
+    "description": "$1 is seconds, $2 a store"
+  },
+  "working": {
+    "message": "Working…"
+  },
+  "lastCheck": {
+    "message": "Last check $1",
+    "description": "$1 is like \"5 min. ago\" or \"just now\""
+  },
+  "notCheckedYet": {
+    "message": "Not checked yet"
+  },
+  "nextCheck": {
+    "message": "next $1",
+    "description": "$1 is a time, or like \"in 20 min.\""
+  },
+  "nextAtStart": {
+    "message": "next at browser start"
+  },
+  "checksOff": {
+    "message": "automatic checks off"
+  },
+  "optSales": {
+    "message": "Also claim 100%-off sales"
+  },
+  "optSalesHint": {
+    "message": "Paid games a publisher made free for a while"
+  },
+  "optAndroid": {
+    "message": "Weekly Android game"
+  },
+  "optAndroidHint": {
+    "message": "Added to your Epic account for the mobile store"
+  },
+  "optIos": {
+    "message": "Weekly iOS game"
+  },
+  "optIosHint": {
+    "message": "EU only"
+  },
+  "optPace": {
+    "message": "Pause 30–90 s between Epic claims"
+  },
+  "optPaceHint": {
+    "message": "Fewer security checks"
+  },
+  "atLeastPositive": {
+    "message": "At least $1% positive"
+  },
+  "off": {
+    "message": "Off",
+    "description": "No minimum is set"
+  },
+  "optMinPositive": {
+    "message": "Minimum positive reviews"
+  },
+  "optMinReviews": {
+    "message": "Minimum number of reviews"
+  },
+  "optSkipMature": {
+    "message": "Skip games with nudity or sexual content"
+  },
+  "optSkipAi": {
+    "message": "Skip games that use generative AI"
+  },
+  "optSkipAiHint": {
+    "message": "Based on the developer's disclosure"
+  },
+  "optDlc": {
+    "message": "Include DLC & soundtracks"
+  },
+  "optGogMail": {
+    "message": "Turn off GOG marketing emails after a claim"
+  },
+  "optGogMailHint": {
+    "message": "Claiming a giveaway subscribes you to them"
+  },
+  "optFabEula": {
+    "message": "Accept Fab's licence agreement for me"
+  },
+  "optFabEulaHint": {
+    "message": "Fab asks once per account. When on, the extension ticks the box and accepts it; when off, it waits for you to do it."
+  },
+  "primeGoTo": {
+    "message": "Claim offers that go to:",
+    "description": "A list of stores follows"
+  },
+  "primeInPlace": {
+    "message": "Claimed in place",
+    "description": "No code or other store is needed"
+  },
+  "primeEpicLink": {
+    "message": "Needs your Epic account linked on Amazon"
+  },
+  "primeCode": {
+    "message": "Gives a code to redeem"
+  },
+  "optRedeemGog": {
+    "message": "Redeem GOG codes automatically"
+  },
+  "optRedeemGogHint": {
+    "message": "Needs the GOG store switched on"
+  },
+  "stateNoAccess": {
+    "message": "Needs site access"
+  },
+  "stateLoggedOut": {
+    "message": "Not logged in"
+  },
+  "stateNoPrime": {
+    "message": "No Prime membership"
+  },
+  "stateErrors": {
+    "message": "Last check had errors"
+  },
+  "stateOk": {
+    "message": "Working",
+    "description": "The store works as it should"
+  },
+  "openSite": {
+    "message": "Open site"
+  },
+  "every_1h": {
+    "message": "Every hour"
+  },
+  "every_3h": {
+    "message": "Every 3 hours"
+  },
+  "every_6h": {
+    "message": "Every 6 hours"
+  },
+  "every_12h": {
+    "message": "Every 12 hours"
+  },
+  "every_daily": {
+    "message": "Once a day at…"
+  },
+  "every_startup": {
+    "message": "Only when the browser starts"
+  },
+  "every_manual": {
+    "message": "Only when I click \"Check now\""
+  },
+  "inTab": {
+    "message": "a background tab",
+    "description": "Follows \"Open claim pages in\""
+  },
+  "inWindow": {
+    "message": "a minimized window",
+    "description": "Follows \"Open claim pages in\""
+  },
+  "schedule": {
+    "message": "Schedule",
+    "description": "Heading. Another text quotes it"
+  },
+  "checkEvery": {
+    "message": "Check for giveaways",
+    "description": "Followed by a menu such as \"Every 6 hours\""
+  },
+  "atHour": {
+    "message": "At",
+    "description": "Followed by a time menu"
+  },
+  "checkOnStart": {
+    "message": "Also check when the browser starts"
+  },
+  "claimAuto": {
+    "message": "Claim automatically",
+    "description": "Setting. Another text quotes it"
+  },
+  "claimAutoHint": {
+    "message": "Each check claims free games into your accounts. Off: games are only listed, and each has a \"Claim now\" button"
+  },
+  "openPagesIn": {
+    "message": "Open claim pages in",
+    "description": "Followed by a menu: a background tab, a minimized window"
+  },
+  "notifications": {
+    "message": "Notifications"
+  },
+  "notifyClaimed": {
+    "message": "When games are claimed"
+  },
+  "notifyClaimedHint": {
+    "message": "Also for codes to redeem"
+  },
+  "notifyNew": {
+    "message": "When new free games appear"
+  },
+  "notifyNewHint": {
+    "message": "Handy when claiming automatically is off, and for Other stores"
+  },
+  "notifyAlways": {
+    "message": "Logins, security checks and codes are always notified"
+  },
+  "sendTest": {
+    "message": "Send a test"
+  },
+  "testSent": {
+    "message": "Sent. Nothing appeared? Your system has notifications from this browser turned off (Windows: Settings → System → Notifications; macOS: System Settings → Notifications), or Do Not Disturb is on.",
+    "description": "Use the names Windows and macOS use in your language"
+  },
+  "testRefused": {
+    "message": "The browser refused: $1.",
+    "description": "$1 is the reason"
+  },
+  "testBlocked": {
+    "message": "notifications are blocked",
+    "description": "Fills $1 of \"The browser refused: $1.\""
+  },
+  "stores": {
+    "message": "Stores"
+  },
+  "data": {
+    "message": "Data"
+  },
+  "forget": {
+    "message": "Forget claimed games, retries and the activity log"
+  },
+  "forgetHint": {
+    "message": "Codes to redeem are kept. Nothing is removed from your store libraries"
+  },
+  "reset": {
+    "message": "Reset"
+  },
+  "forgetConfirm": {
+    "message": "Forget all claimed games, retries and the activity log?"
+  },
+  "version": {
+    "message": "Version $1"
+  },
+  "privacyText": {
+    "message": "Private by design: everything stays in this browser. No data is ever sent to the developer or anyone else (no analytics, no server). It has no cookie permission and cannot see your passwords or login cookies. It talks only to the store websites (plus gamerpower.com for \"Other stores\"), and scripts store pages only in tabs it opens itself."
+  },
+  "diagCopied": {
+    "message": "Copied to your clipboard only. No cookies, logins, account details or codes are included."
+  },
+  "reportCopied": {
+    "message": "Diagnostics copied. Paste them into the form that just opened, and read them before posting: the issue is public."
+  },
+  "reportRefused": {
+    "message": "The clipboard was refused. Click \"Copy diagnostics\", then paste into the form that just opened."
+  },
+  "storeOther": {
+    "message": "Other stores",
+    "description": "Name of the list of stores without automatic claiming. Other texts quote it"
+  },
+  "storeOtherShort": {
+    "message": "Other",
+    "description": "Short for \"Other stores\""
+  },
+  "storeFab": {
+    "message": "Fab (Unreal assets)"
+  },
+  "noteNeedsPrime": {
+    "message": "Needs Amazon Prime"
+  },
+  "noteFab": {
+    "message": "Experimental · uses your Epic login"
+  },
+  "noteOther": {
+    "message": "Ubisoft, itch.io, Battle.net… · list & notify only"
+  },
+  "needsYou": {
+    "message": "$1 needs you",
+    "description": "Notification title. $1 is a store that needs the user to do something"
+  },
+  "attnCaptcha": {
+    "message": "Please complete the security check in the opened tab. The claim continues after that."
+  },
+  "attnEpicGate": {
+    "message": "Epic asks for an age check or a parental PIN. Please answer it in the opened tab."
+  },
+  "attnFabEula": {
+    "message": "Fab asks you to accept its End User License Agreement once. Please read it and tick the box in the opened tab."
+  },
+  "bannerCaptcha": {
+    "message": "please complete the security check on this page.",
+    "description": "Follows \"Free Game Claimer: \""
+  },
+  "bannerAfter": {
+    "message": "The claim carries on by itself after that. Keep this tab open."
+  },
+  "titleCaptcha": {
+    "message": "Security check",
+    "description": "In the tab's title"
+  },
+  "titleNeedsYou": {
+    "message": "Needs you",
+    "description": "In the tab's title"
+  },
+  "testTitle": {
+    "message": "Notifications work"
+  },
+  "testText": {
+    "message": "This is how Free Game Claimer tells you about claims, logins and security checks."
+  },
+  "claimedGames_one": {
+    "message": "Claimed $1 free game"
+  },
+  "claimedGames_other": {
+    "message": "Claimed $1 free games"
+  },
+  "newGames_one": {
+    "message": "$1 new free game"
+  },
+  "newGames_other": {
+    "message": "$1 new free games"
+  },
+  "waitingText": {
+    "message": "Open Free Game Claimer to claim, or to let it claim automatically from now on."
+  },
+  "logInTo": {
+    "message": "Log in to $1",
+    "description": "Notification title. $1 is a store"
+  },
+  "logInText": {
+    "message": "Free Game Claimer uses your existing $1 login. Click to sign in.",
+    "description": "$1 is a store"
+  },
+  "codeReady": {
+    "message": "Code ready to redeem"
+  },
+  "codeReadyText": {
+    "message": "$1: redeem it on $2. The code is in the popup.",
+    "description": "$1 is a game, $2 a store"
+  },
+  "linkNeeded": {
+    "message": "Account linking needed"
+  },
+  "checkingStores": {
+    "message": "Checking stores…"
+  },
+  "checkingStore": {
+    "message": "Checking $1…",
+    "description": "$1 is a store"
+  },
+  "claimingGame": {
+    "message": "Claiming $1…",
+    "description": "$1 is a game"
+  },
+  "checkingLibrary": {
+    "message": "Checking $1 is in your library…",
+    "description": "$1 is a game"
+  },
+  "redeemingCode": {
+    "message": "Redeeming the GOG code for $1…",
+    "description": "$1 is a game"
+  },
+  "noteSale": {
+    "message": "100% off sale"
+  },
+  "noteAsset": {
+    "message": "Limited-time free asset"
+  },
+  "noteMobile": {
+    "message": "Mobile game · $1",
+    "description": "$1 is Android or iOS"
+  },
+  "noteNeedsBase": {
+    "message": "You need the base game first (this is an add-on)"
+  },
+  "noteNotFreeTotal": {
+    "message": "Not free for you (total $1)",
+    "description": "$1 is a price"
+  },
+  "noteAsksPayment": {
+    "message": "The checkout asks for payment"
+  },
+  "noteNoLongerFree": {
+    "message": "No longer free"
+  },
+  "noteRegion": {
+    "message": "Not available in your region"
+  },
+  "noteCheckoutUnfinished": {
+    "message": "The checkout did not finish"
+  },
+  "noteAgeCheck": {
+    "message": "The age check was not completed"
+  },
+  "noteCheckNotDone": {
+    "message": "The security check was not completed in time"
+  },
+  "noteTimedOut": {
+    "message": "Timed out"
+  },
+  "noteNotInLibrary": {
+    "message": "The store reported success, but the game isn't in your library. It will be tried again."
+  },
+  "noteEnded": {
+    "message": "This offer seems to have ended"
+  },
+  "noteLinkAccount": {
+    "message": "Amazon asks you to link your store account. Finish it in the opened tab."
+  },
+  "noteEulaNotAccepted": {
+    "message": "Fab's licence agreement was not accepted"
+  },
+  "noteNotConfirmed": {
+    "message": "The store did not confirm the claim"
+  },
+  "noteStoreBusy": {
+    "message": "The store is limiting requests. It will be tried again later."
+  },
+  "noteCodeSaved": {
+    "message": "Code saved"
+  },
+  "noteCodeOnPage": {
+    "message": "Claimed. Open the offer page to see the code."
   }
 }
