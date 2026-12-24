@@ -17,7 +17,9 @@ One 100%-off game ($1.00, now $0.00) was claimed by hand, step by step, with the
 5. The game is listed on `https://itch.io/my-purchases` (`.game_cell`).
 6. Signed out, `/my-purchases` goes to `/login`, which can show a Cloudflare check.
 
-Still open: other languages, and the browsers' wording for `*.itch.io`.
+The extension's own claim was then confirmed live with 2.1.0-rc.1 ("Checked in your library"). Chrome's prompt says: "Read and change your data on all itch.io sites and itch.io".
+
+Still open: other languages, and Firefox's wording for `*.itch.io`.
 
 ## Is there anything to claim?
 
@@ -95,7 +97,7 @@ Every creator has their own subdomain, so claiming can't be done with one fixed 
 | C. Ask per creator | `https://<creator>.itch.io/*` each time | A prompt and a click for every new creator, so not automatic |
 
 - `itch.io/game/purchase/<id>` was **seen** redirecting to the creator's subdomain, so option A can't claim.
-- As an optional permission, B doesn't change the install prompt. The prompt when switching the store on would cover all itch.io sites. [Chromium's code](https://chromium.googlesource.com/chromium/src/+/HEAD/extensions/common/permissions/permission_message_util.cc) turns such a pattern into `*.itch.io`; the exact wording must be checked in Chrome and Firefox.
+- As an optional permission, B doesn't change the install prompt. The prompt when switching the store on would cover all itch.io sites. [Chromium's code](https://chromium.googlesource.com/chromium/src/+/HEAD/extensions/common/permissions/permission_message_util.cc) turns such a pattern into `*.itch.io`; the wording is noted at the top.
 - The CSP `connect-src` only needs `https://itch.io`: all background requests stay there. The build currently copies every store origin into it, so it would need an exception.
 - `isStoreUrl` compares exact host names. It would need a rule for one-label subdomains of `itch.io`, for claim tabs only and not for background requests.
 - Images come from `img.itch.zone`. PRIVACY.md would need a new row.

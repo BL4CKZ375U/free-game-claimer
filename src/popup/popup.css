@@ -94,6 +94,7 @@ main { flex: 1; overflow-y: auto; }
 .banner span { flex: 1; }
 .banner.info { background: #12202e; border-color: #1f3a55; color: #cfe5ff; }
 .banner.info button { background: var(--info); color: #04182b; }
+.banner.info .ghosty { background: transparent; color: inherit; }
 .banner button {
   background: var(--warn);
   color: #2a1a00;
@@ -140,7 +141,7 @@ main { flex: 1; overflow-y: auto; }
   display: block;
 }
 .thumb.empty { display: grid; place-items: center; color: var(--muted); font-size: 11px; }
-.info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.game .info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .title { font-weight: 650; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .meta { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .desc {
