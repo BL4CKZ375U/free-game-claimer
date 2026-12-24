@@ -20,7 +20,7 @@ Yes, always during a big sale.
 
 - **Seen:** a creator sets the sale's rate to 100% to make a game temporarily free ([docs](https://itch.io/docs/creators/sales)).
 - **Reported:** itch.io's admin says the creator chooses between *claimable* (added to your library, with future updates) and *download only*. Claiming never gives Steam keys. ([forum, about 6 years old](https://itch.io/post/1270288))
-- **Seen:** the main button said **Download or claim** on all 7 games checked that were in a 100% sale. [An always-free game](https://shattered-pixel.itch.io/shattered-pixel-dungeon) that was also in a sale said **Download Now**.
+- **Seen:** the main button said **Download or claim** on all 8 games checked that were in a 100% sale (6 paid, 2 always free). [An always-free game](https://shattered-pixel.itch.io/shattered-pixel-dungeon) that was also in a sale said **Download Now**.
 - **Reported:** the [ItchClaim](https://github.com/Smart123s/ItchClaim) project treats any other text than "Download or claim" as not claimable. No download-only 100% sale turned up here to compare.
 
 ## Where the list comes from
