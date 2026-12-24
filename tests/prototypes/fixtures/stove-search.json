@@ -1,0 +1,490 @@
+{
+  "code": 0,
+  "message": "OK",
+  "value": {
+    "total_pages": 1,
+    "total_elements": 14,
+    "size": 48,
+    "page": 1,
+    "first": true,
+    "last": true,
+    "contents": [
+      {
+        "product_no": 900001,
+        "shop_item_id": 900002,
+        "product_type": "GAME",
+        "product_detail_type": "BASIC",
+        "demo": false,
+        "paid": true,
+        "platform_types": [
+          "PC"
+        ],
+        "release_status": "RELEASE",
+        "sale_status": "START",
+        "restrict_status": "NONE",
+        "disable_status": {
+          "status": "NORMAL",
+          "reason": "NONE"
+        },
+        "product_name": "Sample  Quest",
+        "short_piece": "Made-up text for the test.",
+        "title_image_square": "https://images.example/900001-square.png",
+        "title_image_rectangle": "https://images.example/900001.png",
+        "owner": false,
+        "amount": {
+          "currency": "USD",
+          "discount_rate": 100,
+          "original_price": 9.99,
+          "sales_price": 0,
+          "discount_period": {
+            "start": 1893456000000,
+            "end": 1895097600000
+          },
+          "discount_sales_limit_count": 0
+        }
+      },
+      {
+        "product_no": 900002,
+        "shop_item_id": 900003,
+        "product_type": "GAME",
+        "product_detail_type": "BASIC",
+        "demo": false,
+        "paid": true,
+        "platform_types": [
+          "PC"
+        ],
+        "release_status": "RELEASE",
+        "sale_status": "START",
+        "restrict_status": "NONE",
+        "disable_status": {
+          "status": "NORMAL",
+          "reason": "NONE"
+        },
+        "product_name": "Capped Giveaway",
+        "short_piece": "Made-up text for the test.",
+        "title_image_square": "https://images.example/900002-square.png",
+        "title_image_rectangle": null,
+        "owner": false,
+        "amount": {
+          "currency": "USD",
+          "discount_rate": 100,
+          "original_price": 9.99,
+          "sales_price": 0,
+          "discount_period": {
+            "start": 1893456000000,
+            "end": 1895097600000
+          },
+          "discount_sales_limit_count": 5000
+        }
+      },
+      {
+        "product_no": 900003,
+        "shop_item_id": 900004,
+        "product_type": "GAME",
+        "product_detail_type": "BASIC",
+        "demo": false,
+        "paid": true,
+        "platform_types": [
+          "PC"
+        ],
+        "release_status": "RELEASE",
+        "sale_status": "START",
+        "restrict_status": "NONE",
+        "disable_status": {
+          "status": "NORMAL",
+          "reason": "NONE"
+        },
+        "product_name": "Free For Good",
+        "short_piece": "Made-up text for the test.",
+        "title_image_square": "https://images.example/900003-square.png",
+        "title_image_rectangle": "https://images.example/900003.png",
+        "owner": false,
+        "amount": {
+          "currency": "USD",
+          "discount_rate": 100,
+          "original_price": 9.99,
+          "sales_price": 0,
+          "discount_period": {
+            "start": 1704067200000,
+            "end": 32503647540000
+          },
+          "discount_sales_limit_count": 0
+        }
+      },
+      {
+        "product_no": 900004,
+        "shop_item_id": 900005,
+        "product_type": "GAME",
+        "product_detail_type": "BASIC",
+        "demo": false,
+        "paid": false,
+        "platform_types": [
+          "PC"
+        ],
+        "release_status": "RELEASE",
+        "sale_status": "START",
+        "restrict_status": "NONE",
+        "disable_status": {
+          "status": "NORMAL",
+          "reason": "NONE"
+        },
+        "product_name": "Always Free Online",
+        "short_piece": "Made-up text for the test.",
+        "title_image_square": "https://images.example/900004-square.png",
+        "title_image_rectangle": "https://images.example/900004.png",
+        "owner": false,
+        "amount": {
+          "currency": "USD",
+          "discount_rate": 0,
+          "original_price": 0,
+          "sales_price": 0,
+          "discount_period": {
+            "start": null,
+            "end": null
+          },
+          "discount_sales_limit_count": 0
+        }
+      },
+      {
+        "product_no": 900005,
+        "shop_item_id": 900006,
+        "product_type": "GAME",
+        "product_detail_type": "BASIC",
+        "demo": true,
+        "paid": false,
+        "platform_types": [
+          "PC"
+        ],
+        "release_status": "RELEASE",
+        "sale_status": "START",
+        "restrict_status": "NONE",
+        "disable_status": {
+          "status": "NORMAL",
+          "reason": "NONE"
+        },
+        "product_name": "Some Demo",
+        "short_piece": "Made-up text for the test.",
+        "title_image_square": "https://images.example/900005-square.png",
+        "title_image_rectangle": "https://images.example/900005.png",
+        "owner": false,
+        "amount": {
+          "currency": "USD",
+          "discount_rate": 0,
+          "original_price": 0,
+          "sales_price": 0,
+          "discount_period": {
+            "start": null,
+            "end": null
+          },
+          "discount_sales_limit_count": 0
+        }
+      },
+      {
+        "product_no": 900006,
+        "shop_item_id": 900007,
+        "product_type": "GAME",
+        "product_detail_type": "DLC",
+        "demo": false,
+        "paid": true,
+        "platform_types": [
+          "PC"
+        ],
+        "release_status": "RELEASE",
+        "sale_status": "START",
+        "restrict_status": "NONE",
+        "disable_status": {
+          "status": "NORMAL",
+          "reason": "NONE"
+        },
+        "product_name": "Bonus Chapter",
+        "short_piece": "Made-up text for the test.",
+        "title_image_square": "https://images.example/900006-square.png",
+        "title_image_rectangle": "https://images.example/900006.png",
+        "owner": false,
+        "amount": {
+          "currency": "USD",
+          "discount_rate": 100,
+          "original_price": 9.99,
+          "sales_price": 0,
+          "discount_period": {
+            "start": 1893456000000,
+            "end": 1895097600000
+          },
+          "discount_sales_limit_count": 0
+        }
+      },
+      {
+        "product_no": 900007,
+        "shop_item_id": 900008,
+        "product_type": "COLLECTION",
+        "product_detail_type": "BASIC",
+        "demo": false,
+        "paid": true,
+        "platform_types": [
+          "PC"
+        ],
+        "release_status": "RELEASE",
+        "sale_status": "START",
+        "restrict_status": "NONE",
+        "disable_status": {
+          "status": "NORMAL",
+          "reason": "NONE"
+        },
+        "product_name": "Bundle",
+        "short_piece": "Made-up text for the test.",
+        "title_image_square": "https://images.example/900007-square.png",
+        "title_image_rectangle": "https://images.example/900007.png",
+        "owner": false,
+        "amount": {
+          "currency": "USD",
+          "discount_rate": 20,
+          "original_price": 0,
+          "sales_price": 0,
+          "discount_period": {
+            "start": 1893456000000,
+            "end": 1895097600000
+          },
+          "discount_sales_limit_count": 0
+        }
+      },
+      {
+        "product_no": 900008,
+        "shop_item_id": 900009,
+        "product_type": "GAME",
+        "product_detail_type": "BASIC",
+        "demo": false,
+        "paid": true,
+        "platform_types": [
+          "PC"
+        ],
+        "release_status": "RELEASE",
+        "sale_status": "START",
+        "restrict_status": "NONE",
+        "disable_status": {
+          "status": "NORMAL",
+          "reason": "NONE"
+        },
+        "product_name": "Almost Free",
+        "short_piece": "Made-up text for the test.",
+        "title_image_square": "https://images.example/900008-square.png",
+        "title_image_rectangle": "https://images.example/900008.png",
+        "owner": false,
+        "amount": {
+          "currency": "USD",
+          "discount_rate": 99,
+          "original_price": 9.99,
+          "sales_price": 0.01,
+          "discount_period": {
+            "start": 1893456000000,
+            "end": 1895097600000
+          },
+          "discount_sales_limit_count": 0
+        }
+      },
+      {
+        "product_no": 900009,
+        "shop_item_id": 900010,
+        "product_type": "GAME",
+        "product_detail_type": "BASIC",
+        "demo": false,
+        "paid": true,
+        "platform_types": [
+          "PC"
+        ],
+        "release_status": "RELEASE",
+        "sale_status": "START",
+        "restrict_status": "NONE",
+        "disable_status": {
+          "status": "NORMAL",
+          "reason": "NONE"
+        },
+        "product_name": "Ended",
+        "short_piece": "Made-up text for the test.",
+        "title_image_square": "https://images.example/900009-square.png",
+        "title_image_rectangle": "https://images.example/900009.png",
+        "owner": false,
+        "amount": {
+          "currency": "USD",
+          "discount_rate": 100,
+          "original_price": 9.99,
+          "sales_price": 0,
+          "discount_period": {
+            "start": 1890777600000,
+            "end": 1893801600000
+          },
+          "discount_sales_limit_count": 0
+        }
+      },
+      {
+        "product_no": 900010,
+        "shop_item_id": 900011,
+        "product_type": "GAME",
+        "product_detail_type": "BASIC",
+        "demo": false,
+        "paid": true,
+        "platform_types": [
+          "PC"
+        ],
+        "release_status": "RELEASE",
+        "sale_status": "START",
+        "restrict_status": "NONE",
+        "disable_status": {
+          "status": "NORMAL",
+          "reason": "NONE"
+        },
+        "product_name": "Not Started",
+        "short_piece": "Made-up text for the test.",
+        "title_image_square": "https://images.example/900010-square.png",
+        "title_image_rectangle": "https://images.example/900010.png",
+        "owner": false,
+        "amount": {
+          "currency": "USD",
+          "discount_rate": 100,
+          "original_price": 9.99,
+          "sales_price": 0,
+          "discount_period": {
+            "start": 1894665600000,
+            "end": 1895529600000
+          },
+          "discount_sales_limit_count": 0
+        }
+      },
+      {
+        "product_no": 900011,
+        "shop_item_id": 900012,
+        "product_type": "GAME",
+        "product_detail_type": "BASIC",
+        "demo": false,
+        "paid": true,
+        "platform_types": [
+          "PC"
+        ],
+        "release_status": "RELEASE",
+        "sale_status": "START",
+        "restrict_status": "RESTRICT",
+        "disable_status": {
+          "status": "NORMAL",
+          "reason": "NONE"
+        },
+        "product_name": "Region Locked",
+        "short_piece": "Made-up text for the test.",
+        "title_image_square": "https://images.example/900011-square.png",
+        "title_image_rectangle": "https://images.example/900011.png",
+        "owner": false,
+        "amount": {
+          "currency": "USD",
+          "discount_rate": 100,
+          "original_price": 9.99,
+          "sales_price": 0,
+          "discount_period": {
+            "start": 1893456000000,
+            "end": 1895097600000
+          },
+          "discount_sales_limit_count": 0
+        }
+      },
+      {
+        "product_no": 900012,
+        "shop_item_id": 900013,
+        "product_type": "GAME",
+        "product_detail_type": "BASIC",
+        "demo": false,
+        "paid": true,
+        "platform_types": [
+          "PC"
+        ],
+        "release_status": "RELEASE",
+        "sale_status": "START",
+        "restrict_status": "NONE",
+        "disable_status": {
+          "status": "NORMAL",
+          "reason": "NONE"
+        },
+        "product_name": "Price Missing",
+        "short_piece": "Made-up text for the test.",
+        "title_image_square": "https://images.example/900012-square.png",
+        "title_image_rectangle": "https://images.example/900012.png",
+        "owner": false,
+        "amount": {
+          "currency": "USD",
+          "discount_rate": 100,
+          "original_price": 9.99,
+          "sales_price": null,
+          "discount_period": {
+            "start": 1893456000000,
+            "end": 1895097600000
+          },
+          "discount_sales_limit_count": 0
+        }
+      },
+      {
+        "product_no": 900013,
+        "shop_item_id": 900014,
+        "product_type": "GAME",
+        "product_detail_type": "BASIC",
+        "demo": false,
+        "paid": true,
+        "platform_types": [
+          "PC"
+        ],
+        "release_status": "RELEASE",
+        "sale_status": "STOP",
+        "restrict_status": "NONE",
+        "disable_status": {
+          "status": "NORMAL",
+          "reason": "NONE"
+        },
+        "product_name": "Sale Stopped",
+        "short_piece": "Made-up text for the test.",
+        "title_image_square": "https://images.example/900013-square.png",
+        "title_image_rectangle": "https://images.example/900013.png",
+        "owner": false,
+        "amount": {
+          "currency": "USD",
+          "discount_rate": 100,
+          "original_price": 9.99,
+          "sales_price": 0,
+          "discount_period": {
+            "start": 1893456000000,
+            "end": 1895097600000
+          },
+          "discount_sales_limit_count": 0
+        }
+      },
+      {
+        "product_no": 900001,
+        "shop_item_id": 900002,
+        "product_type": "GAME",
+        "product_detail_type": "BASIC",
+        "demo": false,
+        "paid": true,
+        "platform_types": [
+          "PC"
+        ],
+        "release_status": "RELEASE",
+        "sale_status": "START",
+        "restrict_status": "NONE",
+        "disable_status": {
+          "status": "NORMAL",
+          "reason": "NONE"
+        },
+        "product_name": "Sample Quest again",
+        "short_piece": "Made-up text for the test.",
+        "title_image_square": "https://images.example/900001-square.png",
+        "title_image_rectangle": "https://images.example/900001.png",
+        "owner": false,
+        "amount": {
+          "currency": "USD",
+          "discount_rate": 100,
+          "original_price": 9.99,
+          "sales_price": 0,
+          "discount_period": {
+            "start": 1893456000000,
+            "end": 1895097600000
+          },
+          "discount_sales_limit_count": 0
+        }
+      }
+    ]
+  }
+}
