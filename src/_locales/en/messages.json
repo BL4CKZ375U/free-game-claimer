@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Free Game Claimer",
+    "description": "The brand name. Keep it as it is in every language."
+  },
+  "extDescription": {
+    "message": "Finds free game giveaways and claims them into your own store accounts, using the logins already in your browser.",
+    "description": "The short description in the stores. At most 132 characters, and it names no store."
+  }
+}

@@ -64,10 +64,11 @@ const csp = [
 // granted at install; the other stores ask for their site when switched on.
 const base = {
   manifest_version: 3,
-  name: 'Free Game Claimer',
+  // The name and description come from src/_locales/<lang>/messages.json, in the browser's language.
+  default_locale: 'en',
+  name: '__MSG_extName__',
   version: coreVersion,
-  description:
-    'Finds free game giveaways and claims them into your own store accounts, using the logins already in your browser.',
+  description: '__MSG_extDescription__',
   homepage_url: 'https://bl4ckz375u.github.io/free-game-claimer/',
   icons: { 16: 'icons/icon-16.png', 32: 'icons/icon-32.png', 48: 'icons/icon-48.png', 128: 'icons/icon-128.png' },
   action: {

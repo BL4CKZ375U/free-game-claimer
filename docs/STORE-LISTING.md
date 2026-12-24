@@ -13,7 +13,7 @@ Free Game Claimer
 
 ## Short description
 
-Chrome uses the manifest's description (at most 132 characters). AMO calls it the summary (at most 250 characters):
+Chrome uses the manifest's description (at most 132 characters), which comes from `src/_locales/<lang>/messages.json` in 13 languages. AMO calls it the summary (at most 250 characters). In English:
 
 > Finds free game giveaways and claims them into your own store accounts, using the logins already in your browser.
 
@@ -47,6 +47,10 @@ Chrome uses the manifest's description (at most 132 characters). AMO calls it th
 > • Open source (MIT): github.com/BL4CKZ375U/free-game-claimer
 >
 > Free Game Claimer is not affiliated with any of the stores named here or their owners.
+
+### Translations
+
+Machine-assisted, so have a native speaker check each one before pasting it into the dashboard under its language: [German](store-listing/de.md), [French](store-listing/fr.md), [Spanish](store-listing/es.md), [Brazilian Portuguese](store-listing/pt_BR.md), [Japanese](store-listing/ja.md). The extension's own popup and notifications are in English only.
 
 ## Category
 

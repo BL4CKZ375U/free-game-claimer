@@ -8,7 +8,7 @@
     "build": "node tools/build.mjs",
     "icons": "python3 tools/make_icons.py src/icons docs/store",
     "lint:firefox": "web-ext lint --source-dir dist/firefox",
-    "test": "node tests/manifest-guard.cjs && node tests/run.cjs",
+    "test": "node tests/manifest-guard.cjs && node tests/locales.cjs && node tests/run.cjs",
     "lint": "eslint .",
     "typecheck": "tsc -p .",
     "check": "npm run build && npm run lint && npm run typecheck && npm run lint:firefox && npm test",
