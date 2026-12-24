@@ -15,7 +15,8 @@ What's left to do, so the owner and contributors can follow along. Finished work
 - [x] Check the library after a claim (2.0.2)
 - [ ] Store links on the website and README, once listings are approved (`site/links.json`)
 - [x] Daily store check in CI: catch store site changes before users do
-- [ ] Translations: the store listing first, then the popup and notifications
+- [x] Translations: the store listing (2.0.2). The long texts need a native check and are pasted into the store dashboards by hand
+- [ ] Translations: the popup and notifications
 
 ## Future features (not scheduled yet)
 
@@ -29,12 +30,12 @@ What's left to do, so the owner and contributors can follow along. Finished work
 From the competitor research in December 2026 (ideas only; their code is GPL and isn't copied).
 - [ ] IndieGala's daily Wheel of Fortune, and activating the Steam keys it wins
 - [ ] Prime Gaming codes redeemed on Microsoft and Legacy Games (only GOG codes are redeemed today)
-- [ ] A banner on the store page during a security check, and resuming the claim after Cloudflare reloads the page
+- [x] A banner on the store page during a security check, and resuming the claim after Cloudflare reloads the page (2.0.2)
 - [x] Skip Epic games not sold in your region before opening a claim tab (2.0.2)
 - [x] Release safety: a test that updates from the last release with real saved data
 - [ ] Release safety: a staged Chrome rollout (10% first) with rollback steps
 - [ ] GitHub automation: an alert issue when several problem reports name the same problem, and removing scam "download this fix" comments
-- [ ] A gentle "rate us" prompt after several successful claims (one card at a time, never on first use)
+- [x] A gentle "rate us" prompt after several successful claims (2.0.2; off until `REVIEW_URLS` in `src/shared/constants.js` has the store links)
 - [ ] A way to run it on a server (Docker), proposed in the other project
 
 ## Testing

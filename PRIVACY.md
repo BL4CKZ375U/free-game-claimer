@@ -43,7 +43,7 @@ Every other background request is made **without cookies** (`credentials: 'omit'
    * Asked for only after you switch a store on and click **Allow** / **Allow all**: site access to those stores, and nothing else.
    * Amazon, only if you switch Prime Gaming on: the extension asks for Amazon's sign-in pages (`www.amazon.com/ap/`), but Chrome grants access per site, so it gives access to all of `www.amazon.com`. The extension uses it only in the Prime tab it opened itself, to notice from the page's address that Amazon wants you to sign in. It then stops. It doesn't read what's on the page or what you type, and it never runs in your own Amazon tabs.
    * Not requested: `tabs`, `cookies`, `webRequest`, `history`, `<all_urls>`, or access to any other site.
-9. **No web-accessible resources**, so websites can't detect or probe the extension.
+9. **No web-accessible resources**, so websites can't detect or probe the extension. The one exception is a claim tab that needs you: the bar it shows there is part of that page, and says nothing about you.
 
 ## What the page scripts do read
 

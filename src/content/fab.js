@@ -37,7 +37,7 @@ FGC.run(async (task) => {
   async function checkout(root = document.body, until = Date.now() + 3 * 60_000) {
     let clickedAt = 0;
     let clicks = 0;
-    while (Date.now() < until) {
+    while (Date.now() < until + FGC.paused()) {
       await FGC.handleCaptcha();
       if (DONE.test(text(document.body))) return { status: 'claimed' };
       const confirm = byText('button', /^add to (my )?library$/i).find((b) => !isDisabled(b));
@@ -362,12 +362,12 @@ FGC.run(async (task) => {
   FGC.log(viaCheckout ? 'clicking Buy now (free checkout)' : 'adding to library');
   click(add);
 
-  let until = Date.now() + 4 * 60_000;
+  const until = Date.now() + 4 * 60_000;
   const clickedAt = Date.now();
   let captchaAsked = false;
   let stallLogged = false;
   let eulaTried = false; // tick it at most once; if that fails, hand over to the user
-  while (Date.now() < until) {
+  while (Date.now() < until + FGC.paused()) {
     await FGC.handleCaptcha();
     if (ownedShown() || DONE.test(text(document.body))) return { status: 'claimed' };
     // Fab's checkout can bring up an hCaptcha (seen live, Dec 2026). Its frame is on the
@@ -376,8 +376,7 @@ FGC.run(async (task) => {
     if (!captchaAsked && Date.now() - clickedAt > 20_000 && document.querySelector('iframe[src*="hcaptcha.com"]')) {
       captchaAsked = true;
       FGC.log('Fab is showing a security check (hCaptcha): please solve it in the opened tab');
-      FGC.attention('captcha');
-      until = Math.max(until, Date.now() + 10 * 60_000);
+      FGC.attention('captcha'); // the time limit above waits meanwhile
     }
     // Fab's one-time licence agreement (live, Dec 2026): a required "I have read and agree to
     // the Fab End User License Agreement" checkbox, with Accept disabled until it is ticked.
@@ -397,6 +396,7 @@ FGC.run(async (task) => {
       FGC.attention('Fab asks you to accept its End User License Agreement once. Please read it and tick the box in the opened tab.');
       const answered = await waitFor(() => !eulaDialog() || eulaReady(), { timeout: 10 * 60_000, interval: 1500 });
       if (!answered) return { status: 'needsAttention', message: "Fab's licence agreement was not accepted" };
+      FGC.attentionDone();
       const d = eulaDialog();
       const accept = d && eulaAccept(d);
       if (accept) click(accept);

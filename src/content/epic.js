@@ -85,7 +85,7 @@ FGC.run(async (task) => {
     const end = Date.now() + 4 * 60_000;
     let clickedAt = 0;
     let paidSeenAt = 0;
-    while (Date.now() < end) {
+    while (Date.now() < end + FGC.paused()) {
       await FGC.handleCaptcha();
       if (done.test(text(document.body))) return { status: 'claimed' };
       if (NEEDS_BASE.test(text(document.body))) {
@@ -204,6 +204,7 @@ FGC.run(async (task) => {
       interval: 1500,
     });
     if (!passed) return ownedCount() ? { status: 'owned' } : { status: 'needsAttention', message: 'Epic gate not passed' };
+    FGC.attentionDone();
   }
 
   const getBtn = findGet();
@@ -218,7 +219,7 @@ FGC.run(async (task) => {
 
   const end = Date.now() + 4 * 60_000;
   let reclicked = false;
-  while (Date.now() < end) {
+  while (Date.now() < end + FGC.paused()) {
     await FGC.handleCaptcha();
     if (done.test(text(document.body)) || document.querySelector(launcherPrompt)) return { status: 'claimed' };
     if (ownedCount() > ownedAtGet) return { status: 'claimed' };

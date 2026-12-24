@@ -136,6 +136,8 @@ async function handleMessage(msg, sender) {
       if (!task) return null;
       const p = pending.get(task.id);
       if (p) p.hello = true; // checked in: the tab is on the store page (see runTask)
+      // The frame that needed the user has loaded a new page: Cloudflare's check was passed.
+      if (p && p.waitingFrame === sender.frameId) await attentionDone(p);
       // Only what the page script needs: no settings, other games, codes or history.
       return { id: task.id, store: task.store, mode: task.mode, item: task.item || null, data: task.data || null };
     }
@@ -156,9 +158,12 @@ async function handleMessage(msg, sender) {
       if (!p) return { ok: false };
       const reason = msg.reason === 'captcha' ? 'captcha' : clip(msg.reason, 160);
       p.deadline = Math.max(p.deadline, Date.now() + 10 * 60_000);
-      if (!p.attention) {
-        p.attention = true;
-        p.attentionAt = Date.now();
+      showBanner(p.tabId, reason);
+      const waiting = p.waitingFrame !== undefined;
+      p.waitingFrame = sender.frameId;
+      if (!p.attention) p.attentionAt = Date.now();
+      p.attention = true;
+      if (!waiting) {
         await log(`[${p.task.store}] needs you: ${reason}`);
         try {
           await focusTab(p.tabId, { muted: false });
@@ -173,6 +178,11 @@ async function handleMessage(msg, sender) {
       }
       return { ok: true };
     }
+    case 'fgc:attentionDone': {
+      const p = pendingForSender(msg, sender);
+      if (p && p.waitingFrame === sender.frameId) await attentionDone(p);
+      return { ok: !!p };
+    }
     case 'fgc:result': {
       const p = pendingForSender(msg, sender);
       if (p) p.resolve(cleanResult(msg.result, p.task.store));
@@ -181,6 +191,19 @@ async function handleMessage(msg, sender) {
     default:
       return null;
   }
+}
+
+/** Shows the "needs you" bar in a claim tab, or takes it away (no reason). */
+function showBanner(tabId, reason = '') {
+  api.tabs.sendMessage(tabId, { type: 'fgc:banner', reason }, { frameId: 0 }).catch(() => {});
+}
+
+/** The user has done what the claim tab asked for: the claim carries on. */
+async function attentionDone(p) {
+  p.waitingFrame = undefined;
+  showBanner(p.tabId);
+  api.notifications.clear(`fgc-attn-${p.tabId}`);
+  await log(`[${p.task.store}] thanks, carrying on`);
 }
 
 async function handlePopupMessage(msg) {

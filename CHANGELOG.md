@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
 ## [Unreleased]
+### Added
+- **A bar on the store page while it needs you.** During a security check, an age or PIN check, or a licence agreement, the claim tab shows "Free Game Claimer: please complete the security check on this page" at the top, also when the check is inside Epic's checkout. Clicks go through it, so it never covers the check. It goes away, with the ⚠ in the tab's title and the notification, once you're done.
+- The extension's name and short description are translated for the browser's extension list and the Chrome Web Store: German, French, Spanish, Italian, Brazilian Portuguese, Polish, Russian, Turkish, Japanese, Korean, Simplified Chinese and Arabic. The popup and notifications are still in English.
+- Translated long store descriptions (German, French, Spanish, Brazilian Portuguese, Japanese) in `docs/store-listing/`. They're machine-assisted and need a check by a native speaker.
+- A small "Rate Free Game Claimer?" card in the popup, shown only after at least 5 games were claimed over at least a week, and only when nothing else needs you. "Not now" asks once more after 60 days; "Don't ask again" is for good. Nothing is sent anywhere. It stays off until the extension is in the browser stores.
+- `npm test` fails if a translation lacks a text, is too long for the Chrome Web Store, or names a store.
+
+### Fixed
+- **Claims carry on after Cloudflare's full-page check.** The extension recognises that page in every language, not only English, waits for the store page to load again, and then starts the claim there. This now covers every store.
+- A security check inside Epic's checkout really gets the full 10 minutes. The page around it used to give up after 4.
+- A second security check during the same claim notifies you again.
+- The English store description no longer names the stores in a row in its last line.
 
 ## [2.0.2-rc.3] — 2026-12-24
 ### Changed

@@ -22,7 +22,7 @@ export async function sleepAwake(ms) {
 // Store scripts are injected only into tabs this extension opened for a task,
 // so nothing runs while you browse the stores yourself.
 
-export const pending = new Map(); // taskId -> { resolve, deadline, tabId, task, attention }
+export const pending = new Map(); // taskId -> { resolve, deadline, tabId, task, attention, waitingFrame }
 const tabTasks = new Map(); // tabId -> task
 let claimWindowId = null;
 

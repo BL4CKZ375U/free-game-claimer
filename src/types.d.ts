@@ -35,6 +35,8 @@ declare const FGC: {
   readonly task: FgcTask | null;
   log(msg: string): Promise<any>;
   attention(reason?: string): Promise<any> | undefined;
+  attentionDone(): Promise<any>;
+  paused(): number;
   result(result: FgcResult): Promise<any>;
   handleCaptcha(timeout?: number): Promise<boolean>;
   run(handler: (task: FgcTask) => Promise<FgcResult | null | undefined>): Promise<void>;

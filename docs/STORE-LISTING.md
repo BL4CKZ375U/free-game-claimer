@@ -46,7 +46,7 @@ Chrome uses the manifest's description (at most 132 characters). AMO calls it th
 > • Site access is asked for per store, and only for the stores you switch on.
 > • Open source (MIT): github.com/BL4CKZ375U/free-game-claimer
 >
-> Free Game Claimer is not affiliated with Epic Games, Valve, GOG, IndieGala, Amazon or Fab.
+> Free Game Claimer is not affiliated with any of the stores named here or their owners.
 
 ## Category
 

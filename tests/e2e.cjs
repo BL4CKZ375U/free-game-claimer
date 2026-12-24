@@ -356,6 +356,26 @@ const scenarios = {
       s.log.some((l) => /region check skipped: www\.epicgames\.com answered HTTP 503/.test(l.msg)),
   },
 
+  // Cloudflare's full-page check, with a translated title, in place of the game's page. It needs
+  // the user, looks finished for a moment, then reloads into the store: the claim starts again there.
+  epiccloudflare: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, cloudflare: true }); },
+    during: (ctx, st, sw) => watchBanner(ctx, st, sw),
+    expect: (s, st) => bannerOk(s, st) && st.cfPassed === true,
+  },
+
+  // A captcha inside Epic's checkout frame: the bar shows on the page around it, and goes away after.
+  epicframecaptcha: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    maxWait: 600_000,
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, frameCaptcha: Number(process.env.FGC_CAPTCHA_MS) || 19_000 }); },
+    during: (ctx, st, sw) => watchBanner(ctx, st, sw),
+    expect: (s, st) => bannerOk(s, st) && st.bannerGone === true,
+  },
+
   fabrotation: {
     stores: ['fab'],
     async routes(ctx, st) { await fabRoutes(ctx, st, { paid: false, pricedData: true }); },
@@ -556,8 +576,37 @@ async function fabRoutes(ctx, st, { paid, eula, owned, two, stall, pricedData, c
   });
 }
 
-async function epicRoutes(ctx, st, { paid, base, flip, ja, neverOwned, region }) {
+/** Watches the game's tab for the "needs you" bar, and the notification that comes with it. */
+async function watchBanner(ctx, st, sw) {
+  while (!st.bannerGone) {
+    await new Promise((r) => setTimeout(r, 400));
+    const page = ctx.pages().find((p) => p.url().includes('/p/hollow-lantern'));
+    try {
+      const bar = await page.evaluate(() => {
+        const host = document.getElementById('fgc-banner');
+        return host && { text: host.shadowRoot.textContent, clicks: getComputedStyle(host).pointerEvents, title: document.title };
+      });
+      if (bar && !st.banner) {
+        st.banner = bar;
+        await new Promise((r) => setTimeout(r, 500));
+        st.attnShown = Object.keys(await sw.evaluate(() => chrome.notifications.getAll())).some((n) => n.startsWith('fgc-attn-'));
+      } else if (!bar && st.banner) {
+        st.bannerGone = true;
+        st.titleAfter = await page.title();
+      }
+    } catch {} // the tab isn't open yet, is reloading, or has closed
+    if (st.done) return;
+  }
+}
+const bannerOk = (s, st) =>
+  s.claimed['epic:hollow-lantern']?.how === 'claimed' && !s.attempts?.['epic:hollow-lantern'] &&
+  /security check on this page/.test(st.banner?.text || '') && st.banner.clicks === 'none' && /^⚠/.test(st.banner.title) &&
+  st.attnShown === true && !/^⚠/.test(st.titleAfter || '') &&
+  s.log.filter((l) => /needs you: captcha/.test(l.msg)).length === 1 && s.log.some((l) => /thanks, carrying on/.test(l.msg));
+
+async function epicRoutes(ctx, st, { paid, base, flip, ja, neverOwned, region, cloudflare, frameCaptcha }) {
   st.owned = false;
+  if (frameCaptcha) await ctx.route(/hcaptcha\.com/, (r) => r.fulfill(html('captcha')));
   await ctx.route(/epicgames\.com/, async (route) => {
     const req = route.request(); const u = new URL(req.url()); st.hits.push(`${req.method()} ${u.host}${u.pathname}`);
     if (u.pathname.includes('freeGamesPromotions')) {
@@ -586,6 +635,16 @@ async function epicRoutes(ctx, st, { paid, base, flip, ja, neverOwned, region })
       return region.country ? route.fulfill({ json: { country: region.country, city: 'Testville' } }) : route.fulfill({ status: 503, body: '' });
     }
     if (u.pathname === '/graphql') return route.fulfill({ json: { data: { Catalog: { searchStore: { elements: [], paging: { total: 0 } } } } } });
+    if (u.pathname === '/__fgc/passed') {
+      st.cfPassed = true;
+      return route.fulfill({ status: 204, body: '' });
+    }
+    if (cloudflare && !st.cfPassed && u.pathname.startsWith('/en-US/p/hollow-lantern')) {
+      return route.fulfill(html(`<title>Nur einen Moment…</title><div id="box">Bitte bestätigen</div>
+        <script>window._cf_chl_opt = { cType: 'managed' };
+          setTimeout(() => { document.title = ''; document.getElementById('box').remove(); }, 18000);
+          setTimeout(() => fetch('/__fgc/passed').then(() => location.reload()), 21000);</script>`));
+    }
     if (u.pathname.startsWith('/en-US/p/hollow-lantern')) {
       return route.fulfill(html(`<egs-navigation isloggedin="${flip ? 'false' : 'true'}"></egs-navigation>
         ${flip ? `<script>setTimeout(() => document.querySelector('egs-navigation').setAttribute('isloggedin', 'true'), 2000);</script>` : ''}
@@ -619,7 +678,12 @@ async function epicRoutes(ctx, st, { paid, base, flip, ja, neverOwned, region })
         : paid
         ? `<h2>Checkout</h2><div class="order-summary"><span>Total</span><span>$19.99</span></div><button id="po">Place Order</button>`
         : `<h2>Checkout</h2><div class="order-summary"><span>Total</span><span>Free</span></div><button id="po">Add to Library</button>`;
-      return route.fulfill(html(`${body}
+      const captcha = frameCaptcha
+        ? `<iframe id="hc" src="https://newassets.hcaptcha.com/captcha/v1/abc" style="width:300px;height:300px"></iframe>
+           <script>document.getElementById('po').disabled = true;
+             setTimeout(() => { document.getElementById('hc').remove(); document.getElementById('po').disabled = false; }, ${frameCaptcha});</script>`
+        : '';
+      return route.fulfill(html(`${body}${captcha}
         <script>document.getElementById('po').onclick = () => { window.__clicked = true; fetch('/__fgc/ordered'); setTimeout(() => {
           document.body.innerHTML = '<h1>Thanks for your order!</h1>'; parent.postMessage('done', '*'); }, 700); };</script>`));
     }
@@ -699,6 +763,7 @@ if (scenario === '--list') {
     }
     s = await sw.evaluate(() => chrome.storage.local.get(null));
   };
+  st.done = true;
   if (sc.after) await sc.after(page, sw, st, waitIdle);
   if (sc.probe) await sc.probe(ctx, st);
   let ok = false;
@@ -713,6 +778,7 @@ if (scenario === '--list') {
   console.log('attempts:', JSON.stringify(s.attempts));
   console.log('storeStatus:', JSON.stringify(s.storeStatus));
   console.log('log:', s.log.map((l) => l.msg).join(' | '));
+  if (st.banner) console.log('banner:', JSON.stringify({ ...st.banner, gone: st.bannerGone, notified: st.attnShown, titleAfter: st.titleAfter }));
   if (!ok) console.log('hits:', st.hits.join(', '));
   if (errors.length) console.log('errors:', errors.join(' | '));
   console.log('tabs left:', ctx.pages().map((p) => p.url()).filter((u) => !u.startsWith('chrome-extension')));
