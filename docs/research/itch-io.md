@@ -6,6 +6,19 @@ Checked 24 December 2026, signed out, with a small number of plain page requests
 
 Labels: **Seen** = read on itch.io. **Reported** = another source says so. **Inferred** = needs a login to confirm.
 
+## Confirmed with a signed-in claim (2026-12-24)
+
+One 100%-off game ($1.00, now $0.00) was claimed by hand, step by step, with the owner's OK. Everything marked "Reported" below about the claim box and the owned marker is now **seen**:
+
+1. `/<game>/purchase`: the price field says `$0.00`; the link to click is `a.direct_download_btn` ("No thanks, just take me to the downloads"). It has no `href`, so it must be clicked.
+2. `/<game>/download/<key>`: `.claim_to_download_box` holds a small POST form with one button, "Claim game". No email, captcha, newsletter or agreement was asked for.
+3. After the click: the box is gone and `.global_flash.notice` says "The game is now linked to your account".
+4. The game page then shows `.purchase_banner` ("You own this game") with `.ownership_reason` ("Claimed … ago"). The "Download or claim" button **stays**, so check the banner before claiming.
+5. The game is listed on `https://itch.io/my-purchases` (`.game_cell`).
+6. Signed out, `/my-purchases` goes to `/login`, which can show a Cloudflare check.
+
+Still open: other languages, and the browsers' wording for `*.itch.io`.
+
 ## Is there anything to claim?
 
 Yes, always during a big sale.

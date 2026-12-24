@@ -4,6 +4,14 @@ Checked on 2026-12-24, without an account. Every point is marked **SEEN** (on a 
 
 **Recommendation: build it, in two steps.** List the games first; the prototype already does that. Add claiming once someone with an account has walked through the checklist below. Effort: **S** for listing, **M** for claiming.
 
+## Terms on automation (read in a browser, 2026-12-24)
+
+- The operation policy (8.1.4) bans programs that disable technical protection or disrupt the normal operation of the service. It names no bots or scripts.
+- The terms of use ban using the services "abnormally", without defining it.
+- So there's no outright ban on automation, but the wording leaves room for one.
+
+Signed in, a 100%-off game's page shows the old price struck through, "100% $0.00", and the ordinary **Buy Now** and **Cart** buttons. The page needed about 10 s to draw them. Nothing was clicked, so the checkout is still unconfirmed.
+
 ## Is there anything to claim?
 
 - **SEEN** 11 paid base games cost 0 on the day of the check. Six have a real end date, from 2026-12-30 to 2027-01-18. Five have an end date in 2099 or 2999, so they are free for good.
