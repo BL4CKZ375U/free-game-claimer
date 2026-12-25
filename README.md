@@ -8,6 +8,8 @@ It was called *Free Game Claimer* until version 2.1.0. Links to the old addresse
 
 **[Add to Chrome](https://chromewebstore.google.com/detail/loot-magpie/njelcdflchkcmcnmfboanfplhhlklcik)** (also for Edge, Brave and Opera) · Firefox: in Mozilla's review · [Website](https://bl4ckz375u.github.io/loot-magpie/) · [Privacy](https://bl4ckz375u.github.io/loot-magpie/privacy/) · [Changelog](CHANGELOG.md)
 
+<a href="https://bl4ckz375u.github.io/loot-magpie/#video"><img src="docs/brand/promo.webp" width="720" alt="Animation: Loot Magpie finds free games and claims them one after another. Click for the video with sound."></a>
+
 <p>
   <img src="site/img/popup-games.png" width="360" alt="The popup listing free games from several stores, each with a Claim now button">
   <img src="site/img/popup-claiming.png" width="360" alt="The popup during a check, waiting before the next claim">

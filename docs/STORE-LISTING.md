@@ -7,6 +7,20 @@ Paste these into the Chrome Web Store dashboard and addons.mozilla.org (AMO). Im
 - `promo-small.png`: the 440×280 small promo tile (`npm run store-assets`).
 - `promo-marquee.png`: the 1400×560 marquee, used only if the Chrome Web Store features the listing. Optional; upload it under **Store listing → Marquee promo tile**.
 
+## Video
+
+`npm run video` renders the promo video (`loot-magpie.mp4`, 1920×1080, 25 s; it prints the folder). It isn't in the repository, only its smaller website copy is.
+
+- Chrome Web Store and Edge: they take a **YouTube link** (Chrome: **Store listing → Promo video**), so upload it to YouTube first.
+- AMO has no videos.
+- YouTube title: `Loot Magpie: free PC games, claimed for you`. Description:
+
+  > Loot Magpie is a free, open-source browser extension that finds PC games given away for free and claims them into your own accounts. No account, no servers, no tracking.
+  >
+  > https://bl4ckz375u.github.io/loot-magpie/
+  >
+  > The games in this video are made up.
+
 ## Name
 
 Loot Magpie: Free PC Game Claimer

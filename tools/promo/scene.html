@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loot Magpie promo</title>
+<!-- The promo video, drawn as a function of time: seek(seconds) puts every element where it
+     belongs, so each frame can be rendered on its own. Rendered by render.cjs. -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0d0b18; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; color: #fff; position: relative; }
+  body.loop { width: 800px; height: 1200px; }
+  .abs { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
+  #bg { width: 2400px; height: 1600px; left: -240px; top: -260px; background:
+    radial-gradient(900px 700px at 72% 38%, #5a2be0cc 0%, transparent 70%),
+    radial-gradient(800px 700px at 22% 78%, #2b1a8fcc 0%, transparent 70%), #0d0b18; }
+  #rays { width: 2600px; height: 2600px; left: -340px; top: -760px; opacity: 0;
+    background: repeating-conic-gradient(#ffffff16 0deg 9deg, transparent 9deg 22.5deg);
+    -webkit-mask: radial-gradient(circle, #000 0%, transparent 62%); }
+  .big { font-weight: 900; font-size: 124px; line-height: 1.04; letter-spacing: -.025em; white-space: nowrap; }
+  .sub { font-weight: 600; font-size: 46px; color: #c9c0f2; white-space: nowrap; }
+  .gold { color: #ffcf3a; }
+  .card { width: 400px; border-radius: 22px; overflow: hidden; background: #191530; box-shadow: 0 26px 70px #0009, 0 0 0 2px #ffffff1f; }
+  .card .art { display: block; width: 400px; height: 187px; }
+  .card .row { height: 74px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 26px; }
+  .price { position: relative; width: 118px; height: 44px; }
+  .price span { position: absolute; inset: 0; border-radius: 10px; display: grid; place-items: center; font-size: 24px; font-weight: 800; }
+  .was { background: #322b55; color: #cfc6f5; } .free { background: #3ddc84; color: #06240f; }
+  .popup { width: 600px; height: 900px; border-radius: 28px; overflow: hidden; box-shadow: 0 50px 140px #000c, 0 0 0 2px #ffffff24; background: #0e1013; }
+  .popup img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .loop .popup { width: 800px; height: 1200px; border-radius: 0; box-shadow: none; }
+  .pill { display: flex; align-items: center; gap: 18px; height: 76px; padding: 0 30px 0 14px; border-radius: 38px; background: #201a40; box-shadow: 0 14px 40px #0008, 0 0 0 2px #ffffff1f; font-size: 32px; font-weight: 700; white-space: nowrap; }
+  .pill i { width: 50px; height: 50px; border-radius: 50%; background: #3ddc84; display: grid; place-items: center; }
+  .spark { width: 60px; height: 60px; }
+  #flash { width: 1920px; height: 1080px; background: #fff; opacity: 0; }
+  #cursor, .ring { left: 0; top: 0; }
+  .ring { width: 120px; height: 120px; border-radius: 50%; border: 6px solid #fff; opacity: 0; }
+</style>
+</head>
+<body>
+<script>
+const LOOP = new URLSearchParams(location.search).has('loop');
+document.body.classList.toggle('loop', LOOP);
+const D = window.PROMO; // { art: { title: svg }, img: { name: data URL } }
+
+/* ---- small animation helpers ---- */
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const span = (t, a, b) => clamp((t - a) / (b - a));
+const out = (x) => 1 - (1 - x) ** 4;
+const inn = (x) => x ** 3;
+const io = (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
+const back = (x) => 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2;
+const mix = (a, b, k) => a + (b - a) * k;
+const rnd = (i) => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); };
+const add = (cls, html = '', tag = 'div') => { const e = document.createElement(tag); e.className = `abs ${cls}`; e.innerHTML = html; document.body.append(e); return e; };
+const put = (e, { x = 0, y = 0, s = 1, r = 0, o = 1, blur = 0 }) => {
+  e.style.visibility = o <= 0.001 ? 'hidden' : 'visible';
+  e.style.opacity = o;
+  e.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg) scale(${s})`;
+  e.style.filter = blur > 0.05 ? `blur(${blur}px)` : '';
+};
+const SPARK = '<svg viewBox="-50 -50 100 100" width="60" height="60"><path d="M0-50Q7-7 50 0Q7 7 0 50Q-7 7-50 0Q-7-7 0-50Z" fill="#fff"/></svg>';
+const CHECK = '<svg viewBox="0 0 24 24" width="32" height="32"><path d="M4 12.5l5.2 5.2L20 7" fill="none" stroke="#06240f" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const GEM = '<svg viewBox="-76 -40 152 130" width="70" height="60"><path d="M-42-36H42L74 4 0 86-74 4Z" fill="#ffc22e"/><path d="M-42-36H42L30 4H-30Z" fill="#fff0a8"/><path d="M30 4H74L0 86Z" fill="#e88a00"/></svg>';
+const STATES = ['idle', 'run0', 'run1', 'run2', 'run3', 'run4', 'run5', 'done'];
+const popupHtml = STATES.map((n) => `<img data-n="${n}" src="${D.img[n]}">`).join('');
+const CURSOR = '<svg width="74" height="92" viewBox="0 0 24 30"><path d="M3 2v21l5.6-5 3.6 8.4 4-1.7-3.6-8.2H20z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+
+/** Shows the popup's states: each fades in over the one before it. */
+function popupAt(e, t, times) {
+  for (const [i, n] of STATES.entries()) e.querySelector(`[data-n=${n}]`).style.opacity = i === 0 ? 1 : span(t, times[i], times[i] + 0.18);
+}
+
+let seek;
+if (LOOP) {
+  /* ---- the website's popup: 9 s, ends as it starts ---- */
+  const pop = add('popup', popupHtml);
+  const ring = add('ring'); const cur = add('', CURSOR);
+  const last = add('popup', `<img src="${D.img.idle}">`);
+  window.DURATION = 9; window.EVENTS = [];
+  seek = (t) => {
+    popupAt(pop, t, [0, 1.75, 2.5, 3.15, 3.8, 4.45, 5.1, 5.75]);
+    const k = io(span(t, 0.5, 1.5)); const gone = span(t, 2, 2.5);
+    put(cur, { x: mix(520, 656, k), y: mix(760, 58, k), s: 1 - 0.16 * Math.sin(Math.PI * span(t, 1.55, 1.8)), o: span(t, 0.35, 0.6) * (1 - gone) });
+    const p = span(t, 1.62, 2.15); put(ring, { x: 604, y: 8, s: 0.3 + 1.3 * out(p), o: p > 0 && p < 1 ? 0.8 * (1 - p) : 0 });
+    put(last, { o: span(t, 8.6, 8.95) });
+  };
+} else {
+  /* ---- the promo: 25 s ---- */
+  window.DURATION = 25;
+  window.EVENTS = [['pop', 1.75], ['pop', 1.95], ['pop', 2.15], ['pop', 2.35], ['down', 4.1], ['whoosh', 5.9], ['hit', 6.55], ['whoosh', 9.5], ['click', 12.05],
+    ['ding', 13.2], ['ding', 13.8], ['ding', 14.4], ['ding', 15.0], ['ding', 15.6], ['ding', 16.2], ['whoosh', 17.8], ['pop', 18.2], ['pop', 18.9], ['pop', 19.6], ['whoosh', 21.3], ['hit', 21.75]];
+  const bg = add('', ''); bg.id = 'bg';
+  const rays = add('', ''); rays.id = 'rays';
+  const dust = Array.from({ length: 26 }, () => add('spark', SPARK));
+
+  const titles = Object.keys(D.art).filter((t) => D.art[t]).slice(0, 8);
+  const prices = ['$19.99', '$24.99', '$14.99', '$29.99', '$9.99', '$39.99', '$17.99', '$12.99'];
+  const spots = [[70, 60, -7], [530, 24, 4], [1000, 30, -3], [1450, 70, 7], [60, 740, 6], [530, 790, -4], [1000, 780, 4], [1450, 730, -6]];
+  const cards = titles.map((n, i) => add('card', `<img class="art" src="data:image/svg+xml;utf8,${encodeURIComponent(D.art[n])}"><div class="row"><span>${n}</span><div class="price"><span class="was">${prices[i]}</span><span class="free">FREE</span></div></div>`));
+  const line = (html, cls = 'big') => add(cls, html);
+  const h1 = line('Game stores give away'); const h2 = line('<span class="gold">paid games</span> every week.');
+  const m1 = line('Miss the week,'); const m2 = line('miss the <span class="gold">game.</span>');
+  const badge = add('', `<img src="${D.img.badge}" width="620" height="620">`);
+  const gems = Array.from({ length: 22 }, () => add('', GEM));
+  const tag = line('Meet your free game collector.', 'sub');
+  const pop = add('popup', popupHtml); const ring = add('ring'); const cur = add('', CURSOR);
+  const a1 = line('Finds'); const a2 = line('<span class="gold">free games</span>'); const a3 = line('in the stores you use.', 'sub');
+  const b1 = line('Claims them'); const b2 = line('<span class="gold">for you.</span>'); const b3 = line('Into your own accounts, one by one.', 'sub');
+  const claimedNames = ['Hollow Lantern', 'Starfall Tactics', 'Pixel Orchard', 'Quiet Harbor', 'Moss & Machines', 'Paper Samurai'];
+  const pills = claimedNames.map((n) => add('pill', `<i>${CHECK}</i>${n.replace('&', '&amp;')}`));
+  const no = ['No account.', 'No servers.', 'No tracking.'].map((x) => line(x.replace('No ', '<span class="gold">No</span> ')));
+  const p4 = line('Your logins never leave your browser.', 'sub');
+  const e1 = line('Never miss<br>a <span class="gold">free game</span><br>again.'); const e2 = line('Free and open source', 'sub'); const e3 = line('github.com/BL4CKZ375U/loot-magpie', 'sub');
+  e3.style.color = '#fff'; e3.style.fontSize = '38px';
+  const flash = add('', ''); flash.id = 'flash';
+
+  const center = (e, dy, o) => put(e, { x: (1920 - e.offsetWidth) / 2, y: dy, ...o });
+  /** A line that rises in at a and leaves upwards at b. */
+  const rise = (e, t, a, b, x, y, dist = 90) => {
+    const i = out(span(t, a, a + 0.6)); const q = inn(span(t, b, b + 0.35));
+    put(e, { x: x ?? (1920 - e.offsetWidth) / 2, y: y + dist * (1 - i) - 70 * q, o: Math.min(1, i * 1.4) * (1 - q), blur: 10 * (1 - i) + 8 * q });
+  };
+
+  seek = (t) => {
+    put(bg, { x: 60 * Math.sin(t * 0.35), y: 40 * Math.cos(t * 0.28) });
+    dust.forEach((e, i) => put(e, {
+      x: (rnd(i) * 2000 + t * (6 + 14 * rnd(i + 50))) % 1960 - 30, y: 1120 - ((rnd(i + 9) * 1180 + t * (14 + 26 * rnd(i + 20))) % 1180),
+      s: 0.12 + 0.34 * rnd(i + 30), o: 0.5 * (0.35 + 0.65 * Math.abs(Math.sin(t * (0.7 + rnd(i)) + i))),
+    }));
+
+    // 1. Games go free. 2. Unclaimed, they drop. 3. The magpie pulls them back.
+    cards.forEach((e, i) => {
+      const [x, y, r] = spots[i]; const k = back(span(t, 0.25 + i * 0.09, 1.05 + i * 0.09));
+      const fall = i % 2 ? inn(span(t, 4.1 + rnd(i) * 0.4, 5.3 + rnd(i) * 0.4)) : 0;
+      const dim = span(t, 4.1, 4.6) * (1 - span(t, 5.7, 5.95));
+      const suck = inn(span(t, 5.85 + i * 0.03, 6.5 + i * 0.012));
+      const bob = 9 * Math.sin(t * 1.5 + i * 1.7);
+      put(e, {
+        x: mix(mix(760, x, k), 760, suck), y: mix(mix(410, y + bob, k) + 900 * fall * (1 - span(t, 5.75, 6)), 410, suck),
+        r: r * k + 50 * fall * (1 - suck) + 200 * suck, s: mix(0.2, 0.92, k) * (1 - 0.92 * suck), o: span(t, 0.25 + i * 0.09, 0.45 + i * 0.09) * (t < 6.55 ? 1 : 0),
+      });
+      if (dim > 0) e.style.filter = `grayscale(${dim}) brightness(${1 - 0.45 * dim})`;
+      const f = back(span(t, 1.75 + i * 0.1, 2.1 + i * 0.1));
+      const [was, free] = e.querySelectorAll('.price span');
+      was.style.opacity = 1 - clamp(f * 2); free.style.opacity = clamp(f * 2); free.style.transform = `scale(${mix(1.9, 1, f)})`;
+    });
+    rise(h1, t, 0.55, 3.75, null, 400); rise(h2, t, 0.85, 3.8, null, 540);
+    rise(m1, t, 4.1, 5.75, null, 400); rise(m2, t, 4.45, 5.8, null, 540);
+
+    // The badge lands with a flash, and comes back for the end card.
+    const land = span(t, 6.45, 7.05); const leave = io(span(t, 9.35, 9.95)); const end = out(span(t, 21.6, 22.3));
+    const first = t < 12;
+    const pulse = 1 + 0.012 * Math.sin(t * 3);
+    if (first) put(badge, { x: 650, y: mix(130, 130, 1) - 900 * leave, s: (t < 6.45 ? 0 : mix(0.15, 1, back(land))) * pulse, r: mix(-28, 0, back(land)), o: t < 6.45 ? 0 : 1 });
+    else put(badge, { x: mix(-700, 170, end), y: 215 + 8 * Math.sin(t * 1.6), s: 1.04 * pulse, r: mix(-20, 0, end), o: t < 21.5 ? 0 : 1 });
+    put(rays, { x: first ? 0 : mix(-480, -480, 1), y: first ? 0 : 65, r: t * 9, o: first ? span(t, 6.5, 6.9) * (1 - leave) : end });
+    gems.forEach((e, i) => {
+      const k = span(t, 6.52, 8.5); const a = (i / 22) * Math.PI * 2 + rnd(i); const d = (420 + 620 * rnd(i + 3)) * out(k);
+      put(e, { x: 925 + Math.cos(a) * d * 1.25, y: 410 + Math.sin(a) * d * 0.8 + 620 * k * k, r: 540 * k * (rnd(i) - 0.5), s: 0.6 + 0.9 * rnd(i + 7), o: k > 0 ? 1 - span(k, 0.7, 1) : 0 });
+    });
+    rise(tag, t, 7.2, 9.3, null, 830, 50); tag.style.fontSize = '58px'; tag.style.color = '#fff';
+    put(flash, { o: Math.max(t >= 6.5 ? 0.85 * (1 - span(t, 6.5, 6.85)) : 0.6 * span(t, 6.42, 6.5), t >= 21.7 ? 0.25 * (1 - span(t, 21.7, 22)) : 0) });
+
+    // The real popup: found, then claimed one after another.
+    const px = 1130; const pin = out(span(t, 9.6, 10.4)); const pout = inn(span(t, 17.55, 18.05));
+    put(pop, { x: px, y: mix(1150, 90, pin) - 1200 * pout + 5 * Math.sin(t * 1.3), r: mix(9, 1.6, pin), o: t > 9.55 && t < 18.1 ? 1 : 0 });
+    popupAt(pop, t, [0, 12.2, 13.2, 13.8, 14.4, 15.0, 15.6, 16.2]);
+    const k = io(span(t, 10.9, 11.95));
+    put(cur, { x: mix(1240, px + 494, k), y: mix(1000, 146, k), s: 1 - 0.18 * Math.sin(Math.PI * span(t, 11.97, 12.22)), o: span(t, 10.8, 11.1) * (1 - span(t, 12.6, 13)) });
+    const rp = span(t, 12.05, 12.65); put(ring, { x: px + 440, y: 90, s: 0.3 + 1.4 * out(rp), o: rp > 0 && rp < 1 ? 0.85 * (1 - rp) : 0 });
+    rise(a1, t, 9.85, 12.35, 150, 330); rise(a2, t, 10.05, 12.4, 150, 465); rise(a3, t, 10.35, 12.45, 156, 630, 50);
+    rise(b1, t, 12.75, 17.4, 150, 150); rise(b2, t, 12.95, 17.45, 150, 285); rise(b3, t, 13.15, 17.5, 156, 440, 50);
+    pills.forEach((e, i) => {
+      const at = 13.2 + i * 0.6; const p = back(span(t, at, at + 0.4)); const q = inn(span(t, 17.45 + i * 0.03, 17.8 + i * 0.03));
+      put(e, { x: 150 + (i % 2) * 440 - 700 * q, y: 570 + Math.floor(i / 2) * 104, s: mix(0.4, 1, p), o: span(t, at, at + 0.12) * (1 - q) });
+    });
+
+    // Private by design.
+    no.forEach((e, i) => { rise(e, t, 18.05 + i * 0.7, 21.15 + i * 0.04, null, 215 + i * 165); e.style.fontSize = '146px'; });
+    rise(p4, t, 20.2, 21.25, null, 760, 50); p4.style.fontSize = '50px';
+
+    rise(e1, t, 22.0, 99, 950, 260); rise(e2, t, 22.5, 99, 956, 690, 50); rise(e3, t, 22.75, 99, 956, 762, 50);
+  };
+}
+window.seek = seek;
+seek(0);
+</script>
+</body>
+</html>

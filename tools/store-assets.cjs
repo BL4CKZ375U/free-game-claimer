@@ -3,6 +3,7 @@
 //   docs/store/promo-small.png      440x280 (Chrome Web Store small promo tile)
 //   docs/store/promo-marquee.png    1400x560 (Chrome Web Store marquee, for featured listings)
 // Usage: npm run build && node tools/store-assets.cjs
+// With --video, writes only the popup's states for the promo video to a temporary folder (see tools/promo/).
 // With --site, writes only the website's images, the popup without a frame: site/img/popup-*.png
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -11,6 +12,7 @@ const { ROOT, WORK, testBuild, launchOptions } = require('../tests/helpers.cjs')
 
 const OUT = path.join(ROOT, 'docs', 'store');
 const SITE = process.argv.includes('--site');
+const VIDEO = process.argv.includes('--video');
 const DAY = 86_400_000;
 const now = Date.now();
 
@@ -41,7 +43,7 @@ const games = {
   indiegala: [g('indiegala', 'lantern-keeper', 'Lantern Keeper', { image: art('#3d2c8d', '#916bbf', '#ffd6a5'), description: 'A small puzzle game about keeping the lights on.' })],
   fab: [g('fab', 'stylized-forest-kit', 'Stylized Forest Kit', { image: art('#1b4332', '#52b788', '#fefae0'), endDate: new Date(now + 9 * DAY).toISOString(), description: 'Trees, rocks and foliage for Unreal Engine.' })],
 };
-if (SITE) { // the website also shows the newest stores
+if (SITE || VIDEO) { // the website also shows the newest stores
   games.itch = [g('itch', 'moss-and-machines', 'Moss & Machines', { image: art('#283618', '#606c38', '#fefae0'), endDate: new Date(now + 4 * DAY).toISOString(), description: 'Regrow a forest around a sleeping factory.' })];
   games.stove = [g('stove', 'paper-samurai', 'Paper Samurai', { image: art('#641220', '#e01e37', '#ffd6a5'), endDate: new Date(now + 5 * DAY).toISOString(), description: 'Fold, slash and unfold your way home.' })];
 }
@@ -55,7 +57,17 @@ const claimed = {
   'fab:rocks': { key: 'fab:rocks', store: 'fab', title: 'Desert Rock Pack', how: 'claimed', at: claimedAt(16), image: art('#7f5539', '#ddb892', '#fefae0'), url: 'https://example.invalid/r' },
 };
 const ok = (at) => ({ status: 'ok', message: '', at });
-const storeStatus = { epic: ok(now), steam: ok(now), gog: ok(now), indiegala: ok(now), fab: ok(now), ...(SITE ? { itch: ok(now), stove: ok(now) } : {}) };
+const storeStatus = { epic: ok(now), steam: ok(now), gog: ok(now), indiegala: ok(now), fab: ok(now), ...(SITE || VIDEO ? { itch: ok(now), stove: ok(now) } : {}) };
+
+// The promo video: a check claims one game after another. `got` is how many are claimed so far.
+const videoOrder = [games.epic[0], games.epic[1], games.steam[0], games.gog[0], games.itch?.[0], games.stove?.[0]].filter(Boolean);
+const older = Object.fromEntries(Object.entries(claimed).filter(([, c]) => c.at < now - 5 * DAY));
+const videoStates = [
+  { file: 'idle', tab: 'games', got: 0 },
+  ...videoOrder.map((x, i) => ({ file: `run${i}`, tab: 'games', got: i, running: true, wait: videoOrder[i].store })),
+  { file: 'done', tab: 'history', got: videoOrder.length },
+];
+const claimedSoFar = (n) => ({ ...older, ...Object.fromEntries(videoOrder.slice(0, n).map((x, i) => [x.key, { key: x.key, store: x.store, title: x.title, how: 'claimed', at: now - 60_000 + i * 5000, image: x.image, url: x.url }])) });
 
 const scenes = [
   { file: 'screenshot-1.png', tab: 'games', title: 'Every free game, in one list', text: 'Giveaways from the stores you use, found for you and claimed with the logins already in your browser.' },
@@ -84,8 +96,8 @@ const scenes = [
   }
 
   const shots = [];
-  for (const scene of SITE ? scenes.slice(0, 2) : scenes) { // the site uses two of them
-    await sw.evaluate(async ({ games, claimed, storeStatus, running, on }) => {
+  for (const scene of VIDEO ? videoStates : SITE ? scenes.slice(0, 2) : scenes) { // the site uses two of them
+    await sw.evaluate(async ({ games, claimed, storeStatus, running, on, wait }) => {
       await chrome.alarms.clearAll();
       await chrome.alarms.create('fgc-check', { delayInMinutes: 360 });
       const { settings } = await chrome.storage.local.get('settings');
@@ -95,16 +107,17 @@ const scenes = [
       await chrome.storage.local.set({
         settings, games, claimed, storeStatus, attempts: {}, ignored: {}, codes: [], log: [], seen: {}, rateAsk: { never: true },
         lastRun: { at: Date.now() - 120_000, trigger: 'scheduled', claimed: 3 },
-        running: running ? { startedAt: Date.now() - 200_000, message: 'Waiting…', waitUntil: Date.now() + 41_500, waitStore: 'epic' } : null,
+        running: running ? { startedAt: Date.now() - 200_000, message: 'Waiting…', waitUntil: Date.now() + (wait ? 9_500 : 41_500), waitStore: wait || 'epic' } : null,
       });
     }, {
       games: scene.running ? { ...games, epic: games.epic } : games,
       // During a check: the Steam/GOG/IndieGala claims just happened; Epic is pausing.
-      claimed: scene.running
+      claimed: VIDEO ? claimedSoFar(scene.got) : scene.running
         ? Object.fromEntries(Object.entries(claimed).map(([k, c]) => [k, c.at > now - DAY ? { ...c, at: now - 60_000 } : c]))
         : { ...claimed, 'epic:hollow-lantern': { key: 'epic:hollow-lantern', store: 'epic', title: 'Hollow Lantern', how: 'claimed', at: now - 3_000_000, image: games.epic[0].image } },
       storeStatus,
       running: !!scene.running,
+      wait: scene.wait,
       on: Object.keys(storeStatus),
     });
     const page = await ctx.newPage();
@@ -113,7 +126,12 @@ const scenes = [
     await page.waitForTimeout(600);
     await page.click(`.tabs button[data-tab="${scene.tab}"]`);
     await page.waitForTimeout(500);
+    if (VIDEO) await page.evaluate(() => { for (const x of ['chips', 'historySummary']) document.getElementById(x).style.display = 'none'; }); // no row of store names, as in the marquee
     const png = await page.screenshot({ type: 'png' });
+    if (VIDEO) {
+      fs.mkdirSync(path.join(WORK, 'promo'), { recursive: true });
+      fs.writeFileSync(path.join(WORK, 'promo', `${scene.file}.png`), png);
+    }
     if (SITE) {
       const file = path.join(ROOT, 'site', 'img', `popup-${scene.running ? 'claiming' : scene.tab}.png`);
       fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -124,7 +142,8 @@ const scenes = [
     await page.close();
   }
 
-  if (SITE) {
+  if (SITE || VIDEO) {
+    if (VIDEO) fs.writeFileSync(path.join(WORK, 'promo', 'art.json'), JSON.stringify(Object.fromEntries(Object.values(games).flat().map((x) => [x.title, ART.get(x.image)]))));
     await ctx.close();
     fs.rmSync(profile, { recursive: true, force: true });
     return;

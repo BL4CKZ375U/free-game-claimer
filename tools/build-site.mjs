@@ -129,6 +129,7 @@ for (const f of ['popup-games.png', 'popup-claiming.png']) {
 }
 fs.copyFileSync(path.join(ROOT, 'docs', 'store', 'promo-marquee.png'), path.join(OUT, 'img', 'share.png'));
 for (const f of ['icon-32.png', 'icon-128.png']) fs.copyFileSync(path.join(ROOT, 'src', 'icons', f), path.join(OUT, 'img', f));
+fs.cpSync(path.join(ROOT, 'site', 'video'), path.join(OUT, 'video'), { recursive: true });
 fs.copyFileSync(path.join(ROOT, 'docs', 'brand', 'badge.webp'), path.join(OUT, 'img', 'badge.webp'));
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 console.log(`site ${version} → ${path.relative(ROOT, OUT)}/`);
