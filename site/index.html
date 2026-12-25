@@ -1,90 +1,119 @@
     <section class="hero">
-      <div class="hero-text">
-        <img class="hero-icon" src="img/icon-128.png" alt="" width="96" height="96">
+      <div>
         <h1>Every free game,<br>claimed for you.</h1>
-        <p class="lead">A browser extension that finds the giveaways on Epic, Steam, GOG, IndieGala, Prime Gaming and Fab, and adds them to your own accounts with the logins already in your browser. Nothing leaves your browser.</p>
+        <p class="lead">Game stores give away paid games every week. This browser extension finds them and adds them to your own accounts, with the logins already in your browser.</p>
         <div class="buttons">
           {{chromeButton}}
           {{firefoxButton}}
         </div>
-        <p class="muted small">Free and open source · Chrome, Edge, Brave · Firefox 140+ and Firefox for Android · Version {{version}}</p>
+        <p class="muted small">Free and open source. Also works in Edge, Brave and Opera, from the Chrome Web Store.</p>
+{{updateNote}}
       </div>
-      <img class="hero-shot" src="img/screenshot-1.png" alt="The extension's popup listing the free games found on each store" width="1280" height="800">
+      <img class="popup" src="img/popup-games.png" alt="The extension's popup: free games from several stores, each with a Claim now button" width="400" height="600">
     </section>
 
-    <section class="features">
-      <div class="feature">
-        <h2>Six stores, one list</h2>
-        <p>Epic's weekly games and 100%-off sales, Steam's free-to-keep games and DLC, GOG giveaways, IndieGala freebies, Prime Gaming, paid games that itch.io creators make free for a while, STOVE's paid games that are free for a while, and Fab's free Unreal Engine assets. Giveaways on Ubisoft, Meta Quest and some other platforms are listed for you to claim yourself.</p>
+    <section class="steps" aria-label="How it works">
+      <div>
+        <h2>It checks</h2>
+        <p>Every few hours, once a day, once a week, or only when you click. Your browser has to be open.</p>
       </div>
-      <div class="feature">
-        <h2>Claims in the background</h2>
-        <p>Checks on your schedule and claims one game at a time in a background tab, with pauses so stores don't flag your account. A checkout that asks for money is never confirmed.</p>
+      <div>
+        <h2>It claims</h2>
+        <p>One game at a time in a background tab, with pauses in between. You decide whether that happens automatically or per game.</p>
       </div>
-      <div class="feature">
-        <h2>Asks only when it must</h2>
-        <p>A login, a security check or a licence agreement: the tab comes to the front and waits for you. Everything else happens on its own.</p>
-      </div>
-      <div class="feature">
-        <h2>Private by design</h2>
-        <p>No account, no server, no analytics. The browser itself blocks the extension from talking to anything but the stores. <a href="privacy/">How that's enforced</a>.</p>
-      </div>
-      <div class="feature">
-        <h2>Your rules</h2>
-        <p>Skip games with adult content or generative AI, set a minimum review score, ignore games you don't want, and choose which stores to use.</p>
-      </div>
-      <div class="feature">
-        <h2>A record of everything</h2>
-        <p>Claimed games move to a Done list, and a searchable history keeps every claim. Export it as CSV whenever you like.</p>
+      <div>
+        <h2>It makes sure</h2>
+        <p>Where a store lets it look, it checks that the game really is in your library before calling it claimed.</p>
       </div>
     </section>
 
-    <section class="shots">
-      <img src="img/screenshot-2.png" alt="The popup claiming games, with a countdown to the next claim" width="1280" height="800" loading="lazy">
-      <img src="img/screenshot-3.png" alt="The claimed games history" width="1280" height="800" loading="lazy">
+    <section id="stores" class="section">
+      <h2>What it finds</h2>
+      <p class="intro">Only Epic is on at the start. Switch on the others you use in Settings, and the browser asks you for access to those stores only.</p>
+      <dl class="stores">
+        <div><dt>Epic Games</dt><dd>The weekly free games, other games that are 100% off, and the weekly mobile game if you want it.</dd></div>
+        <div><dt>Steam</dt><dd>Paid games and DLC that are free to keep for a while. <a href="#steam">Read about the risk first</a>.</dd></div>
+        <div><dt>GOG</dt><dd>The giveaway on its homepage, and catalogue games that are 100% off.</dd></div>
+        <div><dt>IndieGala</dt><dd>Its freebies, and one spin a day of its Wheel of Fortune if you switch that on.</dd></div>
+        <div><dt>itch.io</dt><dd>Paid games their creators make free for a while, up to 10 per check.</dd></div>
+        <div><dt>STOVE</dt><dd>Paid games that are free for a while.</dd></div>
+        <div><dt>Prime Gaming</dt><dd>The games in your Prime membership, and their codes. Not tested with a real membership yet.</dd></div>
+        <div><dt>Fab</dt><dd>The free Unreal Engine assets that change every two weeks or so.</dd></div>
+        <div><dt>Other stores</dt><dd>Giveaways on Ubisoft, Meta Quest, Humble Bundle, consoles, mobile and more. These are listed with a link, and you claim them yourself.</dd></div>
+      </dl>
     </section>
 
-    <section id="install" class="block">
+    <section class="show">
+      <img class="popup" src="img/popup-claiming.png" alt="The popup during a check, waiting before the next claim" width="400" height="600" loading="lazy">
+      <div>
+        <h2>You stay in charge</h2>
+        <ul class="points">
+          <li><strong>It never pays.</strong> A checkout that shows a price is refused, not confirmed.</li>
+          <li><strong>It asks when it must.</strong> For a login or a security check, the tab comes to the front with a bar saying what it needs, and you get a notification.</li>
+          <li><strong>It skips what you don't want.</strong> Ignore any game. On Steam, also filter by reviews, adult content and generative AI.</li>
+          <li><strong>It keeps a record.</strong> Every claim is in a history you can search and export as CSV.</li>
+          <li><strong>It speaks your language.</strong> The popup comes in 13 languages.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="privacy">
+      <h2>Nothing about you leaves your browser</h2>
+      <p>There's no account, no server and no analytics. The extension can't read your passwords and doesn't ask for access to your cookies. The browser itself blocks it from contacting anything but the stores and, if you switch on Other stores, a public list of giveaways.</p>
+      <p><a href="privacy/">How that's enforced</a> · <a href="{{repo}}">Read the source code</a></p>
+    </section>
+
+    <section id="install" class="section split">
       <h2>Install</h2>
+      <div>
       <ol>
-        <li><strong>From your browser's store</strong> (recommended, with automatic updates): use the buttons at the top.</li>
+        <li><strong>Add it</strong> from the <a href="{{chromeUrl}}">Chrome Web Store</a>. It updates by itself.</li>
         <li><strong>Log in</strong> to the stores you use, in the same browser.</li>
-        <li>Open the extension → <strong>Settings</strong>, switch on your stores and click <strong>Allow all</strong> once.</li>
-        <li>Click <strong>Check now</strong>. The first check lists the free games and asks whether you want them claimed automatically from then on.</li>
+        <li>Open the extension, go to <strong>Settings</strong>, switch on your stores and click <strong>Allow all</strong> once.</li>
+        <li>Click <strong>Check now</strong>. The free games are listed first, and you're asked whether to claim them automatically from then on.</li>
       </ol>
-      <p>Prefer to load it yourself? Every <a href="{{repo}}/releases">GitHub release</a> has a zip for Chrome and for Firefox, and the <a href="{{repo}}#install">README</a> explains how to load it.</p>
+{{firefoxNote}}
+      <p>Prefer to load it yourself? Every <a href="{{repo}}/releases/latest">GitHub release</a> has a zip for each browser, and the <a href="{{repo}}#install">README</a> explains how.</p>
+      </div>
     </section>
 
-    <section id="support" class="block">
+    <section id="support" class="section split">
       <h2>Support</h2>
-      <p>Something not working, or a store changed its site?</p>
+      <div>
+      <h3>Something not working?</h3>
       <ol>
-        <li>Open the extension → <strong>Claimed</strong> → <strong>Activity log</strong> → <strong>Copy diagnostics</strong>. This copies a short report to your clipboard (game codes and personal details removed).</li>
-        <li><a href="{{repo}}/issues/new">Open an issue on GitHub</a> and paste it.</li>
+        <li>Check that you're logged in to the store in this browser, and that Settings shows <strong>Working</strong> under it.</li>
+        <li>Open the extension, go to <strong>Claimed</strong> → <strong>Activity log</strong> and click <strong>Report a problem</strong>. It copies a short report without game codes or account details, and opens a form on GitHub.</li>
+        <li>Paste the report into the form. Nothing is sent until you submit it, and the form is public.</li>
       </ol>
-      <p>Before reporting: make sure you're logged in to the store in this browser, and that the store's site access is allowed (Settings shows <em>Working</em> under the store).</p>
+      <p>You can also <a href="{{repo}}/issues">see what others have reported</a>.</p>
+
+      <h3>Questions</h3>
       <details>
-        <summary>Is automatic claiming allowed by the stores?</summary>
-        <p>The extension only does what you could do by clicking, in your own account, one game at a time. Some stores' terms of service discourage automation, so use it at your own discretion.</p>
+        <summary>Can a store restrict my account for this?</summary>
+        <p>It's possible. Many stores' terms discourage or ban automated tools, so use the extension at your own risk.</p>
+        <p id="steam"><strong>Steam is the clearest case:</strong> its <a href="https://store.steampowered.com/subscriber_agreement/">agreement</a> bans automation, and Valve can restrict or close an account for it. That can include the <strong>Claim now</strong> button. Steam is off on new installs, with a warning before you can switch it on. In version 2.0.1 and earlier it's on from the start: switch it off in Settings if you don't want that risk.</p>
       </details>
       <details>
         <summary>Can it spend money?</summary>
-        <p>No. It confirms only checkouts that total zero, and refuses any that show a price.</p>
+        <p>It's built not to. It confirms only orders that total zero, and stops at any that show a price.</p>
       </details>
       <details>
         <summary>Does the browser have to stay open?</summary>
-        <p>Checks run only while the browser is running. A check that was missed runs a minute after the browser starts again (Settings → Schedule → <em>Also check when the browser starts</em>).</p>
+        <p>Yes, checks run only while it's open. A check you missed is made up for shortly after the browser starts again.</p>
       </details>
       <details>
-        <summary>Epic keeps logging me out, or shows a security check</summary>
-        <p>The extension never signs in or out for you: it only uses the session you already have. When Epic shows a security check, the claim tab comes to the front and waits up to 10 minutes for you. If Epic says you're logged out, claims for Epic pause, and the popup offers <strong>Log in</strong> and <strong>I've logged in, continue</strong>. Keeping one claim at a time with pauses (Settings → Epic) makes security checks rarer.</p>
+        <summary>Epic logs me out or shows a security check</summary>
+        <p>The extension never signs in or out for you. When Epic shows a security check, the claim tab comes to the front and waits up to 10 minutes. If the check keeps coming back, the extension leaves Epic for that time and goes on with the other stores.</p>
+        <p>If Epic says you're logged out, its claims pause. Log in, then click <strong>I've logged in, continue</strong> in the popup. Keeping the pauses between Epic claims on, in Settings, makes security checks rarer.</p>
+      </details>
+      <details>
+        <summary>A game wasn't claimed</summary>
+        <p>The game's entry in the popup says why. A failed claim is tried up to 3 times, then again a day later. Games that aren't sold in your region are skipped; <strong>Try anyway</strong> opens the store's page for you.</p>
       </details>
       <details>
         <summary>Does it work with Firefox containers?</summary>
-        <p>It uses the default container. Log in to the stores in a normal (no container) tab.</p>
+        <p>It uses the default container. Log in to the stores in a normal tab, outside any container.</p>
       </details>
-      <details>
-        <summary>Does it need my passwords?</summary>
-        <p>No. It uses the sessions you're already logged in with, and it can't read your cookies or passwords. See the <a href="privacy/">privacy policy</a>.</p>
-      </details>
+      </div>
     </section>

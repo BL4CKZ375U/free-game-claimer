@@ -4,7 +4,7 @@ What's left to do, so the owner and contributors can follow along. Finished work
 
 ## Next, in this order
 
-1. Chrome approves 2.1.0. It was rejected once, for a row of store names in the description; the text is fixed in every language and it's submitted again.
+1. Chrome approves 2.1.0; then set `chromeVersion` in `site/links.json`, which takes the note off the website. It was rejected once, for a row of store names in the description; the text is fixed in every language and it's submitted again.
 2. Firefox approves 2.1.0, its first review.
 3. Put the Firefox link on the website, in the README and in the "Rate" card.
 

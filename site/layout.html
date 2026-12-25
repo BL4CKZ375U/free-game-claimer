@@ -7,29 +7,37 @@
   <meta name="description" content="{{description}}">
   <meta property="og:title" content="{{title}}">
   <meta property="og:description" content="{{description}}">
-  <meta property="og:image" content="https://bl4ckz375u.github.io/free-game-claimer/img/screenshot-1.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Free Game Claimer">
+  <meta property="og:url" content="{{url}}">
+  <meta property="og:image" content="https://bl4ckz375u.github.io/free-game-claimer/img/share.png">
+  <meta property="og:image:alt" content="Free Game Claimer: free games, claimed for you">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="{{url}}">
   <meta name="theme-color" content="#0e1013">
   <meta name="referrer" content="no-referrer">
   <link rel="icon" href="{{base}}img/icon-48.png">
   <link rel="stylesheet" href="{{base}}style.css">
 </head>
 <body>
+  <a class="skip" href="#main">Skip to the content</a>
   <header class="nav">
     <a class="brand" href="{{base}}./"><img src="{{base}}img/icon-48.png" alt="" width="28" height="28">Free Game Claimer</a>
-    <nav>
+    <nav aria-label="Main">
+      <a href="{{base}}./#stores">Stores</a>
       <a href="{{base}}./#install">Install</a>
       <a href="{{base}}./#support">Support</a>
       <a href="{{base}}privacy/">Privacy</a>
       <a href="{{base}}changelog/">Changelog</a>
-      <a href="{{repo}}">GitHub</a>
+      <a class="wide" href="{{repo}}">GitHub</a>
     </nav>
   </header>
-  <main>
+  <main id="main">
 {{body}}
   </main>
   <footer class="foot">
     <p>Free Game Claimer {{version}} · <a href="{{base}}privacy/">Privacy policy</a> · <a href="{{base}}changelog/">Changelog</a> · <a href="{{repo}}">Source code</a> · <a href="{{repo}}/blob/main/LICENSE">MIT licence</a></p>
-    <p class="muted">Not affiliated with Epic Games, Valve, GOG, IndieGala, Amazon or Fab. This site uses no cookies, analytics or trackers.</p>
+    <p class="muted">Free Game Claimer is not affiliated with any of the stores named here or their owners. This site uses no cookies, analytics or trackers.</p>
   </footer>
 </body>
 </html>

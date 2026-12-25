@@ -1,6 +1,6 @@
 # Free Game Claimer
 
-A browser extension for **Chrome** and **Firefox** (desktop and Android) that finds free games and adds them to your libraries automatically, using the logins already in your browser.
+A browser extension for **Chrome** and **Firefox** that finds free games and adds them to your libraries automatically, using the logins already in your browser.
 
 ![The popup: free games, claim history and settings](popup-preview.png)
 
@@ -75,7 +75,7 @@ Each [release](https://github.com/BL4CKZ375U/free-game-claimer/releases) has a z
 3. Click **Load unpacked** and select the unzipped folder.
 4. Pin the extension and open it.
 
-**Firefox (140 or newer; Firefox for Android 142 or newer)**
+**Firefox (140 or newer; Firefox for Android 142 or newer, not tested there yet)**
 * **Permanent install:** use the Firefox Add-ons listing. Firefox only installs add-ons signed by Mozilla for good.
 * **Quick test:** open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → select `free-game-claimer-firefox-<version>.zip`. It's removed again when Firefox restarts.
 * Firefox Developer Edition and Nightly can also install the unsigned zip after setting `xpinstall.signatures.required` to `false` in `about:config`.

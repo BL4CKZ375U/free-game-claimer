@@ -22,7 +22,7 @@ The store listings link to a website on GitHub Pages: https://bl4ckz375u.github.
 1. The repo must be **public**: free GitHub Pages doesn't serve private repos.
 2. In the repo, go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
 3. Go to **Actions → Pages → Run workflow** once. After that it republishes whenever the site, PRIVACY.md or CHANGELOG.md changes on `main`.
-4. When a store listing is live, put its link in `site/links.json` (`chrome`, `firefox`). The install buttons then point to the store. Until then they offer the GitHub release.
+4. When a store listing is live, put its link in `site/links.json` (`chrome`, `firefox`). The install buttons then point to the store. Until then the site says the store is still reviewing it.
 
 `npm run site` builds it locally into `_site/`.
 
@@ -79,7 +79,7 @@ Until a store's secrets are set, the release workflow skips that store with a no
      git push origin v2.0.0
      ```
 4. Watch **Actions → Release**. It runs the checks (about 5 minutes), creates the release, then submits to both stores.
-5. Each store emails you when its review is done. Users get the update automatically after that.
+5. Each store emails you when its review is done. Users get the update automatically after that. When Chrome approves it, set `chromeVersion` in `site/links.json` to that version: until then the website says the update is still in review.
 
 If a store step fails, for example because a secret was wrong, fix the cause and run **Actions → Release → Run workflow** with the same tag. An existing tag isn't moved: the checks and the store submissions run again for it, and the GitHub release is kept with its files replaced.
 

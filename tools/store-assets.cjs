@@ -3,12 +3,14 @@
 //   docs/store/promo-small.png      440x280 (Chrome Web Store small promo tile)
 //   docs/store/promo-marquee.png    1400x560 (Chrome Web Store marquee, for featured listings)
 // Usage: npm run build && node tools/store-assets.cjs
+// With --site, writes only the website's images, the popup without a frame: site/img/popup-*.png
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const { ROOT, WORK, testBuild, launchOptions } = require('../tests/helpers.cjs');
 
 const OUT = path.join(ROOT, 'docs', 'store');
+const SITE = process.argv.includes('--site');
 const DAY = 86_400_000;
 const now = Date.now();
 
@@ -39,6 +41,10 @@ const games = {
   indiegala: [g('indiegala', 'lantern-keeper', 'Lantern Keeper', { image: art('#3d2c8d', '#916bbf', '#ffd6a5'), description: 'A small puzzle game about keeping the lights on.' })],
   fab: [g('fab', 'stylized-forest-kit', 'Stylized Forest Kit', { image: art('#1b4332', '#52b788', '#fefae0'), endDate: new Date(now + 9 * DAY).toISOString(), description: 'Trees, rocks and foliage for Unreal Engine.' })],
 };
+if (SITE) { // the website also shows the newest stores
+  games.itch = [g('itch', 'moss-and-machines', 'Moss & Machines', { image: art('#283618', '#606c38', '#fefae0'), endDate: new Date(now + 4 * DAY).toISOString(), description: 'Regrow a forest around a sleeping factory.' })];
+  games.stove = [g('stove', 'paper-samurai', 'Paper Samurai', { image: art('#641220', '#e01e37', '#ffd6a5'), endDate: new Date(now + 5 * DAY).toISOString(), description: 'Fold, slash and unfold your way home.' })];
+}
 const claimedAt = (d) => now - d * DAY;
 const claimed = {
   'gog:giveaway:quiet_harbor': { key: 'gog:giveaway:quiet_harbor', store: 'gog', title: 'Quiet Harbor', how: 'claimed', at: claimedAt(0.1), image: games.gog[0].image, url: 'https://example.invalid/q' },
@@ -49,7 +55,7 @@ const claimed = {
   'fab:rocks': { key: 'fab:rocks', store: 'fab', title: 'Desert Rock Pack', how: 'claimed', at: claimedAt(16), image: art('#7f5539', '#ddb892', '#fefae0'), url: 'https://example.invalid/r' },
 };
 const ok = (at) => ({ status: 'ok', message: '', at });
-const storeStatus = { epic: ok(now), steam: ok(now), gog: ok(now), indiegala: ok(now), fab: ok(now) };
+const storeStatus = { epic: ok(now), steam: ok(now), gog: ok(now), indiegala: ok(now), fab: ok(now), ...(SITE ? { itch: ok(now), stove: ok(now) } : {}) };
 
 const scenes = [
   { file: 'screenshot-1.png', tab: 'games', title: 'Every free game, in one list', text: 'Giveaways from the stores you use, found for you and claimed with the logins already in your browser.' },
@@ -78,18 +84,18 @@ const scenes = [
   }
 
   const shots = [];
-  for (const scene of scenes) {
-    await sw.evaluate(async ({ games, claimed, storeStatus, running }) => {
+  for (const scene of SITE ? scenes.slice(0, 2) : scenes) { // the site uses two of them
+    await sw.evaluate(async ({ games, claimed, storeStatus, running, on }) => {
       await chrome.alarms.clearAll();
       await chrome.alarms.create('fgc-check', { delayInMinutes: 360 });
       const { settings } = await chrome.storage.local.get('settings');
-      for (const k of Object.keys(settings.stores)) settings.stores[k] = ['epic', 'steam', 'gog', 'indiegala', 'fab'].includes(k);
+      for (const k of Object.keys(settings.stores)) settings.stores[k] = on.includes(k);
       settings.welcomeDone = true;
       settings.autoClaim = true; // the listing shows it claiming
       await chrome.storage.local.set({
-        settings, games, claimed, storeStatus, attempts: {}, ignored: {}, codes: [], log: [], seen: {},
+        settings, games, claimed, storeStatus, attempts: {}, ignored: {}, codes: [], log: [], seen: {}, rateAsk: { never: true },
         lastRun: { at: Date.now() - 120_000, trigger: 'scheduled', claimed: 3 },
-        running: running ? { startedAt: Date.now() - 200_000, message: 'Waiting…', waitUntil: Date.now() + 41_500, waitFor: 'the next Epic claim' } : null,
+        running: running ? { startedAt: Date.now() - 200_000, message: 'Waiting…', waitUntil: Date.now() + 41_500, waitStore: 'epic' } : null,
       });
     }, {
       games: scene.running ? { ...games, epic: games.epic } : games,
@@ -99,6 +105,7 @@ const scenes = [
         : { ...claimed, 'epic:hollow-lantern': { key: 'epic:hollow-lantern', store: 'epic', title: 'Hollow Lantern', how: 'claimed', at: now - 3_000_000, image: games.epic[0].image } },
       storeStatus,
       running: !!scene.running,
+      on: Object.keys(storeStatus),
     });
     const page = await ctx.newPage();
     await page.setViewportSize({ width: 400, height: 600 });
@@ -107,8 +114,20 @@ const scenes = [
     await page.click(`.tabs button[data-tab="${scene.tab}"]`);
     await page.waitForTimeout(500);
     const png = await page.screenshot({ type: 'png' });
+    if (SITE) {
+      const file = path.join(ROOT, 'site', 'img', `popup-${scene.running ? 'claiming' : scene.tab}.png`);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, png);
+      console.log('wrote', path.relative(ROOT, file));
+    }
     shots.push({ scene, data: png.toString('base64') });
     await page.close();
+  }
+
+  if (SITE) {
+    await ctx.close();
+    fs.rmSync(profile, { recursive: true, force: true });
+    return;
   }
 
   // Compose: headline on the left, the popup on the right, on the extension's dark theme.

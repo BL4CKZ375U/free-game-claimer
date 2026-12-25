@@ -323,7 +323,7 @@ function cleanResult(r, store) {
 
 let busy = false;
 let runStartedAt = 0;
-// `waitUntil` + `waitFor`: a pause the popup counts down ("Waiting 41 s before …").
+// `waitUntil` + `waitStore`: a pause the popup counts down ("Waiting 41 s before …").
 const setRunning = (message, extra = {}) => patch({ running: { startedAt: runStartedAt, message, ...extra } });
 
 async function withBusy(fn) {

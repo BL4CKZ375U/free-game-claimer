@@ -6,7 +6,7 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'PRIVACY.md', 'CHANGELOG.md', 'docs/store/**', 'tools/build-site.mjs', '.github/workflows/pages.yml']
+    paths: ['site/**', 'PRIVACY.md', 'CHANGELOG.md', 'docs/store/**', 'tools/build-site.mjs', 'src/shared/constants.js', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:

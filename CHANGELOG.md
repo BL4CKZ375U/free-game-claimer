@@ -7,6 +7,9 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 ### Changed
+- Website: rewritten for 2.1.0, with every store, new popup images and Steam's account risk. It says which version the Chrome Web Store has while an update is in review. Its changelog page folds release candidates away. `npm run site` fails if a store is missing from it.
+- Privacy policy: names the GamerPower list in the network lock, and IndieGala's wheel among the tabs that are scripted. Nothing changed in the extension.
+- README: Firefox for Android isn't tested yet.
 - docs/PUBLISHING.md: compare the Chrome dashboard's description with the listing texts before every release. Chrome rejected 2.1.0's listing for an outdated line there; the extension itself is unchanged.
 
 ## [2.1.0] — 2026-12-25
