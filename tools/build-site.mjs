@@ -74,7 +74,7 @@ const vars = {
   chromeButton: button(links.chrome, 'Add to Chrome', ''),
   firefoxButton: links.firefox ? button(links.firefox, 'Add to Firefox', 'secondary') : button('#firefox', 'Firefox: in review', 'secondary'),
   updateNote: links.chromeVersion === version ? '' :
-    `        <p class="note"><strong>Version ${version} is waiting for Chrome's review.</strong> Until it's approved, the Chrome Web Store installs ${links.chromeVersion}, still under the old name, and some of what you see here comes with the update. <a href="changelog/">What's new in ${version}</a></p>`,
+    `        <p class="note"><strong>Version ${version} isn't in the Chrome Web Store yet.</strong> Until Chrome approves it, the store installs ${links.chromeVersion}, still under the old name, and some of what you see here comes with the update. <a href="changelog/">What's new in ${version}</a></p>`,
   firefoxNote: links.firefox
     ? `      <p id="firefox"><strong>Firefox</strong> (140 or newer): add it from <a href="${links.firefox}">Firefox Add-ons</a>.</p>`
     : `      <p id="firefox"><strong>Firefox</strong> (140 or newer): Mozilla is still reviewing it, and the link will be here once it's approved. Until then you can <a href="${REPO}#install">try it temporarily</a>; Firefox removes it again when it restarts.</p>`,
@@ -128,6 +128,7 @@ for (const f of ['popup-games.png', 'popup-claiming.png']) {
   fs.copyFileSync(path.join(ROOT, 'site', 'img', f), path.join(OUT, 'img', f));
 }
 fs.copyFileSync(path.join(ROOT, 'docs', 'store', 'promo-marquee.png'), path.join(OUT, 'img', 'share.png'));
-fs.copyFileSync(path.join(ROOT, 'src', 'icons', 'icon-48.png'), path.join(OUT, 'img', 'icon-48.png'));
+for (const f of ['icon-32.png', 'icon-128.png']) fs.copyFileSync(path.join(ROOT, 'src', 'icons', f), path.join(OUT, 'img', f));
+fs.copyFileSync(path.join(ROOT, 'docs', 'brand', 'badge.webp'), path.join(OUT, 'img', 'badge.webp'));
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 console.log(`site ${version} → ${path.relative(ROOT, OUT)}/`);

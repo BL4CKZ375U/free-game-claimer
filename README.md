@@ -1,3 +1,5 @@
+<img src="docs/brand/badge.webp" width="200" align="right" alt="Loot Magpie logo: a crowned magpie with a gold gem in its beak">
+
 # Loot Magpie
 
 A free, open-source browser extension that **finds free PC games and claims them automatically** into your own Epic Games, Steam, GOG, itch.io and other store accounts, using the logins already in your browser. No server, no account, no tracking.
@@ -142,7 +144,7 @@ src/
   icons/
 tests/                   end-to-end scenarios against mocked stores, and the security checks
 tools/build.mjs          writes the Chrome and Firefox manifests and zips
-tools/make_icons.py      regenerates the icons
+tools/make_icons.py      makes the icons from the logo in docs/brand/
 docs/RESEARCH.md         what similar projects do, their open issues, and what was adopted here
 CHANGELOG.md             changes and the full feature list per version
 PRIVACY.md               what data stays where, and how that's enforced

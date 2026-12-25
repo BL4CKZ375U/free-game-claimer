@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
 ## [Unreleased]
+### Changed
+- **New logo**: a crowned magpie with a gold gem, on purple. The toolbar uses a close-up of its head, which stays readable at 16 px. The originals are in `docs/brand/`, and `npm run icons` makes every icon size from them.
+- The website, README and store pictures use the new logo and its purple.
 
 ## [2.2.1] — 2026-12-26
 

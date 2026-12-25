@@ -14,7 +14,7 @@ body {
   margin: 0;
   color: var(--text);
   font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background: radial-gradient(1200px 600px at 80% -10%, #12301f 0%, transparent 60%), var(--bg);
+  background: radial-gradient(1200px 600px at 80% -10%, #2c1470 0%, transparent 60%), var(--bg);
 }
 a { color: var(--accent); }
 img { max-width: 100%; height: auto; }
@@ -29,9 +29,10 @@ main, .nav, .foot { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
 .hero, .show { display: grid; gap: 40px 64px; align-items: center; }
 .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 400px); padding: 40px 0 72px; }
 .hero h1 { font-size: clamp(36px, 5.4vw, 60px); line-height: 1.06; margin: 0 0 20px; letter-spacing: -0.02em; }
+.badge { display: block; margin: 0 0 24px; }
 .lead { font-size: 19px; color: #c4ccd6; margin: 0 0 28px; max-width: 34em; }
 .popup { display: block; width: 100%; max-width: 400px; border-radius: 16px; box-shadow: 0 0 0 1px var(--line), 0 24px 70px rgba(0,0,0,.55); }
-.note { margin: 24px 0 0; padding: 14px 16px; border-radius: 10px; background: #15291d; color: #d5e4da; font-size: 15px; max-width: 36em; }
+.note { margin: 24px 0 0; padding: 14px 16px; border-radius: 10px; background: #1f1746; color: #dcd7f3; font-size: 15px; max-width: 36em; }
 .buttons { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
 .button {
   display: inline-flex; align-items: center; gap: 8px;

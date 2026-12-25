@@ -132,6 +132,7 @@ const scenes = [
 
   // Compose: headline on the left, the popup on the right, on the extension's dark theme.
   const iconData = fs.readFileSync(path.join(ROOT, 'src', 'icons', 'icon-128.png')).toString('base64');
+  const badge = fs.readFileSync(path.join(ROOT, 'docs', 'brand', 'badge.webp')).toString('base64');
   // Composed at exactly 1280x800 / 440x280 (the stores' sizes): a 1x browser.
   const plain = await chromium.launch({ channel: 'chromium' });
   const canvas = await (await plain.newContext({ deviceScaleFactor: 1 })).newPage();
@@ -139,10 +140,10 @@ const scenes = [
   for (const { scene, data } of shots) {
     await canvas.setViewportSize({ width: 1280, height: 800 });
     await canvas.setContent(`<!doctype html><html><body style="margin:0;width:1280px;height:800px;overflow:hidden;${font}
-      background: radial-gradient(1200px 700px at 80% 30%, #16331f 0%, #0b0f14 60%); color:#e8edf2; display:flex; align-items:center;">
+      background: radial-gradient(1200px 700px at 80% 30%, #35178f 0%, #0d0b18 62%); color:#e8edf2; display:flex; align-items:center;">
       <div style="width:560px;padding:0 40px 0 90px;">
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:34px;">
-          <img src="data:image/png;base64,${iconData}" style="width:52px;height:52px;border-radius:12px">
+          <img src="data:image/png;base64,${iconData}" style="width:60px;height:60px">
           <span style="font-size:22px;font-weight:650;letter-spacing:.2px">Loot Magpie</span></div>
         <div style="font-size:46px;font-weight:750;line-height:1.12;margin-bottom:22px">${scene.title}</div>
         <div style="font-size:21px;line-height:1.5;color:#aab6c3">${scene.text}</div>
@@ -156,10 +157,9 @@ const scenes = [
 
   await canvas.setViewportSize({ width: 440, height: 280 });
   await canvas.setContent(`<!doctype html><html><body style="margin:0;width:440px;height:280px;overflow:hidden;${font}
-    background: radial-gradient(500px 300px at 70% 20%, #1d4a31 0%, #0b0f14 70%); color:#e8edf2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;">
-    <img src="data:image/png;base64,${iconData}" style="width:84px;height:84px;border-radius:18px">
-    <div style="font-size:30px;font-weight:750">Loot Magpie</div>
-    <div style="font-size:15px;color:#aab6c3">Free games, claimed for you. Privately.</div></body></html>`);
+    background: radial-gradient(500px 300px at 70% 20%, #4a1fc4 0%, #0d0b18 78%); color:#e8edf2; display:flex; align-items:center; justify-content:center; gap:22px;">
+    <img src="data:image/webp;base64,${badge}" style="width:208px;height:208px">
+    <div style="width:164px;font-size:27px;font-weight:750;line-height:1.15">Free games, claimed for you.</div></body></html>`);
   await canvas.screenshot({ path: path.join(OUT, 'promo-small.png') });
   console.log('wrote', path.join('docs', 'store', 'promo-small.png'));
 
@@ -169,11 +169,9 @@ const scenes = [
   const CUT_BOTTOM = 178; // start of the game list
   await canvas.setViewportSize({ width: 1400, height: 560 });
   await canvas.setContent(`<!doctype html><html><body style="margin:0;width:1400px;height:560px;overflow:hidden;${font}
-    background: radial-gradient(1100px 560px at 78% 20%, #1d4a31 0%, #0b0f14 62%); color:#e8edf2; display:flex; align-items:center;">
+    background: radial-gradient(1100px 560px at 78% 20%, #4a1fc4 0%, #0d0b18 66%); color:#e8edf2; display:flex; align-items:center;">
     <div style="width:760px;padding:0 40px 0 110px;">
-      <div style="display:flex;align-items:center;gap:16px;margin-bottom:30px;">
-        <img src="data:image/png;base64,${iconData}" style="width:64px;height:64px;border-radius:14px">
-        <span style="font-size:28px;font-weight:650;letter-spacing:.2px">Loot Magpie</span></div>
+      <img src="data:image/webp;base64,${badge}" style="display:block;width:216px;height:216px;margin:0 0 24px">
       <div style="font-size:54px;font-weight:750;line-height:1.1;margin-bottom:22px">Free games, claimed for you.</div>
       <div style="font-size:24px;line-height:1.45;color:#aab6c3">Finds this week's giveaways and adds them to your own accounts. No servers, no tracking.</div>
     </div>
