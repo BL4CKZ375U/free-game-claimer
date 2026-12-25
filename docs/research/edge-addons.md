@@ -68,7 +68,7 @@ Policy 1.3.1 wants a test account, or a clear reason why there is none. [6]
 | "Chrome" in name or description | Must be rebranded [8] | In neither, in any of the 13 languages |
 | `name`, `description`, `default_locale` | Languages are found through `__MSG_…__` references [4] | Already done that way |
 | Service worker | The supported background type [9] | Used |
-| `minimum_chrome_version`, `version_name` | Both in the list of supported fields [9] | `116`; a final version such as `2.0.2` |
+| `minimum_chrome_version`, `version_name` | Both in the list of supported fields [9] | `116`; a final version such as `2.1.0` |
 | Version | Must go up with each package [5] | Same rule as the other stores |
 
 Differences to know about:

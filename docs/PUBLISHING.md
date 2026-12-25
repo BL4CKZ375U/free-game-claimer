@@ -108,7 +108,7 @@ Good to know:
 ### Rolling back (any number of users)
 
 1. In the dashboard, open **Build → Package** and click **Roll back to previous version**.
-2. Enter a **new, higher version number** and a reason. The store publishes the old files again under that number: going back from `2.1.0` to `2.0.2` can be published as `2.1.1`.
+2. Enter a **new, higher version number** and a reason. The store publishes the old files again under that number: going back from `2.1.0` to `2.0.1` can be published as `2.1.1`.
 3. It needs no review and is live in the store within about a minute. Browsers then pick it up with their normal update check.
 4. The number is now used, so the fix needs a higher one (here `2.1.2`). Note the rollback in `CHANGELOG.md`.
 
