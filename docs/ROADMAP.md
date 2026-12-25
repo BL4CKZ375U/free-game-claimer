@@ -25,7 +25,7 @@ What's left to do, so the owner and contributors can follow along. Finished work
 - [ ] Later: claiming on Humble Bundle. Its robots.txt forbids automated tools and there's no list of giveaways; list them from another source. If claiming is ever built: off by default, behind the red "Allow anyway" warning Steam has ([research](research/humble-bundle.md))
 - [x] itch.io: list and claim paid games that are 100% off (2.1.0).
 - [x] STOVE: list its limited-time free games (2.1.0)
-- [x] STOVE: claim them at $0, with an option to agree to its order notes (2.1.0; [research](research/stove.md)). The live order itself still needs a check
+- [x] STOVE: claim them at $0, with an option to agree to its order notes (2.1.0; [research](research/stove.md)). Confirmed live: 4 games claimed and in the library
 - [ ] Later: claiming on Meta Quest. Meta's terms forbid automated access (accounts can be disabled) and there's no public list of offers; list them from another source. If claiming is ever built: off by default, behind the same warning ([research](research/meta-quest.md))
 
 ### Seen in a similar extension, missing here
