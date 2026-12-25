@@ -4,8 +4,8 @@ What's left to do, so the owner and contributors can follow along. Finished work
 
 ## Next, in this order
 
-1. Release 2.1.0 from `main`. It's ready; Chrome has approved 2.0.1.
-2. Firefox approves the add-on. The first review is still open (25 December 2026).
+1. Chrome and Firefox approve 2.1.0, submitted on 25 December 2026. Chrome has 2.0.1 until then; for Firefox it's the first review.
+2. Put the long description with itch.io on the Chrome listing ([STORE-LISTING.md](STORE-LISTING.md)).
 3. Put the Firefox link on the website, in the README and in the "Rate" card.
 
 ## Owner steps (store publishing)
@@ -14,7 +14,7 @@ What's left to do, so the owner and contributors can follow along. Finished work
 - [x] Chrome Web Store: 2.0.1 approved, [listing](https://chromewebstore.google.com/detail/free-game-claimer/njelcdflchkcmcnmfboanfplhhlklcik) public
 - [ ] Firefox Add-ons: wait for the first review, then share the listing link
 - [x] Firefox Add-ons: create an account, submit 2.0.1 by hand ([PUBLISHING.md](PUBLISHING.md))
-- [x] GitHub release `v2.0.1`
+- [x] GitHub releases `v2.0.1` and `v2.1.0`
 - [x] Save the store API keys as repo secrets, so releases from 2.1.0 on reach the stores automatically
 
 ## Extension
