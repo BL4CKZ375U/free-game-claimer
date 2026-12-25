@@ -7,6 +7,11 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.1.0-rc.6] — 2026-12-25
+### Fixed
+- Epic claims paused for a day although the order had gone through: when Epic says "no more free games", your library is checked first. Finding the game there also ends a pause, and so does updating the extension.
+- When a store answers with a web page instead of its list (as STOVE's bot check does), the message says so.
+
 ## [2.1.0-rc.5] — 2026-12-24
 ### Fixed
 - An itch.io game whose earlier sale had ended was never claimed in a later sale. A game page that didn't load no longer counts as "not available".

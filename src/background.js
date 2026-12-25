@@ -68,6 +68,8 @@ api.runtime.onInstalled.addListener(async ({ reason, previousVersion }) => {
   const version = /** @type {any} */ (m).version_name || m.version;
   if (reason === 'update' && previousVersion && previousVersion !== m.version) await patch({ whatsNew: { version, at: Date.now() } });
   await setupAlarm(settings, { reset: true });
+  // 2.1.0-rc.5 and earlier could start this pause by mistake; a real one is found again in one try.
+  if (reason === 'update') await local.remove('epicLimitUntil');
   // Leave time to log in to the stores before the first automatic check.
   if (reason === 'install') await runSoon(10);
   updateBadge();
@@ -746,9 +748,15 @@ async function claimItem(item) {
     }
   }
 
+  // Epic can say "no more free games" about an order that did go through: the library decides.
+  if (r.status === 'limited' && (await verifyClaim(item)) === 'owned') {
+    check = 'owned';
+    r.status = 'claimed';
+    r.message = '';
+  }
   // More tries only make it worse; "Claim now" still works.
   if (r.status === 'limited') await patch({ epicLimitUntil: Date.now() + EPIC_LIMIT_MS });
-  else if (r.status === 'claimed' && item.store === 'epic') await local.remove('epicLimitUntil');
+  else if (['claimed', 'owned'].includes(r.status) && item.store === 'epic') await local.remove('epicLimitUntil');
 
   switch (r.status) {
     case 'claimed':

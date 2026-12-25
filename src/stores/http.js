@@ -42,7 +42,13 @@ export async function request(url, { withCookies = false, ...init } = {}) {
   }
   return res;
 }
-export const fetchJson = async (url, init) => (await request(url, init)).json();
+/** @param {string} url @param {RequestInit & { withCookies?: boolean }} [init] */
+export async function fetchJson(url, init) {
+  const body = await (await request(url, init)).text();
+  // Some bot checks answer "200 OK" with a web page.
+  if (/^\s*</.test(body)) throw new Error(`${new URL(url).host} answered with a web page instead of its list (maybe a security check); skipped this time`);
+  return JSON.parse(body);
+}
 export const fetchText = async (url, init) => (await request(url, init)).text();
 
 export const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`, 'i'))?.[1] ?? null;

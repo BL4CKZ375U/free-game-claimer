@@ -160,8 +160,14 @@ const scenarios = {
     },
     expect: (s, st) =>
       !Object.keys(st.saved.claimed || {}).length && st.saved.attempts['epic:hollow-lantern']?.status === 'limited' && st.saved.attempts['epic:hollow-lantern'].count === 1 &&
-      st.saved.epicLimitUntil > Date.now() + 23 * 3_600_000 && st.first === 1 && st.second === 1 &&
+      st.saved.epicLimitUntil > Date.now() + 23 * 3_600_000 && st.first === 3 && st.second === 3 && // one try and two looks at the library, then nothing
       s.claimed['epic:hollow-lantern']?.how === 'claimed' && s.epicLimitUntil === undefined,
+  },
+  // Epic says "no more free games" although the order went through: claimed, and no pause.
+  epiclimitfalse: {
+    stores: ['epic'],
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, limitLate: true }); },
+    expect: (s) => s.claimed['epic:hollow-lantern']?.how === 'claimed' && s.claimed['epic:hollow-lantern'].verified === true && s.epicLimitUntil === undefined && !s.attempts['epic:hollow-lantern'],
   },
   // IndieGala's daily wheel: one spin, confirmed by the reloaded page, never in the claim history.
   // A second check on the same day doesn't open it again.
@@ -856,7 +862,7 @@ const bannerOk = (s, st) =>
   st.attnShown === true && !/^⚠/.test(st.titleAfter || '') &&
   s.log.filter((l) => /needs you: captcha/.test(l.msg)).length === 1 && s.log.some((l) => /thanks, carrying on/.test(l.msg));
 
-async function epicRoutes(ctx, st, { paid, base, limit = false, flip, ja, neverOwned, region, cloudflare, frameCaptcha }) {
+async function epicRoutes(ctx, st, { paid, base, limit = false, limitLate = false, flip, ja, neverOwned, region, cloudflare, frameCaptcha }) {
   st.owned = false;
   if (frameCaptcha) await ctx.route(/hcaptcha\.com/, (r) => r.fulfill(html('captcha')));
   await ctx.route(/epicgames\.com/, async (route) => {
@@ -939,7 +945,7 @@ async function epicRoutes(ctx, st, { paid, base, limit = false, flip, ja, neverO
         : '';
       return route.fulfill(html(`${body}${captcha}
         <script>document.getElementById('po').onclick = () => { window.__clicked = true; fetch('/__fgc/ordered'); setTimeout(() => {
-          document.body.innerHTML = '<h1>Thanks for your order!</h1>'; parent.postMessage('done', '*'); }, 700); };</script>`));
+          document.body.innerHTML = '${limitLate ? '<p>You are currently unable to download any more free games at this time.</p>' : '<h1>Thanks for your order!</h1>'}'; ${limitLate ? '' : "parent.postMessage('done', '*');"} }, 700); };</script>`));
     }
     return route.fulfill({ status: 404, body: '' });
   });
