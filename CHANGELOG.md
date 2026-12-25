@@ -7,6 +7,10 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.1.0-rc.9] — 2026-12-25
+### Fixed
+- A security check that keeps coming back, or that nobody answers, no longer holds up the other stores: after three times the extension leaves that store for this check.
+
 ## [2.1.0-rc.8] — 2026-12-25
 ### Added
 - `npm run live` (for maintainers): tries the built extension on the real stores, in a separate browser profile outside the repo.

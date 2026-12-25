@@ -174,6 +174,7 @@ setInterval(() => {
       p.resolve({
         status: p.attention ? 'needsAttention' : 'timeout',
         message: p.attention ? 'The security check was not completed in time' : 'Timed out',
+        blocked: p.attention && p.reason === 'captcha',
       });
     }
   }

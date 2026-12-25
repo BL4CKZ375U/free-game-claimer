@@ -56,6 +56,7 @@ export const STORED_TEXTS = [
   ['Epic gate not passed', 'noteAgeCheck'],
   ['Steam age check could not be answered', 'noteAgeCheck'],
   ['The security check was not completed in time', 'noteCheckNotDone'],
+  ['The security check keeps coming back', 'noteCheckNotDone'],
   ['Timed out', 'noteTimedOut'],
   ["The store reported success, but the game isn't in your library. It will be tried again.", 'noteNotInLibrary'],
   ['The giveaway has ended', 'noteEnded'],

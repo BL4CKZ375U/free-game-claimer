@@ -2,10 +2,18 @@
 
 What's left to do, so the owner and contributors can follow along. Finished work moves to [CHANGELOG.md](../CHANGELOG.md).
 
+## Next, in this order
+
+1. Chrome and Firefox approve 2.0.1. Both are still reviewing it (25 December 2026).
+2. Put the store links on the website, in the README and in the "Rate" card.
+3. Release 2.0.2 from `main` (now 2.0.2-rc.6).
+4. Merge the `2.1.0` branch into `main` (now 2.1.0-rc.9) and release 2.1.0.
+
 ## Owner steps (store publishing)
 
 - [x] Chrome Web Store: resubmit 2.0.1 (2.0.0 was rejected for keyword lists in the description)
 - [ ] Chrome Web Store: wait for the review of 2.0.1, then share the listing link
+- [ ] Firefox Add-ons: wait for the review of 2.0.1, then share the listing link
 - [x] Firefox Add-ons: create an account, submit 2.0.1 by hand ([PUBLISHING.md](PUBLISHING.md))
 - [x] GitHub release `v2.0.1`
 - [x] Save the store API keys as repo secrets, so releases from 2.0.2 on reach the stores automatically
@@ -13,10 +21,15 @@ What's left to do, so the owner and contributors can follow along. Finished work
 ## Extension
 
 - [x] Check the library after a claim (2.0.2)
+- [x] Steam: off by default, with a warning before it's switched on (2.0.2)
+- [x] A weekly check, and making up for checks missed while the browser was closed (2.1.0)
+- [x] Pause Epic for a day when it refuses more free games, after checking the library (2.1.0)
 - [ ] Store links on the website and README, once listings are approved (`site/links.json`)
 - [x] Daily store check in CI: catch store site changes before users do
 - [x] Translations: the store listing (2.0.2). The long texts need a native check and are pasted into the store dashboards by hand
 - [x] Translations: the popup, the notifications and the security-check bar (2.1.0). They need a native check too
+- [ ] Native speakers check the 12 translations: popup, store name and description, long store texts
+- [ ] Ideas from user requests: filters for other stores, a minimum normal price, Firefox for Android ([research](research/user-requests.md))
 
 ## Future features (not scheduled yet)
 
@@ -43,12 +56,18 @@ From the competitor research in December 2026 (ideas only; their code is GPL and
 
 ## Testing
 
+`npm run live` tries a build on the real stores in a browser of its own.
+
 - [x] The library check after an Epic claim, live (2.0.2-rc.1)
-- [ ] Prime Gaming with a Prime account (only mock-tested so far)
 - [x] A Fab claim, live (December 2026)
-- [ ] Fab's hCaptcha prompt, live
 - [x] An itch.io claim with its library check, live (2.1.0-rc.1)
+- [x] STOVE claims with their library check, live (2.1.0-rc.7)
 - [x] The **Allow all** setup on a fresh install (Chromium, all 7 stores, December 2026)
+- [x] Steam, GOG, IndieGala, itch.io, Fab and Other stores in one signed-in check, live (2.1.0-rc.8)
+- Epic can't be tested that way: its security check refuses the test browser. It's tested in an everyday browser instead
+- [ ] IndieGala's wheel: a spin by the extension itself (so far only "already spun today")
+- [ ] Prime Gaming with a Prime account (only mock-tested so far)
+- [ ] Fab's hCaptcha prompt, live
 
 ## Project
 

@@ -574,6 +574,18 @@ const scenarios = {
     expect: (s, st) => bannerOk(s, st) && st.cfPassed === true,
   },
 
+  // A check that comes back every time: given up after three, and the store's next game isn't tried.
+  epiccheckloop: {
+    stores: ['epic'],
+    settings: { epicPace: false },
+    maxWait: 150_000,
+    async routes(ctx, st) { await epicRoutes(ctx, st, { paid: false, cloudflare: true, cfLoop: true }); },
+    expect: (s, st) =>
+      s.attempts['epic:hollow-lantern']?.status === 'needsAttention' && /keeps coming back/.test(s.attempts['epic:hollow-lantern'].message) &&
+      s.log.filter((l) => /needs you: captcha/.test(l.msg)).length === 3 && !st.hits.some((h) => h.endsWith('/p/second-lantern')) &&
+      s.log.some((l) => /The other stores go on/.test(l.msg)) && s.log.some((l) => /^Check finished/.test(l.msg)),
+  },
+
   // A captcha inside Epic's checkout frame: the bar shows on the page around it, and goes away after.
   epicframecaptcha: {
     stores: ['epic'],
@@ -954,7 +966,7 @@ const bannerOk = (s, st) =>
   st.attnShown === true && !/^⚠/.test(st.titleAfter || '') &&
   s.log.filter((l) => /needs you: captcha/.test(l.msg)).length === 1 && s.log.some((l) => /thanks, carrying on/.test(l.msg));
 
-async function epicRoutes(ctx, st, { paid, base, limit = false, limitLate = false, flip, ja, neverOwned, region, cloudflare, frameCaptcha }) {
+async function epicRoutes(ctx, st, { paid, base, limit = false, limitLate = false, flip, ja, neverOwned, region, cloudflare, cfLoop, frameCaptcha }) {
   st.owned = false;
   if (frameCaptcha) await ctx.route(/hcaptcha\.com/, (r) => r.fulfill(html('captcha')));
   await ctx.route(/epicgames\.com/, async (route) => {
@@ -966,7 +978,13 @@ async function epicRoutes(ctx, st, { paid, base, limit = false, limitLate = fals
         catalogNs: { mappings: [{ pageSlug: 'hollow-lantern', pageType: 'productHome' }] },
         keyImages: [{ type: 'OfferImageWide', url: 'https://cdn.invalid/img.jpg' }],
         promotions: { promotionalOffers: [{ promotionalOffers: [{ startDate: iso(-1), endDate: iso(5), discountSetting: { discountPercentage: 0 } }] }], upcomingPromotionalOffers: [] },
-      }, {
+      }, ...(cfLoop ? [{
+        title: 'Second Lantern', id: 'off2', namespace: 'ns2', description: 'Another one.', offerType: 'BASE_GAME',
+        price: { totalPrice: { discountPrice: 0, originalPrice: 999 } },
+        catalogNs: { mappings: [{ pageSlug: 'second-lantern', pageType: 'productHome' }] },
+        keyImages: [],
+        promotions: { promotionalOffers: [{ promotionalOffers: [{ startDate: iso(-1), endDate: iso(6), discountSetting: { discountPercentage: 0 } }] }], upcomingPromotionalOffers: [] },
+      }] : []), {
         // Holiday-sale mystery game: listed as upcoming, never claimed.
         title: 'Mystery Game 9 - Holiday Sale', id: 'mys9', namespace: 'nsm', description: 'Mystery Game 9 - Holiday Sale', offerType: 'BASE_GAME',
         price: { totalPrice: { discountPrice: 0, originalPrice: 0 } },
@@ -986,7 +1004,7 @@ async function epicRoutes(ctx, st, { paid, base, limit = false, limitLate = fals
     }
     if (u.pathname === '/graphql') return route.fulfill({ json: { data: { Catalog: { searchStore: { elements: [], paging: { total: 0 } } } } } });
     if (u.pathname === '/__fgc/passed') {
-      st.cfPassed = true;
+      st.cfPassed = !cfLoop;
       return route.fulfill({ status: 204, body: '' });
     }
     if (cloudflare && !st.cfPassed && u.pathname.startsWith('/en-US/p/hollow-lantern')) {

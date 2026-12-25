@@ -172,9 +172,15 @@ async function handleMessage(msg, sender) {
       const p = pendingForSender(msg, sender);
       if (!p) return { ok: false };
       const reason = Object.hasOwn(ATTENTION, msg.reason) ? msg.reason : 'captcha';
+      const waiting = p.waitingFrame !== undefined;
+      p.reason = reason;
+      // Some checks come back however often they're passed: don't hold up the other stores for them.
+      if (reason === 'captcha' && !waiting && (p.checks = (p.checks || 0) + 1) > MAX_CHECKS) {
+        p.resolve({ status: 'needsAttention', message: 'The security check keeps coming back', blocked: true });
+        return { ok: false };
+      }
       p.deadline = Math.max(p.deadline, Date.now() + 10 * 60_000);
       showBanner(p.tabId, reason);
-      const waiting = p.waitingFrame !== undefined;
       p.waitingFrame = sender.frameId;
       if (!p.attention) p.attentionAt = Date.now();
       p.attention = true;
@@ -208,6 +214,7 @@ async function handleMessage(msg, sender) {
 
 /** Shows the "needs you" bar in a claim tab, or takes it away (no reason). */
 // Why a page script can ask for the user, and the message for each.
+const MAX_CHECKS = 3; // security checks in one claim
 const ATTENTION = { captcha: 'attnCaptcha', epicGate: 'attnEpicGate', fabEula: 'attnFabEula', stoveTerms: 'attnStoveTerms' };
 
 function showBanner(tabId, reason = '') {
@@ -664,6 +671,10 @@ async function processStore(store, settings, ctx) {
     if (store === 'fab' && r.status === 'claimed') ctx.lastFabClaimAt = Date.now();
     if (r.status === 'claimed') ctx.claimed.push(item);
     if (r.status === 'notLoggedIn' || r.status === 'limited') break;
+    if (r.blocked) {
+      await log(`[${store}] stopping for now: a security check is in the way. The other stores go on`);
+      break;
+    }
   }
 }
 
