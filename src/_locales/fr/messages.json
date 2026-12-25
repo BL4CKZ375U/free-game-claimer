@@ -404,6 +404,12 @@
   "optSkipMature": {
     "message": "Écarter les jeux avec nudité ou contenu sexuel"
   },
+  "optStoveTerms": {
+    "message": "Accepter les conditions de commande de STOVE à ma place"
+  },
+  "optStoveTermsHint": {
+    "message": "STOVE le demande à chaque commande. Si l'option est activée, l'extension clique sur « Purchase », uniquement si le prix est de 0 ; sinon, elle attend que vous le fassiez."
+  },
   "optSkipAdult": {
     "message": "Ignorer les jeux réservés aux adultes (19+)"
   },
@@ -626,9 +632,6 @@
   "noteItch": {
     "message": "Nécessite l'accès à tous les sites itch.io : chaque créateur a le sien"
   },
-  "noteStove": {
-    "message": "Liste et notifications seulement : à récupérer vous-même sur STOVE"
-  },
   "noteOther": {
     "message": "Ubisoft, itch.io, Battle.net… · liste et notifications seulement"
   },
@@ -640,6 +643,9 @@
   },
   "attnEpicGate": {
     "message": "Epic demande une vérification de l'âge ou un code PIN parental. Veuillez y répondre dans l'onglet ouvert."
+  },
+  "attnStoveTerms": {
+    "message": "STOVE vous demande d'accepter ses conditions de commande. Veuillez les lire, puis cliquer sur « Purchase » dans l'onglet ouvert si le montant est de 0."
   },
   "attnFabEula": {
     "message": "Fab vous demande d'accepter une fois son contrat de licence utilisateur final. Veuillez le lire et cocher la case dans l'onglet ouvert."

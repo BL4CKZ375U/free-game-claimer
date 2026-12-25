@@ -135,7 +135,7 @@
       'box-sizing:border-box;padding:10px 16px;background:#1b1f2a;color:#fff;border-bottom:3px solid #ffb020;' +
       'font:600 14px/1.4 system-ui,sans-serif;text-align:center';
     bar.dir = 'auto';
-    const what = api.i18n.getMessage({ epicGate: 'attnEpicGate', fabEula: 'attnFabEula' }[reason] || 'bannerCaptcha');
+    const what = api.i18n.getMessage({ epicGate: 'attnEpicGate', fabEula: 'attnFabEula', stoveTerms: 'attnStoveTerms' }[reason] || 'bannerCaptcha');
     bar.textContent = `⚠ Free Game Claimer: ${what} ${api.i18n.getMessage('bannerAfter')}`;
     host.attachShadow({ mode: 'open' }).append(bar);
     document.documentElement.append(host);

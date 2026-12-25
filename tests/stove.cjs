@@ -21,8 +21,9 @@ const load = () => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', '
     image: 'https://images.example/900001.png',
     description: 'Made-up text for the test.',
     endDate: '2030-01-20T00:00:00.000Z',
-    status: 'manual',
+    status: 'available',
     note: '100% off sale',
+    saleId: String(load().value.contents.find((p) => p.product_no === 900001).amount.discount_period.start),
   });
   assert.equal(items[1].image, 'https://images.example/900002-square.png', 'falls back to the square image');
 

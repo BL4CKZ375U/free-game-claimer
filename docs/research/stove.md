@@ -4,6 +4,18 @@ Checked on 2026-12-24, without an account. Every point is marked **SEEN** (on a 
 
 **Recommendation: build it, in two steps.** List the games first; done. **Listing was built in 2.1.0** (`src/stores/stove.js`). Add claiming once someone with an account has walked through the checklist below. Effort: **S** for listing, **M** for claiming.
 
+## Claiming, seen live (2026-12-25, signed in)
+
+**This replaces the guesses about claiming further down.** Claiming was built from it in 2.1.0 (`src/content/stove.js`). The last button was not pressed in this check, so what follows it is still unseen.
+
+- **Buy Now** on a 100%-off game's page opens a window on that same page: "Order/Payment", the one game, "Final Payment Amount $0.00" and a **Purchase $0.00** button. No cart, no `pay.onstove.com`, no payment method, no captcha.
+- **No box to tick.** Above the button it says "I have reviewed and agree to the notes and order details": pressing the button is the agreement, on every order. The notes are about refunds, in-game purchases and who sells the game; nothing about passing on personal data. This account had ordered on STOVE before, so a first order may show more.
+- The only checkbox is "Apply max discount" (`#buy-now-max-discount`), switched off.
+- Owned: an "In Library" tag above the title and a **Play** button instead of Buy Now. Signed out: a "Log In" button in the header.
+- STOVE's bot check (Akamai) answers a headless browser with a web page instead of the list. A normal Chrome gets the list.
+
+What the extension does: it presses the button only if the page's data, the final amount and the button all say 0 and the window names this game; then it reloads the page and looks for "In Library". If boxes do appear, it ticks one about terms or notes; one about personal data, other companies or advertising is left to the user.
+
 ## Terms on automation (read in a browser, 2026-12-24)
 
 - The operation policy (8.1.4) bans programs that disable technical protection or disrupt the normal operation of the service. It names no bots or scripts.

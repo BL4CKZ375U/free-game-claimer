@@ -99,10 +99,9 @@ export const STORES = {
     short: 'STOVE',
     loginUrl: 'https://store.onstove.com/en',
     homeUrl: 'https://store.onstove.com/en',
-    // Only the store's search. Its pages are opened by the user, never scripted.
-    origins: ['https://api.onstove.com/*'],
-    note: 'noteStove',
-    notifyOnly: true,
+    // The search (without cookies) and, for claims, the store's own pages.
+    origins: ['https://api.onstove.com/*', 'https://store.onstove.com/*'],
+    script: 'stove',
   },
   other: {
     name: 'Other stores',
@@ -189,6 +188,8 @@ export const DEFAULT_SETTINGS = {
   indiegalaWheel: false,
   // STOVE: games rated for adults only
   stoveSkipAdult: true,
+  // STOVE: agree to its order notes for the user (on by default; can be switched off)
+  stoveAcceptTerms: true,
   // Other stores
   otherPlatforms: { ubisoft: true, itchio: true, battlenet: true, origin: true, humble: true, vr: true, 'drm-free': false, android: false, ios: false, playstation: false, xbox: false, switch: false },
   welcomeDone: false,
@@ -210,6 +211,7 @@ export const FAB_PAUSE_MS = [10_000, 25_000];
 // check, with a pause (random in this range) after each claim.
 export const ITCH_MAX_PER_CHECK = 10;
 export const ITCH_PAUSE_MS = [10_000, 25_000];
+export const STOVE_PAUSE_MS = [10_000, 25_000];
 // Items first seen within this window get a "New" tag.
 export const NEW_TAG_MS = 24 * 60 * 60 * 1000;
 

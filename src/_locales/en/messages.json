@@ -467,6 +467,12 @@
   "optSkipMature": {
     "message": "Skip games with nudity or sexual content"
   },
+  "optStoveTerms": {
+    "message": "Agree to STOVE's order notes for me"
+  },
+  "optStoveTermsHint": {
+    "message": "Every order on STOVE asks for this. When on, the extension presses \"Purchase\", only at a price of 0; when off, it waits for you to do it."
+  },
   "optSkipAdult": {
     "message": "Skip games rated for adults only (19+)"
   },
@@ -709,9 +715,6 @@
   "noteItch": {
     "message": "Needs access to all itch.io sites: each creator has their own"
   },
-  "noteStove": {
-    "message": "List & notify only: claim them on STOVE yourself"
-  },
   "noteOther": {
     "message": "Ubisoft, itch.io, Battle.net… · list & notify only"
   },
@@ -724,6 +727,9 @@
   },
   "attnEpicGate": {
     "message": "Epic asks for an age check or a parental PIN. Please answer it in the opened tab."
+  },
+  "attnStoveTerms": {
+    "message": "STOVE asks you to agree to its order notes. Please read them and press \"Purchase\" in the opened tab, if the amount is 0."
   },
   "attnFabEula": {
     "message": "Fab asks you to accept its End User License Agreement once. Please read it and tick the box in the opened tab."

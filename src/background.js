@@ -11,6 +11,7 @@ import {
   EPIC_LIMIT_MS,
   ITCH_MAX_PER_CHECK,
   ITCH_PAUSE_MS,
+  STOVE_PAUSE_MS,
   PRIME_DESTINATIONS,
   RATE_SNOOZE_MS,
   RATE_MAX_ASKS,
@@ -207,7 +208,7 @@ async function handleMessage(msg, sender) {
 
 /** Shows the "needs you" bar in a claim tab, or takes it away (no reason). */
 // Why a page script can ask for the user, and the message for each.
-const ATTENTION = { captcha: 'attnCaptcha', epicGate: 'attnEpicGate', fabEula: 'attnFabEula' };
+const ATTENTION = { captcha: 'attnCaptcha', epicGate: 'attnEpicGate', fabEula: 'attnFabEula', stoveTerms: 'attnStoveTerms' };
 
 function showBanner(tabId, reason = '') {
   api.tabs.sendMessage(tabId, { type: 'fgc:banner', reason }, { frameId: 0 }).catch(() => {});
@@ -345,7 +346,7 @@ const recheckAfterLogin = new Set();
 function runAll(trigger, { force = false, only = null } = {}) {
   return withBusy(async () => {
     const { settings, games: lists } = await getAll();
-    const ctx = { force, claimed: [], newItems: [], lastEpicClaimAt: 0, lastFabClaimAt: 0, lastItchClaimAt: 0, itchTabs: 0 };
+    const ctx = { force, claimed: [], newItems: [], lastEpicClaimAt: 0, lastFabClaimAt: 0, lastItchClaimAt: 0, lastStoveClaimAt: 0, itchTabs: 0 };
     await setRunning(t('checkingStores'));
     if (!only) await patch({ lastFull: Date.now() });
     await log(only ? `Checking ${only.map((s) => STORES[s].name).join(', ')} again (you logged in)` : `Check started (${trigger === 'manual' ? 'manual' : 'scheduled'})`);
@@ -581,7 +582,7 @@ async function processStore(store, settings, ctx) {
   }
   await patch({ seen });
 
-  // "Ended" or "not free" was about an earlier sale of the same itch.io game: try the new one.
+  // "Ended" or "not free" was about an earlier sale of the same game (itch.io, STOVE): try the new one.
   const { attempts } = await getAll();
   const oldSale = items.filter((i) => i.saleId && attempts[i.key]?.saleId && attempts[i.key].saleId !== i.saleId);
   if (oldSale.length) {
@@ -646,7 +647,14 @@ async function processStore(store, settings, ctx) {
       await setRunning(t('waitBeforeClaim', Math.round(wait / 1000), 'itch.io'), { waitUntil: Date.now() + wait, waitStore: 'itch' });
       await sleepAwake(wait);
     }
+    if (store === 'stove' && ctx.lastStoveClaimAt) {
+      const [min, max] = STOVE_PAUSE_MS;
+      const wait = min + Math.floor(Math.random() * (max - min));
+      await setRunning(t('waitBeforeClaim', Math.round(wait / 1000), 'STOVE'), { waitUntil: Date.now() + wait, waitStore: 'stove' });
+      await sleepAwake(wait);
+    }
     const r = await claimItem(item);
+    if (store === 'stove') ctx.lastStoveClaimAt = r.status === 'claimed' ? Date.now() : 0;
     if (store === 'itch') {
       ctx.itchTabs++;
       ctx.lastItchClaimAt = r.status === 'claimed' ? Date.now() : 0;
@@ -712,8 +720,10 @@ async function addCode(entry) {
 async function claimItem(item) {
   await setRunning(t('claimingGame', item.title));
   await log(`[${item.store}] claiming "${item.title}"`);
-  // The page script never sees the settings; Fab only gets the one choice it acts on.
-  const data = item.store === 'fab' ? { acceptEula: (await getAll()).settings.fabAcceptEula === true } : undefined;
+  // The page script never sees the settings; Fab and STOVE only get the one choice they act on.
+  const { settings: now } = await getAll();
+  const data =
+    item.store === 'fab' ? { acceptEula: now.fabAcceptEula === true } : item.store === 'stove' ? { acceptTerms: now.stoveAcceptTerms === true } : undefined;
   const r = await runTask(
     { store: item.store, mode: 'claim', url: item.url, item, data },
     { timeout: item.store === 'epic' ? 240_000 : 150_000 }
@@ -804,7 +814,7 @@ async function claimItem(item) {
       await log(`[${item.store}] failed "${item.title}": ${r.message || r.status}`, 'error');
     }
   }
-  // Which sale it was about: a later sale of the same itch.io game starts afresh (see processStore).
+  // Which sale it was about: a later sale of the same game (itch.io, STOVE) starts afresh (see processStore).
   if (item.saleId && attempts[item.key]) attempts[item.key].saleId = item.saleId;
   await patch({ claimed, attempts });
   return r;
@@ -818,7 +828,7 @@ async function verifyClaim(item) {
   try {
     if (item.store === 'steam') return await verifySteam(item);
     if (item.store === 'gog' && item.key.startsWith('gog:giveaway:')) return await verifyGogGiveaway();
-    if (['epic', 'itch'].includes(item.store) && isStoreUrl(item.url, item.store)) {
+    if (['epic', 'itch', 'stove'].includes(item.store) && isStoreUrl(item.url, item.store)) {
       await setRunning(t('checkingLibrary', item.title));
       // The page can lag behind the order for a few seconds: look twice before saying no.
       for (const delay of [3000, 15000]) {

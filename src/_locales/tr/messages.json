@@ -404,6 +404,12 @@
   "optSkipMature": {
     "message": "Çıplaklık veya cinsel içerik bulunan oyunları atla"
   },
+  "optStoveTerms": {
+    "message": "STOVE sipariş notlarını benim yerime kabul et"
+  },
+  "optStoveTermsHint": {
+    "message": "STOVE bunu her siparişte ister. Açıkken uzantı, yalnızca fiyat 0 ise \"Purchase\" düğmesine basar; kapalıyken bunu sizin yapmanızı bekler."
+  },
   "optSkipAdult": {
     "message": "Yalnızca yetişkinlere yönelik (19+) oyunları atla"
   },
@@ -626,9 +632,6 @@
   "noteItch": {
     "message": "Tüm itch.io sitelerine erişim gerekir: her geliştiricinin kendi sitesi var"
   },
-  "noteStove": {
-    "message": "Yalnızca liste ve bildirim: STOVE üzerinden kendiniz alın"
-  },
   "noteOther": {
     "message": "Ubisoft, itch.io, Battle.net… · yalnızca liste ve bildirim"
   },
@@ -640,6 +643,9 @@
   },
   "attnEpicGate": {
     "message": "Epic, yaş doğrulaması veya ebeveyn PIN kodu istiyor. Lütfen açılan sekmede yanıtlayın."
+  },
+  "attnStoveTerms": {
+    "message": "STOVE, sipariş notlarını kabul etmenizi istiyor. Lütfen okuyun ve tutar 0 ise açılan sekmede \"Purchase\" düğmesine basın."
   },
   "attnFabEula": {
     "message": "Fab, Son Kullanıcı Lisans Sözleşmesini bir kez kabul etmenizi istiyor. Lütfen açılan sekmede sözleşmeyi okuyup kutuyu işaretleyin."

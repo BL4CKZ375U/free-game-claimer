@@ -212,24 +212,58 @@ const scenarios = {
     // A slow page looks the same: the store itself isn't marked as logged out.
     expect: (s, st) => !st.spins && s.wheel?.status === 'notLoggedIn' && s.storeStatus.indiegala?.status === 'ok',
   },
-  // STOVE is list-only: one search without cookies, and no tab.
+  // STOVE: the $0 order in the window on the game's page, then the page says "In Library".
   stove: {
     stores: ['stove'],
-    async routes(ctx, st) {
-      const answer = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'stove-search.json'), 'utf8'));
-      const day = 86_400_000;
-      for (const p of answer.value.contents) if (p.product_no === 900001) p.amount.discount_period = { start: Date.now() - day, end: Date.now() + day };
-      await ctx.route(/onstove\.com/, (route) => {
-        const req = route.request();
-        st.hits.push(`${req.method()} ${new URL(req.url()).host}`);
-        st.nation = req.headers()['x-nation'];
-        if (req.headers().cookie) st.leaked = true;
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(answer) });
-      });
-    },
+    async routes(ctx, st) { await stoveRoutes(ctx, st); },
     expect: (s, st) =>
-      s.games.stove.some((g) => g.id === '900001' && g.status === 'manual') && !Object.keys(s.claimed || {}).length &&
-      st.hits.length > 0 && st.hits.every((h) => h === 'GET api.onstove.com') && st.nation === 'US' && !st.leaked,
+      s.claimed['stove:900001']?.how === 'claimed' && s.claimed['stove:900001'].verified === true && st.orders === 1 && st.nation === 'US' && !st.leaked && !st.cart,
+  },
+  stoveowned: {
+    stores: ['stove'],
+    async routes(ctx, st) { await stoveRoutes(ctx, st, { owned: true }); },
+    expect: (s, st) => s.claimed['stove:900001']?.how === 'owned' && !st.orders,
+  },
+  stoveloggedout: {
+    stores: ['stove'],
+    async routes(ctx, st) { await stoveRoutes(ctx, st, { loggedOut: true }); },
+    expect: (s, st) => s.storeStatus.stove?.status === 'notLoggedIn' && !Object.keys(s.claimed || {}).length && !st.orders,
+  },
+  // The page says free, the final amount doesn't: never ordered. (The struck-through price is no reason to stop.)
+  stovepaid: {
+    stores: ['stove'],
+    async routes(ctx, st) { await stoveRoutes(ctx, st, { total: '$4.99', button: 'Purchase $4.99' }); },
+    expect: (s, st) => s.attempts['stove:900001']?.status === 'notFree' && !st.orders,
+  },
+  // The two amounts disagree: stop.
+  stovemixed: {
+    stores: ['stove'],
+    async routes(ctx, st) { await stoveRoutes(ctx, st, { total: '$0.00', button: 'Purchase ₩5,500' }); },
+    expect: (s, st) => s.attempts['stove:900001']?.status === 'notFree' && !st.orders,
+  },
+  stoveothergame: {
+    stores: ['stove'],
+    async routes(ctx, st) { await stoveRoutes(ctx, st, { inOrder: 'Another Game' }); },
+    expect: (s, st) => /something else/.test(s.attempts['stove:900001']?.message) && !st.orders,
+  },
+  // The option is off: the extension opens the order and waits; the user presses the button.
+  stoveterms: {
+    stores: ['stove'],
+    settings: { stoveAcceptTerms: false },
+    async routes(ctx, st) { await stoveRoutes(ctx, st, { userPresses: 9000 }); },
+    expect: (s, st) => s.claimed['stove:900001']?.how === 'claimed' && st.orders === 1 && st.pressedBy === 'user' && s.log.some((l) => /agree to its order notes/.test(l.msg)),
+  },
+  // Two boxes: the terms are ticked, the one about personal data is left to the user.
+  stoveconsent: {
+    stores: ['stove'],
+    async routes(ctx, st) { await stoveRoutes(ctx, st, { consent: true, userPresses: 9000 }); },
+    expect: (s, st) => s.claimed['stove:900001']?.how === 'claimed' && st.orders === 1 && st.pressedBy === 'user' && st.boxes === 'true,false',
+  },
+  // The order never reaches the library: an error, tried again later, and ordered only once.
+  stovenotconfirmed: {
+    stores: ['stove'],
+    async routes(ctx, st) { await stoveRoutes(ctx, st, { lost: true }); },
+    expect: (s, st) => !s.claimed['stove:900001'] && /did not confirm/.test(s.attempts['stove:900001']?.message) && st.orders === 1,
   },
   // Steam's rate limit: an ordinary failure, retried later.
   steambusy: {
@@ -784,6 +818,64 @@ async function wheelRoutes(ctx, st) {
         }, 1000);</script>`}`));
     }
     return route.fulfill({ status: 404, body: '' });
+  });
+}
+
+/** STOVE's search and a game page with its order window, as seen live (Dec 2026). */
+async function stoveRoutes(ctx, st, o = {}) {
+  const answer = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'stove-search.json'), 'utf8'));
+  const day = 86_400_000;
+  answer.value.contents = answer.value.contents.filter((p) => p.product_no === 900001).slice(0, 1);
+  for (const p of answer.value.contents) p.amount.discount_period = { start: Date.now() - day, end: Date.now() + day };
+  st.owned = !!o.owned;
+  st.orders = 0;
+  await ctx.route(/onstove\.com/, (route) => {
+    const req = route.request(); const u = new URL(req.url()); st.hits.push(`${req.method()} ${u.host}${u.pathname}`);
+    if (u.host === 'api.onstove.com') {
+      st.nation = req.headers()['x-nation'];
+      if (req.headers().cookie) st.leaked = true;
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(answer) });
+    }
+    if (u.pathname === '/__fgc/order') {
+      st.orders++;
+      st.pressedBy = u.searchParams.get('by');
+      st.boxes = u.searchParams.get('boxes');
+      if (!o.lost) st.owned = true;
+      return route.fulfill({ status: 204, body: '' });
+    }
+    if (u.pathname.includes('/cart')) st.cart = true;
+    if (u.pathname !== '/en/games/900001') return route.fulfill({ status: 404, body: '' });
+    return route.fulfill(html(`<title>Sample Quest Discount | 100% Off | STOVE</title>
+      <script type="application/ld+json">{"@type":"Product","name":"Sample Quest","offers":{"@type":"Offer","price":0,"priceCurrency":"USD"}}</script>
+      <div id="gnb"></div><p>Its bonus chapter is not available in your region.</p>
+      <a href="/en/games/5"><span><span>In Library</span></span> Some other game</a>
+      <aside><div id="tag"></div><h2>Sample Quest</h2><s>$4.99</s> 100% <b>$0.00</b><div id="cta"></div></aside><div id="modal"></div>
+      <script>
+        const $ = (id) => document.getElementById(id);
+        let by = 'extension';
+        setTimeout(() => {
+          $('gnb').innerHTML = ${o.loggedOut ? `'<button class="$gnb-user-button-login"><span>Log In</span></button>'` : `'<button id="gnb-user-menu-button-target">me</button>'`};
+          ${st.owned
+            ? `$('tag').innerHTML = '<span class="badge"><span> In Library </span></span>'; $('cta').innerHTML = '<button>Play</button>';`
+            : `$('cta').innerHTML = '<button type="button"><span> Buy Now </span></button><button type="button"><span> Cart </span></button>';
+               $('cta').children[0].onclick = open; $('cta').children[1].onclick = () => fetch('/en/cart/add');`}
+        }, 1200);
+        function open() {
+          setTimeout(() => {
+            $('modal').innerHTML = \`<div class="window"><div><h3>Order/Payment</h3><input id="buy-now-max-discount" type="checkbox" disabled>
+              <p>${o.inOrder || 'Sample Quest'}</p> $0.00 <s>$4.99</s></div>
+              <div><dl><dt>Product Price</dt> <dd>$4.99</dd></dl><dl><dt>Final Payment Amount</dt> <dd>${o.total || '$0.00'}</dd></dl>
+              ${o.consent ? '<label><input type="checkbox" class="c"> I agree to the terms of use</label><label><input type="checkbox" class="c"> I agree that my personal data goes to a third party</label>' : ''}
+              <p>I have reviewed and agree to <a href="#">the notes</a> and order details.</p>
+              <button type="button" id="buy"><span> ${o.button || 'Purchase $0.00'} </span></button></div></div>\`;
+            $('buy').onclick = () => {
+              const boxes = [...document.querySelectorAll('.c')].map((c) => c.checked).join();
+              fetch('/__fgc/order?by=' + by + '&boxes=' + boxes).then(() => { $('modal').innerHTML = ''; });
+            };
+            ${o.userPresses ? `setTimeout(() => { by = 'user'; $('buy')?.click(); }, ${o.userPresses});` : ''}
+          }, 700);
+        }
+      </script>`));
   });
 }
 

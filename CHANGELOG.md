@@ -7,6 +7,11 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.1.0-rc.7] — 2026-12-25
+### Added
+- **STOVE games are claimed automatically**, at a price of 0 only: the page's data, the final amount and the button must all say so. Your cart is never touched, and the library is checked afterwards. New optional site access: `https://store.onstove.com/*` (STOVE asks for access once more).
+- Option under STOVE: "Agree to STOVE's order notes for me" (on by default, like Fab's). When off, the extension opens the order and waits for you to press the button.
+
 ## [2.1.0-rc.6] — 2026-12-25
 ### Fixed
 - Epic claims paused for a day although the order had gone through: when Epic says "no more free games", your library is checked first. Finding the game there also ends a pause, and so does updating the extension.

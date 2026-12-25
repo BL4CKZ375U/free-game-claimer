@@ -1,5 +1,5 @@
-// STOVE (store.onstove.com): paid games that cost 0 for a while. List-only: claiming goes
-// through its checkout, with terms only the user can accept. See docs/research/stove.md
+// STOVE (store.onstove.com): paid games that cost 0 for a while. Claimed on the game's own
+// page (src/content/stove.js). See docs/research/stove.md
 import { fetchJson } from './http.js';
 import { safeImage } from '../shared/constants.js';
 
@@ -73,8 +73,9 @@ export function parseStove(json, { now = Date.now(), skipAdult = false } = {}) {
       image: safeImage(p.title_image_rectangle) || safeImage(p.title_image_square),
       description: String(p.short_piece || '').replace(/\s+/g, ' ').trim(),
       endDate: new Date(end).toISOString(),
-      status: 'manual',
+      status: 'available',
       note: '100% off sale',
+      saleId: String(p.amount.discount_period.start), // a later sale of the same game is tried again
     });
   }
   return items;

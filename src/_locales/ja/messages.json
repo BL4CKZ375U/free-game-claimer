@@ -392,6 +392,12 @@
   "optSkipMature": {
     "message": "ヌードや性的な内容を含むゲームをスキップ"
   },
+  "optStoveTerms": {
+    "message": "STOVEの注文時の注意事項に代わりに同意する"
+  },
+  "optStoveTermsHint": {
+    "message": "STOVEは注文のたびに同意を求めます。オンにすると、価格が0の場合に限り拡張機能が「Purchase」を押します。オフの場合は、あなたが操作するまで待ちます。"
+  },
   "optSkipAdult": {
     "message": "成人向け（19+）のゲームをスキップ"
   },
@@ -614,9 +620,6 @@
   "noteItch": {
     "message": "itch.ioの全サイトへのアクセスが必要です（制作者ごとにサイトが異なるため）"
   },
-  "noteStove": {
-    "message": "一覧と通知のみ：STOVEでご自身で受け取ってください"
-  },
   "noteOther": {
     "message": "Ubisoft、itch.io、Battle.netなど · 一覧表示と通知のみ"
   },
@@ -628,6 +631,9 @@
   },
   "attnEpicGate": {
     "message": "Epicが年齢確認または保護者用PINを求めています。開いたタブで入力してください。"
+  },
+  "attnStoveTerms": {
+    "message": "STOVEが注文時の注意事項への同意を求めています。内容を読み、金額が0であれば、開いたタブで「Purchase」を押してください。"
   },
   "attnFabEula": {
     "message": "Fabがエンドユーザー使用許諾契約への同意を1回だけ求めています。開いたタブで内容を読み、チェックを入れてください。"

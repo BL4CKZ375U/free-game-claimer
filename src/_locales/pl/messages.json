@@ -428,6 +428,12 @@
   "optSkipMature": {
     "message": "Pomijaj gry z nagością lub treściami seksualnymi"
   },
+  "optStoveTerms": {
+    "message": "Akceptuj za mnie uwagi do zamówienia STOVE"
+  },
+  "optStoveTermsHint": {
+    "message": "STOVE wymaga tego przy każdym zamówieniu. Gdy opcja jest włączona, rozszerzenie klika „Purchase”, tylko przy cenie 0; gdy wyłączona, czeka, aż zrobisz to samodzielnie."
+  },
   "optSkipAdult": {
     "message": "Pomijaj gry tylko dla dorosłych (19+)"
   },
@@ -650,9 +656,6 @@
   "noteItch": {
     "message": "Wymaga dostępu do wszystkich stron itch.io: każdy twórca ma własną"
   },
-  "noteStove": {
-    "message": "Tylko lista i powiadomienia: odbierz je na STOVE samodzielnie"
-  },
   "noteOther": {
     "message": "Ubisoft, itch.io, Battle.net… · tylko lista i powiadomienia"
   },
@@ -664,6 +667,9 @@
   },
   "attnEpicGate": {
     "message": "Epic prosi o potwierdzenie wieku lub PIN rodzicielski. Podaj je w otwartej karcie."
+  },
+  "attnStoveTerms": {
+    "message": "STOVE prosi o akceptację uwag do zamówienia. Przeczytaj je i kliknij „Purchase” w otwartej karcie, jeśli kwota wynosi 0."
   },
   "attnFabEula": {
     "message": "Fab prosi o jednorazową akceptację Umowy licencyjnej użytkownika końcowego. Przeczytaj ją i zaznacz pole w otwartej karcie."

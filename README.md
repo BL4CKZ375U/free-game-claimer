@@ -13,7 +13,7 @@ A browser extension for **Chrome** and **Firefox** (desktop and Android) that fi
 | **itch.io** | Paid games that are 100% off for a while (up to 3 pages of itch.io's sales per check) | The creator's page → **No thanks, just take me to the downloads** → **Claim game**. At most 10 per check |
 | **Prime Gaming** (Luna) | Games on the claims page, including regional sites (UK, DE, FR, IT, ES, CA, NL, BE, PL, SE) | Claims games for the Amazon Games app in place. Games that come as a **GOG / Microsoft / Legacy Games code** are claimed and the code is saved; GOG codes can be redeemed automatically |
 | **Fab** (Unreal assets) | fab.com limited-time free assets | Picks the free personal licence and completes Fab's $0 checkout (never a priced one) |
-| **STOVE** — *list only* | Paid games that are free for a while | Lists them with a link. Claim them on STOVE yourself: its checkout asks you to accept terms |
+| **STOVE** | Paid games that are free for a while | Orders them at $0 on the game's own page, and agrees to STOVE's order notes for you (an option; when off, it waits for you to press the button) |
 | **Other stores** — *list only* | Free games on Ubisoft, itch.io, Battle.net, EA, Humble Bundle, Meta Quest and other VR, DRM-free sites, mobile and consoles, from the [GamerPower](https://www.gamerpower.com/) giveaway feed. You pick which | Lists them with a link. Claim them on the store yourself |
 
 ## Features

@@ -392,6 +392,12 @@
   "optSkipMature": {
     "message": "跳过含有裸露或色情内容的游戏"
   },
+  "optStoveTerms": {
+    "message": "代我同意 STOVE 的订单须知"
+  },
+  "optStoveTermsHint": {
+    "message": "STOVE 每次下单都会要求同意。开启后，仅当价格为 0 时，扩展会点击“Purchase”；关闭时，会等待你自行操作。"
+  },
   "optSkipAdult": {
     "message": "跳过仅限成人（19+）的游戏"
   },
@@ -614,9 +620,6 @@
   "noteItch": {
     "message": "需要访问所有 itch.io 站点：每位创作者都有自己的站点"
   },
-  "noteStove": {
-    "message": "仅列出并通知：请自行在 STOVE 领取"
-  },
   "noteOther": {
     "message": "Ubisoft、itch.io、Battle.net 等 · 仅列出和通知"
   },
@@ -628,6 +631,9 @@
   },
   "attnEpicGate": {
     "message": "Epic 要求进行年龄验证或输入家长 PIN 码。请在打开的标签页中完成。"
+  },
+  "attnStoveTerms": {
+    "message": "STOVE 要求你同意其订单须知。请阅读，如果金额为 0，请在打开的标签页中点击“Purchase”。"
   },
   "attnFabEula": {
     "message": "Fab 要求你接受一次最终用户许可协议。请在打开的标签页中阅读并勾选复选框。"

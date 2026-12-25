@@ -679,7 +679,10 @@ function storeOptions(key) {
     case 'indiegala':
       return subGroup(flag('indiegalaWheel', t('optWheel'), t('optWheelHint')));
     case 'stove':
-      return subGroup(flag('stoveSkipAdult', t('optSkipAdult')));
+      return subGroup(
+        flag('stoveAcceptTerms', t('optStoveTerms'), t('optStoveTermsHint')),
+        flag('stoveSkipAdult', t('optSkipAdult'))
+      );
     case 'other':
       return subGroup(
         ...Object.entries(OTHER_PLATFORMS).map(([k, name]) =>
