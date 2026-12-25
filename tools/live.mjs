@@ -1,7 +1,7 @@
 // Tries the built extension on the real stores, in a browser of its own: a separate Chromium
 // profile outside the repo, so nobody's everyday browser is touched. For maintainers.
 //
-//   npm run live -- login               opens that browser, without the extension or any remote
+//   npm run live -- login [stove,itch]  opens that browser, without the extension or any remote
 //                                       control: sign in to the stores there once, then close it
 //   npm run live -- run stove,itch      loads dist/chrome, checks those stores and claims, prints the log
 //       --list      only list, claim nothing       --retry   forget earlier failed attempts first
@@ -23,22 +23,29 @@ const PROFILE = path.join(DIR, 'profile');
 const EXT = path.join(DIR, 'extension'); // always the same path: the extension keeps its id and its data
 fs.mkdirSync(PROFILE, { recursive: true });
 
-const LOGIN_PAGES = [
-  'https://store.onstove.com/en',
-  'https://store.epicgames.com/en-US/',
-  'https://www.fab.com/',
-  'https://store.steampowered.com/login/',
-  'https://www.gog.com/en/',
-  'https://www.indiegala.com/login',
-  'https://itch.io/login',
-];
+const LOGIN_PAGES = {
+  stove: 'https://store.onstove.com/en',
+  epic: 'https://store.epicgames.com/en-US/',
+  fab: 'https://www.fab.com/',
+  steam: 'https://store.steampowered.com/login/',
+  gog: 'https://www.gog.com/en/',
+  indiegala: 'https://www.indiegala.com/login',
+  itch: 'https://itch.io/login',
+};
+
+// Without this, sign-ins that last until the browser closes are lost.
+const KEEP_SESSIONS = '--restore-last-session';
 
 const [command, ...args] = process.argv.slice(2);
 const has = (name) => args.includes(name);
 const values = (name) => args.flatMap((a, i) => (args[i - 1] === name ? [a] : []));
 
 if (command === 'login') {
-  const browser = spawn(chromium.executablePath(), [`--user-data-dir=${PROFILE}`, '--no-first-run', '--no-default-browser-check', '--start-maximized', ...LOGIN_PAGES], { stdio: 'ignore' });
+  // Windows can refuse this sandbox layer access to Playwright's folder, and pages then don't load.
+  // The rest of the browser's sandbox stays on.
+  const NETWORK = '--disable-features=NetworkServiceSandbox';
+  const pages = args[0] ? args[0].split(',').map((k) => LOGIN_PAGES[k]).filter(Boolean) : Object.values(LOGIN_PAGES);
+  const browser = spawn(chromium.executablePath(), [`--user-data-dir=${PROFILE}`, '--no-first-run', '--no-default-browser-check', '--start-maximized', KEEP_SESSIONS, NETWORK, ...pages], { stdio: 'ignore' });
   console.log('Sign in to the stores, then close the browser window.');
   browser.on('exit', () => console.log('The sign-in browser was closed.'));
 } else if (command === 'run') {
@@ -64,7 +71,7 @@ async function run() {
   const ctx = await chromium.launchPersistentContext(PROFILE, {
     headless: false,
     viewport: null,
-    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, '--mute-audio', '--lang=en-US'],
+    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, '--mute-audio', '--lang=en-US', KEEP_SESSIONS],
   });
   try {
     const sw = ctx.serviceWorkers()[0] || (await ctx.waitForEvent('serviceworker'));
