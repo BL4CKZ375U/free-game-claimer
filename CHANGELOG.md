@@ -6,7 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
 ## [Unreleased]
+### Added
+- CONTRIBUTING.md: reporting problems, fixing translations and changing the code.
+
 ### Changed
+- Easier to find: the website has a sitemap, a description for search engines (schema.org) and a clearer title; the README starts with what it does, the install link and current pictures; new summary for Firefox Add-ons; the store screenshots show 2.1.0.
 - Website: rewritten for 2.1.0, with every store, new popup images and Steam's account risk. It says which version the Chrome Web Store has while an update is in review. Its changelog page folds release candidates away. `npm run site` fails if a store is missing from it.
 - Privacy policy: names the GamerPower list in the network lock, and IndieGala's wheel among the tabs that are scripted. Nothing changed in the extension.
 - README: Firefox for Android isn't tested yet.

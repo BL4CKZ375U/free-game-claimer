@@ -133,7 +133,7 @@ const scenes = [
   // Compose: headline on the left, the popup on the right, on the extension's dark theme.
   const iconData = fs.readFileSync(path.join(ROOT, 'src', 'icons', 'icon-128.png')).toString('base64');
   // Composed at exactly 1280x800 / 440x280 (the stores' sizes): a 1x browser.
-  const plain = await chromium.launch();
+  const plain = await chromium.launch({ channel: 'chromium' });
   const canvas = await (await plain.newContext({ deviceScaleFactor: 1 })).newPage();
   const font = `font-family: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;`;
   for (const { scene, data } of shots) {

@@ -1,8 +1,15 @@
 # Free Game Claimer
 
-A browser extension for **Chrome** and **Firefox** that finds free games and adds them to your libraries automatically, using the logins already in your browser.
+A free, open-source browser extension that **finds free PC games and claims them automatically** into your own Epic Games, Steam, GOG, itch.io and other store accounts, using the logins already in your browser. No server, no account, no tracking.
 
-![The popup: free games, claim history and settings](popup-preview.png)
+**[Add to Chrome](https://chromewebstore.google.com/detail/free-game-claimer/njelcdflchkcmcnmfboanfplhhlklcik)** (also for Edge, Brave and Opera) · Firefox: in Mozilla's review · [Website](https://bl4ckz375u.github.io/free-game-claimer/) · [Privacy](https://bl4ckz375u.github.io/free-game-claimer/privacy/) · [Changelog](CHANGELOG.md)
+
+<p>
+  <img src="site/img/popup-games.png" width="360" alt="The popup listing free games from several stores, each with a Claim now button">
+  <img src="site/img/popup-claiming.png" width="360" alt="The popup during a check, waiting before the next claim">
+</p>
+
+## Stores
 
 | Store | What it finds | How it claims |
 |---|---|---|
@@ -138,6 +145,10 @@ docs/RESEARCH.md         what similar projects do, their open issues, and what w
 CHANGELOG.md             changes and the full feature list per version
 PRIVACY.md               what data stays where, and how that's enforced
 ```
+
+## Contributing
+
+Bug reports, translation fixes and code are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). If it saves you some clicks, a star helps others find it.
 
 ## Development
 

@@ -19,6 +19,12 @@ Chrome uses the manifest's description (at most 132 characters), which comes fro
 
 **Chrome Web Store keyword rule** (2.0.0 and 2.1.0 were rejected for it, "Yellow Argon"): never list store or brand names in a row, in the descriptions, the screenshots or the promo images. Name each store once, in a sentence that says what the extension does there.
 
+AMO's summary is separate from the manifest, so it can say more (at most 250 characters):
+
+> Claims free PC games for you. Finds the giveaways on your game stores, adds them to your own accounts with the logins already in your browser, and checks they arrived. No account, no tracking, open source.
+
+AMO's tags come from a fixed list. Only **privacy** fits; the others would be misleading.
+
 ## Long description
 
 > Never miss a free game again. Free Game Claimer checks the stores you use for giveaways, and claims them into your own account with the logins already in your browser.

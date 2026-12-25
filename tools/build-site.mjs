@@ -24,7 +24,7 @@ const fill = (html, vars) => html.replace(/\{\{(\w+)\}\}/g, (_, k) => (k in vars
 const layout = fs.readFileSync(path.join(ROOT, 'site', 'layout.html'), 'utf8');
 // dir: the page's folder on the site ('' = the landing page).
 const page = (title, description, body, dir, base = dir ? '../' : '') =>
-  fill(layout, { title, description, body, base, version, repo: REPO, url: SITE + dir });
+  fill(layout, { title, description, body, base, version, repo: REPO, url: SITE + dir, head: base.startsWith('/') ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${SITE + dir}">${dir ? '' : homeHead()}` });
 
 // Relative links in the Markdown point into the repo: send them to GitHub.
 function render(md) {
@@ -35,6 +35,30 @@ function render(md) {
 // Store links (site/links.json). chromeVersion is the version the Chrome Web Store has now:
 // while it's older than the latest release, the page says so. Update it when an update is approved.
 const links = JSON.parse(fs.readFileSync(path.join(ROOT, 'site', 'links.json'), 'utf8'));
+// For search engines, on the landing page only: what the app is (schema.org), and Google
+// Search Console's proof of ownership (googleVerification: the code from its HTML tag).
+function homeHead() {
+  const app = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Free Game Claimer',
+    description: 'A browser extension that finds free PC games and claims them into your own store accounts.',
+    applicationCategory: 'BrowserApplication',
+    operatingSystem: 'Windows, macOS, Linux, ChromeOS',
+    browserRequirements: links.firefox ? 'Chrome 116+, Edge, Brave, Opera or Firefox 140+' : 'Chrome 116+, Edge, Brave or Opera',
+    softwareVersion: links.chromeVersion,
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+    isAccessibleForFree: true,
+    license: `${REPO}/blob/main/LICENSE`,
+    url: SITE,
+    installUrl: links.chrome,
+    image: `${SITE}img/share.png`,
+    screenshot: `${SITE}img/popup-games.png`,
+    sameAs: [REPO, links.chrome, links.firefox].filter(Boolean),
+  };
+  const verify = links.googleVerification ? `\n  <meta name="google-site-verification" content="${links.googleVerification}">` : '';
+  return `${verify}\n  <script type="application/ld+json">${JSON.stringify(app)}</script>`;
+}
 const button = (url, label, cls) => `<a class="button ${cls}" href="${url}">${label}</a>`;
 const index = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
 
@@ -57,7 +81,7 @@ const vars = {
 };
 fs.writeFileSync(
   path.join(OUT, 'index.html'),
-  page('Free Game Claimer: free games, claimed for you', 'A free, private browser extension that finds game giveaways and claims them into your own store accounts, with the logins already in your browser.', fill(index, vars), '')
+  page('Free Game Claimer: claim free PC games automatically', 'A free browser extension that finds free PC games on Epic, GOG, itch.io and more, and claims them into your own accounts. Open source, no tracking.', fill(index, vars), '')
 );
 
 // The changelog page: final versions in full, each one's release candidates folded away,
@@ -91,6 +115,12 @@ for (const [dir, title, description, body] of [
 fs.writeFileSync(
   path.join(OUT, '404.html'),
   page('Page not found: Free Game Claimer', 'This page does not exist.', '<article class="doc"><h1>This page doesn\'t exist</h1><p>The link may be old. <a href="/free-game-claimer/">Go to the start page</a>.</p></article>', '', '/free-game-claimer/')
+);
+
+// robots.txt can't be used here: it only counts at the root of the domain, which GitHub owns.
+fs.writeFileSync(
+  path.join(OUT, 'sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'privacy/', 'changelog/'].map((d) => `  <url><loc>${SITE + d}</loc></url>`).join('\n')}\n</urlset>\n`
 );
 
 fs.copyFileSync(path.join(ROOT, 'site', 'style.css'), path.join(OUT, 'style.css'));
