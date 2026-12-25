@@ -275,7 +275,7 @@ const check = (name, ok, detail = '') => {
   };
   const rateAsk = async () => (await sw.evaluate(() => chrome.storage.local.get('rateAsk'))).rateAsk;
 
-  // The shipped link is still empty, so the same state is tried without and with one:
+  // The same state is tried without a link (as in a browser whose store has no listing yet) and with one:
   // the link is put into this test's own copy of the extension.
   const constants = path.join(ext, 'shared', 'constants.js');
   const shipped = fs.readFileSync(constants, 'utf8');
@@ -285,6 +285,7 @@ const check = (name, ok, detail = '') => {
     fs.writeFileSync(constants, out);
   };
   const REVIEWS = 'https://chromewebstore.google.com/detail/test/reviews';
+  check('The shipped review link is this extension\'s own', /chrome: 'https:\/\/chromewebstore\.google\.com\/detail\/free-game-claimer\/njelcdflchkcmcnmfboanfplhhlklcik\/reviews'/.test(shipped));
   withLink('');
   await rateState();
   check('Rate card never shows while the link is empty', (await rate.count()) === 0);

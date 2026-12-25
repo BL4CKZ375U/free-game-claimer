@@ -6,8 +6,33 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
 ## [Unreleased]
+
+## [2.1.0] — 2026-12-25
+
+Everything from 2.0.2-rc.1 to rc.6 (2.0.2 wasn't released on its own) and 2.1.0-rc.1 to rc.9. Their entries below have the details.
+
+### Added
+- **itch.io**: finds paid games that are 100% off for a while and claims them. Off by default.
+- **STOVE**: finds paid games that are free for a while and orders them, at a price of 0 only. Off by default.
+- **IndieGala's daily Wheel of Fortune**: one free spin a day, as an option. Off by default.
+- **More under Other stores**: VR, Humble Bundle, mobile and console giveaways, listed for you to claim yourself.
+- **12 more languages** for the popup and notifications. Corrections are welcome.
+- **A check once a week**, on a day and time you pick. A check missed while the browser was closed is made up for.
+- **Claims are checked in your library**: a game counts as claimed only if it's really there, wherever the library can be read.
+- A bar on the store page says what's needed during a security check, and the claim carries on afterwards.
+- Epic games not sold in your region are skipped without opening a tab.
+- After several successful claims, the popup asks once or twice for a rating in the Chrome Web Store.
+- New site access is optional and asked for only when you switch on itch.io or STOVE.
+
 ### Changed
-- 2.0.2 won't be released on its own: 2.1.0 contains all of it and is the next release.
+- **Steam is off by default on new installs**, and switching it on shows a warning: Steam's agreement bans automated tools, and Valve can restrict or close accounts for it. Existing installs keep their setting.
+- When Epic says your account can't take more free games for now, automatic Epic claims pause for 24 hours.
+- Other stores no longer lists key giveaways.
+
+### Fixed
+- Settings changed while a check was running weren't saved.
+- A security check that keeps coming back, or that nobody answers, no longer holds up the other stores.
+- A security check inside Epic's checkout gets the full 10 minutes.
 
 ## [2.1.0-rc.9] — 2026-12-25
 ### Fixed

@@ -61,7 +61,10 @@ A browser extension for **Chrome** and **Firefox** (desktop and Android) that fi
 ## Install
 
 ### From the browser's store (recommended)
-Chrome Web Store and Firefox Add-ons: links will be added here once the listings are approved. Store installs update automatically.
+* **Chrome, Edge, Brave, Opera:** [Free Game Claimer in the Chrome Web Store](https://chromewebstore.google.com/detail/free-game-claimer/njelcdflchkcmcnmfboanfplhhlklcik)
+* **Firefox:** still in Mozilla's review; the link will be added here once it's approved.
+
+Store installs update automatically.
 
 ### From a GitHub release
 Each [release](https://github.com/BL4CKZ375U/free-game-claimer/releases) has a zip for each browser.

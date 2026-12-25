@@ -224,7 +224,7 @@ export const RATE_MAX_ASKS = 2;
 // Each browser store's review page for this extension. Empty until the store has approved
 // it: while a browser's link is empty, the card never shows there.
 export const REVIEW_URLS = {
-  chrome: '', // https://chromewebstore.google.com/detail/<id>/reviews
+  chrome: 'https://chromewebstore.google.com/detail/free-game-claimer/njelcdflchkcmcnmfboanfplhhlklcik/reviews',
   edge: '', // https://microsoftedge.microsoft.com/addons/detail/<id>
   firefox: '', // https://addons.mozilla.org/firefox/addon/<slug>/reviews/
 };

@@ -4,15 +4,15 @@ What's left to do, so the owner and contributors can follow along. Finished work
 
 ## Next, in this order
 
-1. Chrome and Firefox approve 2.0.1. Both are still reviewing it (25 December 2026).
-2. Put the store links on the website, in the README and in the "Rate" card.
-3. Release 2.1.0 from `main` (now 2.1.0-rc.9).
+1. Release 2.1.0 from `main`. It's ready; Chrome has approved 2.0.1.
+2. Firefox approves the add-on. The first review is still open (25 December 2026).
+3. Put the Firefox link on the website, in the README and in the "Rate" card.
 
 ## Owner steps (store publishing)
 
 - [x] Chrome Web Store: resubmit 2.0.1 (2.0.0 was rejected for keyword lists in the description)
-- [ ] Chrome Web Store: wait for the review of 2.0.1, then share the listing link
-- [ ] Firefox Add-ons: wait for the review of 2.0.1, then share the listing link
+- [x] Chrome Web Store: 2.0.1 approved, [listing](https://chromewebstore.google.com/detail/free-game-claimer/njelcdflchkcmcnmfboanfplhhlklcik) public
+- [ ] Firefox Add-ons: wait for the first review, then share the listing link
 - [x] Firefox Add-ons: create an account, submit 2.0.1 by hand ([PUBLISHING.md](PUBLISHING.md))
 - [x] GitHub release `v2.0.1`
 - [x] Save the store API keys as repo secrets, so releases from 2.1.0 on reach the stores automatically
@@ -23,7 +23,8 @@ What's left to do, so the owner and contributors can follow along. Finished work
 - [x] Steam: off by default, with a warning before it's switched on (2.1.0)
 - [x] A weekly check, and making up for checks missed while the browser was closed (2.1.0)
 - [x] Pause Epic for a day when it refuses more free games, after checking the library (2.1.0)
-- [ ] Store links on the website and README, once listings are approved (`site/links.json`)
+- [x] Chrome Web Store link on the website, in the README and in the "Rate" card (2.1.0)
+- [ ] The same for Firefox, once it's approved (`site/links.json`, `REVIEW_URLS`)
 - [x] Daily store check in CI: catch store site changes before users do
 - [x] Translations: the store listing (2.1.0). The long texts need a native check and are pasted into the store dashboards by hand
 - [x] Translations: the popup, the notifications and the security-check bar (2.1.0). They need a native check too
@@ -49,7 +50,7 @@ From the competitor research in December 2026 (ideas only; their code is GPL and
 - [x] Release safety: a test that updates from the last release with real saved data
 - [x] Release safety: a staged Chrome rollout (10% first) with rollback steps ([PUBLISHING.md](PUBLISHING.md))
 - [x] GitHub automation: an alert issue when several problem reports name the same problem, and hiding scam "download this fix" comments
-- [x] A gentle "rate us" prompt after several successful claims (2.1.0; off until `REVIEW_URLS` in `src/shared/constants.js` has the store links)
+- [x] A gentle "rate us" prompt after several successful claims (2.1.0; in Firefox and Edge off until `REVIEW_URLS` in `src/shared/constants.js` has their links)
 - [ ] A way to run it on a server (Docker): researched, the prototype was never run; decide after a trial at home ([research](research/server-mode.md))
 - [ ] Publishing on Edge Add-ons: the steps and a draft release job are ready ([research](research/edge-addons.md)); needs a Partner Center account and native checks of the listing translations
 
