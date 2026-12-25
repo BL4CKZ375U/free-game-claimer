@@ -4,8 +4,8 @@ What's left to do, so the owner and contributors can follow along. Finished work
 
 ## Next, in this order
 
-1. Chrome approves 2.1.0; then set `chromeVersion` in `site/links.json`, which takes the note off the website. It was rejected once, for a row of store names in the description; the text is fixed in every language and it's submitted again.
-2. Firefox approves 2.1.0, its first review.
+1. Chrome approves 2.2.0 (the new name, Loot Magpie, and everything in 2.1.0); then set `chromeVersion` in `site/links.json`, which takes the note off the website. Paste the renamed description into the dashboard in every language.
+2. Firefox approves the first review; then change the add-on's name on its AMO page.
 3. Put the Firefox link on the website, in the README and in the "Rate" card.
 
 ## Owner steps (store publishing)

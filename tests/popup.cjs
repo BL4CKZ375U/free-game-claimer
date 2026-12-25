@@ -259,7 +259,7 @@ const check = (name, ok, detail = '') => {
   check('Rate: "Not now" ends exactly on time; "never" stays', !due({ ask: { snoozedUntil: now + 1 } }) && due({ ask: { snoozedUntil: now } }) && !due({ ask: { never: true } }));
 
   // Then the popup itself. Each case starts from a state where the card is due.
-  const rate = page.getByRole('region', { name: 'Rate Free Game Claimer?' });
+  const rate = page.getByRole('region', { name: 'Rate Loot Magpie?' });
   const rateState = async (extra = {}) => {
     await sw.evaluate(async (s) => {
       const { settings } = await chrome.storage.local.get('settings');

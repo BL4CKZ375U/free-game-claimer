@@ -852,7 +852,7 @@ function exportCsv() {
   };
   const csv = rows.map((r) => r.map(cell).join(',')).join('\r\n');
   const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' }));
-  const a = el('a', { href: url, download: `free-game-claimer-${new Date().toISOString().slice(0, 10)}.csv` });
+  const a = el('a', { href: url, download: `loot-magpie-${new Date().toISOString().slice(0, 10)}.csv` });
   document.body.append(a);
   a.click();
   a.remove();
@@ -870,7 +870,7 @@ async function copyDiagnostics() {
   const m = api.runtime.getManifest();
   const settings = state.settings;
   const lines = [
-    `Free Game Claimer ${m.version_name || m.version}`,
+    `Loot Magpie ${m.version_name || m.version}`,
     `Browser: ${navigator.userAgent}`,
     `Language: ${LANG}`,
     `Settings: ${JSON.stringify(settings)}`,

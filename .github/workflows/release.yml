@@ -67,7 +67,7 @@ jobs:
             git checkout -q "$COMMIT"
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git tag -a "$TAG" -m "Free Game Claimer ${TAG#v}"
+            git tag -a "$TAG" -m "Loot Magpie ${TAG#v}"
             git push origin "$TAG"
             echo "Created $TAG on $(git rev-parse --short HEAD)."
           fi
@@ -112,11 +112,11 @@ jobs:
         run: |
           flags=()
           [ "$PRERELEASE" = "true" ] && flags+=(--prerelease)
-          files=(dist/free-game-claimer-chrome-$VERSION.zip dist/free-game-claimer-firefox-$VERSION.zip)
+          files=(dist/loot-magpie-chrome-$VERSION.zip dist/loot-magpie-firefox-$VERSION.zip)
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${files[@]}" --clobber
           else
-            gh release create "$TAG" "${files[@]}" --title "Free Game Claimer $VERSION" --notes-file release-notes.md "${flags[@]}" --verify-tag
+            gh release create "$TAG" "${files[@]}" --title "Loot Magpie $VERSION" --notes-file release-notes.md "${flags[@]}" --verify-tag
           fi
 
       - uses: actions/upload-artifact@v7
@@ -156,7 +156,7 @@ jobs:
             exit 0
           fi
           npm ci
-          npx chrome-webstore-upload --source "dist/free-game-claimer-chrome-${{ needs.build.outputs.version }}.zip"
+          npx chrome-webstore-upload --source "dist/loot-magpie-chrome-${{ needs.build.outputs.version }}.zip"
 
   firefox-add-ons:
     needs: build

@@ -1,19 +1,28 @@
 # Changelog
 
-All notable changes to Free Game Claimer are recorded here.
+All notable changes to Loot Magpie (called Free Game Claimer until 2.1.0) are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). See *Versioning* in the README.
 
 Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
 ## [Unreleased]
+
+## [2.2.0] — 2026-12-26
+
+The extension has a new name: **Loot Magpie**. Only the name and the icon change: your settings, history and logins stay as they are.
+
 ### Added
 - CONTRIBUTING.md: reporting problems, fixing translations and changing the code.
 
 ### Changed
+- **New name: Loot Magpie** (in the stores: "Loot Magpie: Free PC Game Claimer"). Another extension with nearly the same name as Free Game Claimer made the two easy to mix up.
+- **New icon**: a magpie with a coin.
+- Release files are now called `loot-magpie-…zip`. The Firefox add-on ID, the repository and the website address stay the same, so updates and links go on working.
 - Easier to find: the website has a sitemap, a description for search engines (schema.org) and a clearer title; the README starts with what it does, the install link and current pictures; new summary for Firefox Add-ons; the store screenshots show 2.1.0.
 - Website: rewritten for 2.1.0, with every store, new popup images and Steam's account risk. It says which version the Chrome Web Store has while an update is in review. Its changelog page folds release candidates away. `npm run site` fails if a store is missing from it.
 - Privacy policy: names the GamerPower list in the network lock, and IndieGala's wheel among the tabs that are scripted. Nothing changed in the extension.
 - README: Firefox for Android isn't tested yet.
+- The update test accepts settings added for new stores, as long as they're off and the user's own values are kept.
 - docs/PUBLISHING.md: compare the Chrome dashboard's description with the listing texts before every release. Chrome rejected 2.1.0's listing for an outdated line there; the extension itself is unchanged.
 
 ## [2.1.0] — 2026-12-25

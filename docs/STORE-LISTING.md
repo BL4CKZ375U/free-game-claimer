@@ -9,7 +9,9 @@ Paste these into the Chrome Web Store dashboard and addons.mozilla.org (AMO). Im
 
 ## Name
 
-Free Game Claimer
+Loot Magpie: Free PC Game Claimer
+
+Chrome takes it from the manifest. On AMO, change it by hand under **Edit product page → Describe add-on**. It was Free Game Claimer until 2.1.0; the Firefox add-on ID, the repository and the website address keep the old name, because changing them would break updates and links.
 
 ## Short description
 
@@ -27,7 +29,7 @@ AMO's tags come from a fixed list. Only **privacy** fits; the others would be mi
 
 ## Long description
 
-> Never miss a free game again. Free Game Claimer checks the stores you use for giveaways, and claims them into your own account with the logins already in your browser.
+> Never miss a free game again. Loot Magpie checks the stores you use for giveaways, and claims them into your own account with the logins already in your browser.
 >
 > **What it finds**
 > • The weekly free games on the Epic Games Store, plus games a publisher made 100% off.
@@ -53,7 +55,7 @@ AMO's tags come from a fixed list. Only **privacy** fits; the others would be mi
 > • Site access is asked for per store, and only for the stores you switch on.
 > • Open source (MIT): github.com/BL4CKZ375U/free-game-claimer
 >
-> Free Game Claimer is not affiliated with any of the stores named here or their owners.
+> Loot Magpie is not affiliated with any of the stores named here or their owners.
 
 ### Translations
 

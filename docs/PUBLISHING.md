@@ -8,8 +8,8 @@ Before the first automatic release, each store needs a one-time setup.
 
 | Where | What | Who it's for |
 |---|---|---|
-| GitHub release | `free-game-claimer-chrome-<version>.zip` | Chrome, Edge, Brave and other Chromium browsers. Unzip it, then go to `chrome://extensions`, turn on Developer mode and click **Load unpacked**. This zip is also the Chrome Web Store upload. |
-| GitHub release | `free-game-claimer-firefox-<version>.zip` | Firefox: load it temporarily from `about:debugging`. A permanent install needs Mozilla's signature, so most people should install from AMO. |
+| GitHub release | `loot-magpie-chrome-<version>.zip` | Chrome, Edge, Brave and other Chromium browsers. Unzip it, then go to `chrome://extensions`, turn on Developer mode and click **Load unpacked**. This zip is also the Chrome Web Store upload. |
+| GitHub release | `loot-magpie-firefox-<version>.zip` | Firefox: load it temporarily from `about:debugging`. A permanent install needs Mozilla's signature, so most people should install from AMO. |
 | Chrome Web Store | the same Chrome zip, after Google's review | Everyone on Chrome, with automatic updates |
 | AMO | the same Firefox files, signed by Mozilla after review | Everyone on Firefox, with automatic updates |
 
@@ -29,7 +29,7 @@ The store listings link to a website on GitHub Pages: https://bl4ckz375u.github.
 ## One-time setup: Chrome Web Store
 
 1. **Create the listing by hand, once.** The store's API can only update an item that already exists.
-   1. In the [developer dashboard](https://chrome.google.com/webstore/devconsole), click **New item** and upload `free-game-claimer-chrome-<version>.zip` from a GitHub release (or from `npm run build`).
+   1. In the [developer dashboard](https://chrome.google.com/webstore/devconsole), click **New item** and upload `loot-magpie-chrome-<version>.zip` from a GitHub release (or from `npm run build`).
    2. Fill in the **Store listing** and **Privacy practices** tabs from [STORE-LISTING.md](STORE-LISTING.md), with the images in [docs/store/](store/).
    3. Submit it for review.
 2. **Note two IDs.**
@@ -51,7 +51,7 @@ The store listings link to a website on GitHub Pages: https://bl4ckz375u.github.
 1. **Create a developer account.** Sign in at [addons.mozilla.org](https://addons.mozilla.org/developers/) with a Mozilla account, and accept the developer agreement.
 2. **Submit the first version by hand.**
    1. Go to **Submit a New Add-on → On this site**.
-   2. Upload `free-game-claimer-firefox-<version>.zip`.
+   2. Upload `loot-magpie-firefox-<version>.zip`.
    3. AMO may ask for source code. Answer **No**: nothing is minified or bundled.
    4. Fill in the listing from [STORE-LISTING.md](STORE-LISTING.md): summary, description, category, MIT license and privacy policy. Add the screenshots from [docs/store/](store/).
    5. The add-on's ID comes from the manifest: `free-game-claimer@bl4ckz375u.github.io`. It's permanent, so it must never change.

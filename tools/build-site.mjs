@@ -41,7 +41,7 @@ function homeHead() {
   const app = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
-    name: 'Free Game Claimer',
+    name: 'Loot Magpie',
     description: 'A browser extension that finds free PC games and claims them into your own store accounts.',
     applicationCategory: 'BrowserApplication',
     operatingSystem: 'Windows, macOS, Linux, ChromeOS',
@@ -74,14 +74,14 @@ const vars = {
   chromeButton: button(links.chrome, 'Add to Chrome', ''),
   firefoxButton: links.firefox ? button(links.firefox, 'Add to Firefox', 'secondary') : button('#firefox', 'Firefox: in review', 'secondary'),
   updateNote: links.chromeVersion === version ? '' :
-    `        <p class="note"><strong>Version ${version} is waiting for Chrome's review.</strong> Until it's approved, the Chrome Web Store installs ${links.chromeVersion}, and some of what you see here comes with the update. <a href="changelog/">What's new in ${version}</a></p>`,
+    `        <p class="note"><strong>Version ${version} is waiting for Chrome's review.</strong> Until it's approved, the Chrome Web Store installs ${links.chromeVersion}, still under the old name, and some of what you see here comes with the update. <a href="changelog/">What's new in ${version}</a></p>`,
   firefoxNote: links.firefox
     ? `      <p id="firefox"><strong>Firefox</strong> (140 or newer): add it from <a href="${links.firefox}">Firefox Add-ons</a>.</p>`
     : `      <p id="firefox"><strong>Firefox</strong> (140 or newer): Mozilla is still reviewing it, and the link will be here once it's approved. Until then you can <a href="${REPO}#install">try it temporarily</a>; Firefox removes it again when it restarts.</p>`,
 };
 fs.writeFileSync(
   path.join(OUT, 'index.html'),
-  page('Free Game Claimer: claim free PC games automatically', 'A free browser extension that finds free PC games on Epic, GOG, itch.io and more, and claims them into your own accounts. Open source, no tracking.', fill(index, vars), '')
+  page('Loot Magpie: claim free PC games automatically', 'A free browser extension that finds free PC games on Epic, GOG, itch.io and more, and claims them into your own accounts. Open source, no tracking.', fill(index, vars), '')
 );
 
 // The changelog page: final versions in full, each one's release candidates folded away,
@@ -105,8 +105,8 @@ function changelogHtml() {
 }
 
 for (const [dir, title, description, body] of [
-  ['privacy', 'Privacy policy: Free Game Claimer', 'Free Game Claimer collects nothing and sends nothing about you anywhere. How that is enforced.', render(fs.readFileSync(path.join(ROOT, 'PRIVACY.md'), 'utf8'))],
-  ['changelog', 'Changelog: Free Game Claimer', 'Every version of Free Game Claimer and what changed.', changelogHtml()],
+  ['privacy', 'Privacy policy: Loot Magpie', 'Loot Magpie collects nothing and sends nothing about you anywhere. How that is enforced.', render(fs.readFileSync(path.join(ROOT, 'PRIVACY.md'), 'utf8'))],
+  ['changelog', 'Changelog: Loot Magpie', 'Every version of Loot Magpie and what changed.', changelogHtml()],
 ]) {
   fs.mkdirSync(path.join(OUT, dir), { recursive: true });
   fs.writeFileSync(path.join(OUT, dir, 'index.html'), page(title, description, `<article class="doc">${body}</article>`, `${dir}/`));
@@ -114,7 +114,7 @@ for (const [dir, title, description, body] of [
 // Shown for any address that doesn't exist, at any depth: its links start at the site's root.
 fs.writeFileSync(
   path.join(OUT, '404.html'),
-  page('Page not found: Free Game Claimer', 'This page does not exist.', '<article class="doc"><h1>This page doesn\'t exist</h1><p>The link may be old. <a href="/free-game-claimer/">Go to the start page</a>.</p></article>', '', '/free-game-claimer/')
+  page('Page not found: Loot Magpie', 'This page does not exist.', '<article class="doc"><h1>This page doesn\'t exist</h1><p>The link may be old. <a href="/free-game-claimer/">Go to the start page</a>.</p></article>', '', '/free-game-claimer/')
 );
 
 // robots.txt can't be used here: it only counts at the root of the domain, which GitHub owns.

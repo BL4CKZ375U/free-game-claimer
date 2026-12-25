@@ -143,7 +143,7 @@ const scenes = [
       <div style="width:560px;padding:0 40px 0 90px;">
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:34px;">
           <img src="data:image/png;base64,${iconData}" style="width:52px;height:52px;border-radius:12px">
-          <span style="font-size:22px;font-weight:650;letter-spacing:.2px">Free Game Claimer</span></div>
+          <span style="font-size:22px;font-weight:650;letter-spacing:.2px">Loot Magpie</span></div>
         <div style="font-size:46px;font-weight:750;line-height:1.12;margin-bottom:22px">${scene.title}</div>
         <div style="font-size:21px;line-height:1.5;color:#aab6c3">${scene.text}</div>
       </div>
@@ -158,7 +158,7 @@ const scenes = [
   await canvas.setContent(`<!doctype html><html><body style="margin:0;width:440px;height:280px;overflow:hidden;${font}
     background: radial-gradient(500px 300px at 70% 20%, #1d4a31 0%, #0b0f14 70%); color:#e8edf2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;">
     <img src="data:image/png;base64,${iconData}" style="width:84px;height:84px;border-radius:18px">
-    <div style="font-size:30px;font-weight:750">Free Game Claimer</div>
+    <div style="font-size:30px;font-weight:750">Loot Magpie</div>
     <div style="font-size:15px;color:#aab6c3">Free games, claimed for you. Privately.</div></body></html>`);
   await canvas.screenshot({ path: path.join(OUT, 'promo-small.png') });
   console.log('wrote', path.join('docs', 'store', 'promo-small.png'));
@@ -173,7 +173,7 @@ const scenes = [
     <div style="width:760px;padding:0 40px 0 110px;">
       <div style="display:flex;align-items:center;gap:16px;margin-bottom:30px;">
         <img src="data:image/png;base64,${iconData}" style="width:64px;height:64px;border-radius:14px">
-        <span style="font-size:28px;font-weight:650;letter-spacing:.2px">Free Game Claimer</span></div>
+        <span style="font-size:28px;font-weight:650;letter-spacing:.2px">Loot Magpie</span></div>
       <div style="font-size:54px;font-weight:750;line-height:1.1;margin-bottom:22px">Free games, claimed for you.</div>
       <div style="font-size:24px;line-height:1.45;color:#aab6c3">Finds this week's giveaways and adds them to your own accounts. No servers, no tracking.</div>
     </div>

@@ -6,7 +6,7 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 
 ## Long description
 
-> Artık hiçbir ücretsiz oyunu kaçırmayın. Free Game Claimer, kullandığınız mağazalardaki ücretsiz oyunları bulur ve tarayıcınızda zaten açık olan oturumlarla kendi hesabınıza ekler.
+> Artık hiçbir ücretsiz oyunu kaçırmayın. Loot Magpie, kullandığınız mağazalardaki ücretsiz oyunları bulur ve tarayıcınızda zaten açık olan oturumlarla kendi hesabınıza ekler.
 >
 > **Neler bulur**
 > • Epic Games Store'un haftalık ücretsiz oyunları ve yayıncıların %100 indirim yaptığı oyunlar.
@@ -32,4 +32,4 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > • Site erişimi her mağaza için ayrı istenir ve yalnızca açtığınız mağazalar için.
 > • Açık kaynak (MIT): github.com/BL4CKZ375U/free-game-claimer
 >
-> Free Game Claimer, adı geçen mağazaların hiçbiriyle ya da sahipleriyle bağlantılı değildir.
+> Loot Magpie, adı geçen mağazaların hiçbiriyle ya da sahipleriyle bağlantılı değildir.

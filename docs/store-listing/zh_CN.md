@@ -6,7 +6,7 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 
 ## Long description
 
-> 不再错过任何免费游戏。Free Game Claimer 会在你使用的商店中查找赠送的游戏，并利用浏览器中已有的登录状态，将其领取到你自己的帐户。
+> 不再错过任何免费游戏。Loot Magpie 会在你使用的商店中查找赠送的游戏，并利用浏览器中已有的登录状态，将其领取到你自己的帐户。
 >
 > **能找到什么**
 > • Epic Games Store 的每周免费游戏，以及发行商打折 100% 的游戏。
@@ -32,4 +32,4 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > • 网站访问权限按商店分别请求，且仅限你开启的商店。
 > • 开源（MIT）：github.com/BL4CKZ375U/free-game-claimer
 >
-> Free Game Claimer 与文中提到的任何商店及其所有者均无关联。
+> Loot Magpie 与文中提到的任何商店及其所有者均无关联。

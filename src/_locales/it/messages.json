@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Free Game Claimer"
+    "message": "Loot Magpie: Free PC Game Claimer"
   },
   "extDescription": {
     "message": "Trova i giochi in regalo e li riscatta sui tuoi account negli store, usando gli accessi già attivi nel tuo browser."
@@ -111,7 +111,7 @@
     "message": "OK, non te lo chiederò più. Trovi «Riscatta automaticamente» in Impostazioni → Pianificazione."
   },
   "rateTitle": {
-    "message": "Vuoi valutare Free Game Claimer?"
+    "message": "Vuoi valutare Loot Magpie?"
   },
   "rateText": {
     "message": "Una recensione sincera aiuta gli altri a decidere se usarlo. La pagina delle recensioni dello store del browser si aprirà in una nuova scheda."
@@ -666,7 +666,7 @@
     "message": "Le notifiche funzionano"
   },
   "testText": {
-    "message": "Così Free Game Claimer ti avvisa di riscatti, accessi e verifiche di sicurezza."
+    "message": "Così Loot Magpie ti avvisa di riscatti, accessi e verifiche di sicurezza."
   },
   "claimedGames_one": {
     "message": "$1 gioco gratis riscattato"
@@ -681,13 +681,13 @@
     "message": "$1 nuovi giochi gratis"
   },
   "waitingText": {
-    "message": "Apri Free Game Claimer per riscattare, o per farlo in automatico da ora in poi."
+    "message": "Apri Loot Magpie per riscattare, o per farlo in automatico da ora in poi."
   },
   "logInTo": {
     "message": "Accedi a $1"
   },
   "logInText": {
-    "message": "Free Game Claimer usa il tuo accesso a $1 già presente nel browser. Fai clic per accedere."
+    "message": "Loot Magpie usa il tuo accesso a $1 già presente nel browser. Fai clic per accedere."
   },
   "codeReady": {
     "message": "Codice pronto da riscattare"

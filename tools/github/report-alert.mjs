@@ -27,9 +27,9 @@ export function parseReport(body) {
   // The diagnostics come after the free text, so the last heading is the form's own.
   const diagnostics = lines.lastIndexOf('### Diagnostics');
   if (!store || diagnostics < 0) return null;
-  // Their first line, as written by copyDiagnostics() in src/popup/popup.js.
+  // Their first line, as written by copyDiagnostics() in src/popup/popup.js. Up to 2.1.0 the name was Free Game Claimer.
   for (const line of lines.slice(diagnostics + 1)) {
-    const version = line.match(/^Free Game Claimer v?(\d{1,4}\.\d{1,4}\.\d{1,4}(?:-rc\.\d{1,4})?)$/)?.[1];
+    const version = line.match(/^(?:Loot Magpie|Free Game Claimer) v?(\d{1,4}\.\d{1,4}\.\d{1,4}(?:-rc\.\d{1,4})?)$/)?.[1];
     if (version) return { store, version };
   }
   return null;

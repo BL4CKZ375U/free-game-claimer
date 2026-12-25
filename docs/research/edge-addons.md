@@ -12,7 +12,7 @@ Researched on **24 December 2026** from Microsoft's public documentation, withou
    - **Country and account type can't be changed later**, and a company account can't be switched to an individual one.
    - **Publisher display name** (at most 50 characters) is public. Use the GitHub name if your real name shouldn't appear.
    - Read and accept the developer agreement yourself.
-3. **Create the extension by hand.** The API can't create one, and can't change listing texts. [3] Choose **Create new extension**, upload `free-game-claimer-chrome-<version>.zip` from a **final** release, then fill in the pages below.
+3. **Create the extension by hand.** The API can't create one, and can't change listing texts. [3] Choose **Create new extension**, upload `loot-magpie-chrome-<version>.zip` from a **final** release, then fill in the pages below.
 4. **Submit it.** Certification takes up to 7 business days, for the first version and for updates. [4][5]
 5. **Note the product ID** on the **Extension overview** page. It's a GUID, not the ID in the store address. [3]
 6. **After it's approved**, create the API key and save the three secrets (see [Automatic updates](#automatic-updates)), and add the store link to the website and README.
@@ -47,7 +47,7 @@ The popup and notifications are in the same 13 languages from 2.1.0 on. The acti
 
 ### Notes for certification (draft)
 
-> Free Game Claimer lists free giveaways on game stores and, if the user turns that on, claims them in the user's own signed-in session.
+> Loot Magpie lists free giveaways on game stores and, if the user turns that on, claims them in the user's own signed-in session.
 >
 > To test without an account: open the popup and click "Check now". The current Epic giveaways are listed. "Claim automatically" is off by default.
 >
@@ -85,7 +85,7 @@ From the [developer policies](https://learn.microsoft.com/en-us/legal/microsoft-
 |---|---|---|
 | **Bots** ("Building quality products"): no extension that "performs automated actions to manipulate a platform's features" | **The main risk.** The examples are spam and fake engagement, which we don't do, but a reviewer could read it broadly | Say in the notes that it acts only in the user's own account, that automatic claiming is off by default, and that it never solves security checks |
 | **2.8**: follow laws and Microsoft's terms; no exploiting of Microsoft systems | Prime codes for Microsoft games are only shown. Redeeming them automatically (an idea in the roadmap) would act on a Microsoft site | Think again about that feature before building it for Edge |
-| **1.1.2**: no name or icon similar to other extensions; must not reference other browsers | **Another extension has nearly the same name**, "Free Game Claimer for Steam & Epic". We found no Edge listing for it, but couldn't rule one out. Our listing text, screenshots and small tile name no other browser | Search Edge Add-ons for the name before submitting |
+| **1.1.2**: no name or icon similar to other extensions; must not reference other browsers | **Another extension has nearly the same name**, "Free Game Claimer for Steam & Epic" (ours was still Free Game Claimer then; it is Loot Magpie since 2.2.0). We found no Edge listing for it, but couldn't rule one out. Our listing text, screenshots and small tile name no other browser | Search Edge Add-ons for the name before submitting |
 | **1.5.2**: the privacy policy should mainly refer to Microsoft Edge, not other browsers | Ours says "Chrome grants access per site" in the Amazon paragraph | Say "the browser" there |
 | **1.1.4**: search terms must be relevant, at most 7 | This is where keyword stuffing would show. We found no rule about store names in a row like Chrome's, but keep to ours | Suggested: `free games`, `game giveaways`, `claim free games` |
 | **1.6**: only permissions needed now, none for the future | Fine: optional sites are asked for when a store is switched on | Keep a reason ready for `www.amazon.com` |
@@ -193,7 +193,7 @@ It goes next to the other store jobs. It uses plain Node (no packages) and the s
           const notes = `Version ${VERSION}. Changes: ${repo}/releases/tag/v${VERSION}. Source: ${repo}. `
             + 'Listing giveaways needs no login. Claiming needs your own account on a store.';
           await run('upload', `${base}/draft/package`, `${base}/draft/package/operations`,
-            { 'Content-Type': 'application/zip' }, readFileSync(`dist/free-game-claimer-chrome-${VERSION}.zip`));
+            { 'Content-Type': 'application/zip' }, readFileSync(`dist/loot-magpie-chrome-${VERSION}.zip`));
           await run('publish', base, `${base}/operations`,
             { 'Content-Type': 'application/json' }, JSON.stringify({ notes }));
           console.log("Submitted. Microsoft's review takes up to 7 business days.");

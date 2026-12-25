@@ -66,7 +66,7 @@ for (const lang of langs) {
   if (description.length > MAX_DESCRIPTION) fail(`${lang}: the description has ${description.length} characters (at most ${MAX_DESCRIPTION})`);
   const brand = description.match(brandRe);
   if (brand) fail(`${lang}: the description names a store: "${brand[1]}"`);
-  if (messages.extName?.message && messages.extName.message !== 'Free Game Claimer') fail(`${lang}: the name must stay "Free Game Claimer"`);
+  if (messages.extName?.message && messages.extName.message !== 'Loot Magpie: Free PC Game Claimer') fail(`${lang}: the name must stay "Loot Magpie: Free PC Game Claimer"`);
 }
 
 // Every message is used, and every message used exists.

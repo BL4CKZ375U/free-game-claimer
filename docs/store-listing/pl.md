@@ -6,7 +6,7 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 
 ## Long description
 
-> Nie przegap już żadnej darmowej gry. Free Game Claimer szuka rozdawanych gier w sklepach, z których korzystasz, i dodaje je do Twojego konta, używając logowań, które masz już w przeglądarce.
+> Nie przegap już żadnej darmowej gry. Loot Magpie szuka rozdawanych gier w sklepach, z których korzystasz, i dodaje je do Twojego konta, używając logowań, które masz już w przeglądarce.
 >
 > **Co znajduje**
 > • Cotygodniowe darmowe gry w Epic Games Store oraz gry przecenione przez wydawcę o 100%.
@@ -32,4 +32,4 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > • O dostęp do stron prosi osobno dla każdego sklepu i tylko dla tych, które włączysz.
 > • Otwarte źródło (MIT): github.com/BL4CKZ375U/free-game-claimer
 >
-> Free Game Claimer nie jest powiązany z żadnym z wymienionych sklepów ani z ich właścicielami.
+> Loot Magpie nie jest powiązany z żadnym z wymienionych sklepów ani z ich właścicielami.

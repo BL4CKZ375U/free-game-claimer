@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Free Game Claimer"
+    "message": "Loot Magpie: Free PC Game Claimer"
   },
   "extDescription": {
     "message": "Znajduje gry rozdawane za darmo i dodaje je do Twoich własnych kont w sklepach, korzystając z logowań aktywnych w przeglądarce."
@@ -129,7 +129,7 @@
     "message": "OK, to pytanie już się nie pojawi. Opcję „Odbieraj automatycznie” znajdziesz w: Ustawienia → Harmonogram."
   },
   "rateTitle": {
-    "message": "Ocenić Free Game Claimer?"
+    "message": "Ocenić Loot Magpie?"
   },
   "rateText": {
     "message": "Szczera opinia pomaga innym zdecydować, czy warto z niego korzystać. Strona z opiniami w sklepie przeglądarki otworzy się w nowej karcie."
@@ -690,7 +690,7 @@
     "message": "Powiadomienia działają"
   },
   "testText": {
-    "message": "Tak Free Game Claimer informuje o odebranych grach, logowaniu i kontrolach bezpieczeństwa."
+    "message": "Tak Loot Magpie informuje o odebranych grach, logowaniu i kontrolach bezpieczeństwa."
   },
   "claimedGames_one": {
     "message": "Odebrano $1 darmową grę"
@@ -717,13 +717,13 @@
     "message": "$1 nowej darmowej gry"
   },
   "waitingText": {
-    "message": "Otwórz Free Game Claimer, aby odebrać gry lub włączyć ich automatyczne odbieranie od teraz."
+    "message": "Otwórz Loot Magpie, aby odebrać gry lub włączyć ich automatyczne odbieranie od teraz."
   },
   "logInTo": {
     "message": "Zaloguj się do sklepu $1"
   },
   "logInText": {
-    "message": "Free Game Claimer korzysta z Twojego logowania w sklepie $1. Kliknij, aby się zalogować."
+    "message": "Loot Magpie korzysta z Twojego logowania w sklepie $1. Kliknij, aby się zalogować."
   },
   "codeReady": {
     "message": "Kod gotowy do zrealizowania"

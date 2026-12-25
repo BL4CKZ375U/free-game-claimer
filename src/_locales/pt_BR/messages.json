@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Free Game Claimer"
+    "message": "Loot Magpie: Free PC Game Claimer"
   },
   "extDescription": {
     "message": "Encontra jogos grátis e os resgata nas suas próprias contas das lojas, usando os logins que já estão no seu navegador."
@@ -111,7 +111,7 @@
     "message": "Certo, não vou perguntar mais. A opção “Resgatar automaticamente” fica em Configurações → Agendamento."
   },
   "rateTitle": {
-    "message": "Avaliar o Free Game Claimer?"
+    "message": "Avaliar o Loot Magpie?"
   },
   "rateText": {
     "message": "Uma avaliação sincera ajuda outras pessoas a decidir se vale a pena usar. A página de avaliações da loja do navegador será aberta em uma nova aba."
@@ -666,7 +666,7 @@
     "message": "As notificações funcionam"
   },
   "testText": {
-    "message": "É assim que o Free Game Claimer avisa sobre resgates, logins e verificações de segurança."
+    "message": "É assim que o Loot Magpie avisa sobre resgates, logins e verificações de segurança."
   },
   "claimedGames_one": {
     "message": "$1 jogo grátis resgatado"
@@ -681,13 +681,13 @@
     "message": "$1 novos jogos grátis"
   },
   "waitingText": {
-    "message": "Abra o Free Game Claimer para resgatar ou para deixar que ele resgate automaticamente a partir de agora."
+    "message": "Abra o Loot Magpie para resgatar ou para deixar que ele resgate automaticamente a partir de agora."
   },
   "logInTo": {
     "message": "Faça login: $1"
   },
   "logInText": {
-    "message": "O Free Game Claimer usa o login que você já tem em $1. Clique para entrar."
+    "message": "O Loot Magpie usa o login que você já tem em $1. Clique para entrar."
   },
   "codeReady": {
     "message": "Código pronto para ativar"

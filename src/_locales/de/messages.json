@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Free Game Claimer"
+    "message": "Loot Magpie: Free PC Game Claimer"
   },
   "extDescription": {
     "message": "Findet Gratisspiele und holt sie in deine eigenen Store-Konten, mit den Anmeldungen, die schon in deinem Browser bestehen."
@@ -111,7 +111,7 @@
     "message": "OK, ich frage nicht mehr. „Automatisch abholen“ findest du unter Einstellungen → Zeitplan."
   },
   "rateTitle": {
-    "message": "Free Game Claimer bewerten?"
+    "message": "Loot Magpie bewerten?"
   },
   "rateText": {
     "message": "Eine ehrliche Bewertung hilft anderen bei der Entscheidung, ob sie die Erweiterung nutzen möchten. Die Bewertungsseite des Browser-Stores öffnet sich in einem neuen Tab."
@@ -666,7 +666,7 @@
     "message": "Benachrichtigungen funktionieren"
   },
   "testText": {
-    "message": "So informiert dich Free Game Claimer über abgeholte Spiele, Anmeldungen und Sicherheitsprüfungen."
+    "message": "So informiert dich Loot Magpie über abgeholte Spiele, Anmeldungen und Sicherheitsprüfungen."
   },
   "claimedGames_one": {
     "message": "$1 Gratisspiel abgeholt"
@@ -681,13 +681,13 @@
     "message": "$1 neue Gratisspiele"
   },
   "waitingText": {
-    "message": "Öffne Free Game Claimer, um sie abzuholen oder ab jetzt automatisch abholen zu lassen."
+    "message": "Öffne Loot Magpie, um sie abzuholen oder ab jetzt automatisch abholen zu lassen."
   },
   "logInTo": {
     "message": "Bei $1 anmelden"
   },
   "logInText": {
-    "message": "Free Game Claimer nutzt deine bestehende Anmeldung bei $1. Klicke, um dich anzumelden."
+    "message": "Loot Magpie nutzt deine bestehende Anmeldung bei $1. Klicke, um dich anzumelden."
   },
   "codeReady": {
     "message": "Code bereit zum Einlösen"

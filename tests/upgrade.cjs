@@ -149,7 +149,13 @@ const SAVED = {
   if (!sameId) problems.push('the extension ID changed (test setup problem)');
   if (runningVersion !== newVersion) problems.push(`the browser still runs ${runningVersion}, not ${newVersion}`);
   for (const [k, v] of Object.entries(SAVED.settings)) {
-    if (!same(after.settings?.[k], v)) problems.push(`setting "${k}" changed: ${JSON.stringify(v)} -> ${JSON.stringify(after.settings?.[k])}`);
+    // The update may add entries for stores that are new to the user, but must keep theirs.
+    const got = after.settings?.[k];
+    const kept = v && typeof v === 'object' && got ? Object.fromEntries(Object.keys(v).map((x) => [x, got[x]])) : got;
+    if (!same(kept, v)) problems.push(`setting "${k}" changed: ${JSON.stringify(v)} -> ${JSON.stringify(after.settings?.[k])}`);
+  }
+  for (const [store, on] of Object.entries(after.settings?.stores || {})) {
+    if (on && !(store in SAVED.settings.stores)) problems.push(`the update switched on a new store: ${store}`);
   }
   for (const k of ['claimed', 'attempts', 'ignored', 'codes', 'seen', 'autoClaimAsk']) {
     if (!same(after[k], SAVED[k])) problems.push(`"${k}" changed: ${JSON.stringify(after[k]).slice(0, 200)}`);

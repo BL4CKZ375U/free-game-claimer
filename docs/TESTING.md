@@ -14,7 +14,7 @@ Takes about 20 minutes. Nothing here can spend money: an Epic checkout that isn'
 1. `npm run build`.
 2. Load the build:
    - **Chrome:** load `dist/chrome` unpacked.
-   - **Firefox:** load `dist/firefox/manifest.json` as a temporary add-on, then in `about:addons` → Free Game Claimer → Permissions, allow the store sites.
+   - **Firefox:** load `dist/firefox/manifest.json` as a temporary add-on, then in `about:addons` → Loot Magpie → Permissions, allow the store sites.
 3. Open the popup → **Settings**:
    - Turn on the stores you have accounts for, then click **Allow all** once and accept the browser's prompt.
    - Leave **Claim automatically** off for the first pass (the default).

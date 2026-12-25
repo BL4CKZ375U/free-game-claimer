@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Free Game Claimer",
+    "message": "Loot Magpie: Free PC Game Claimer",
     "description": "The brand name. Keep it as it is in every language."
   },
   "extDescription": {
@@ -125,7 +125,7 @@
     "message": "OK, I won't ask again. \"Claim automatically\" is in Settings → Schedule."
   },
   "rateTitle": {
-    "message": "Rate Free Game Claimer?"
+    "message": "Rate Loot Magpie?"
   },
   "rateText": {
     "message": "An honest review helps other people decide whether to use it. This opens the browser store's review page in a new tab."
@@ -736,7 +736,7 @@
   },
   "bannerCaptcha": {
     "message": "please complete the security check on this page.",
-    "description": "Follows \"Free Game Claimer: \""
+    "description": "Follows \"Loot Magpie: \""
   },
   "bannerAfter": {
     "message": "The claim carries on by itself after that. Keep this tab open."
@@ -753,7 +753,7 @@
     "message": "Notifications work"
   },
   "testText": {
-    "message": "This is how Free Game Claimer tells you about claims, logins and security checks."
+    "message": "This is how Loot Magpie tells you about claims, logins and security checks."
   },
   "claimedGames_one": {
     "message": "Claimed $1 free game"
@@ -768,14 +768,14 @@
     "message": "$1 new free games"
   },
   "waitingText": {
-    "message": "Open Free Game Claimer to claim, or to let it claim automatically from now on."
+    "message": "Open Loot Magpie to claim, or to let it claim automatically from now on."
   },
   "logInTo": {
     "message": "Log in to $1",
     "description": "Notification title. $1 is a store"
   },
   "logInText": {
-    "message": "Free Game Claimer uses your existing $1 login. Click to sign in.",
+    "message": "Loot Magpie uses your existing $1 login. Click to sign in.",
     "description": "$1 is a store"
   },
   "codeReady": {

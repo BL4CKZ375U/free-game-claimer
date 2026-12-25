@@ -8,7 +8,7 @@ const BOT = { login: 'github-actions[bot]', id: 41898282, type: 'Bot' };
 
 /** An issue body as GitHub renders it from .github/ISSUE_TEMPLATE/problem-report.yml. */
 const form = (store = 'Epic Games', version = '2.0.2', what = 'The weekly game shows Failed.') =>
-  `### Store\n\n${store}\n\n### What happened, and what did you expect?\n\n${what}\n\n### Diagnostics\n\n\`\`\`text\nFree Game Claimer ${version}\nBrowser: Mozilla/5.0\nRecent log:\n\`\`\`\n\n### Browser\n\nChrome`;
+  `### Store\n\n${store}\n\n### What happened, and what did you expect?\n\n${what}\n\n### Diagnostics\n\n\`\`\`text\nLoot Magpie ${version}\nBrowser: Mozilla/5.0\nRecent log:\n\`\`\`\n\n### Browser\n\nChrome`;
 
 const report = (number, user, hoursAgo, body = form(), more = {}) => ({
   number, body, user: { login: `user${user}`, id: user, type: 'User' }, labels: [{ name: 'bug' }], state: 'open',
@@ -33,7 +33,7 @@ const REAL = {
   empty: '',
   plain: 'Same here, Epic shows Failed since yesterday.',
   thanks: 'Thanks, the fix in 2.0.2 works for me!',
-  'our release': 'Download the fix here: https://github.com/BL4CKZ375U/free-game-claimer/releases/download/v2.0.2/free-game-claimer-chrome-2.0.2.zip and run it.',
+  'our release': 'Download the fix here: https://github.com/BL4CKZ375U/free-game-claimer/releases/download/v2.0.2/loot-magpie-chrome-2.0.2.zip and run it.',
   'our website': 'Install the fixed version from https://bl4ckz375u.github.io/free-game-claimer/',
   'browser stores': 'Install the updated version: https://chromewebstore.google.com/detail/abc or https://addons.mozilla.org/firefox/addon/abc/',
   'game stores': 'Try this fix: open https://store.epicgames.com/en-US/free-games and https://freebies.indiegala.com/x.zip',
@@ -167,7 +167,7 @@ const REAL = {
       // GitHub's limit is 65,536 characters.
       const fill = (s) => s.repeat(Math.ceil(65_536 / s.length));
       const pieces = ['a', 'a.', 'a-', '!', '!*', '*', '`', '?_', ' ', '\n', '> ', '```\n', 'https://', 'https://a.', '[', '](', 'download ', 'download fix ',
-        'the fix ', 'fixed ', "i'm, ", 'https://bit.ly/a ', '### Store\n', '### Diagnostics\n', 'Free Game Claimer 1.', '- #1\n', '<!-- fgc-alert: '];
+        'the fix ', 'fixed ', "i'm, ", 'https://bit.ly/a ', '### Store\n', '### Diagnostics\n', 'Loot Magpie 1.', '- #1\n', '<!-- fgc-alert: '];
       for (const s of pieces) {
         for (const text of [fill(s), `${fill(s)}x`, `download ${fill(s)} https://bit.ly/a`]) {
           const t = performance.now();

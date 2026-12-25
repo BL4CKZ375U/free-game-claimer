@@ -1,4 +1,4 @@
-// Free Game Claimer — background script (service worker in Chrome, event page in Firefox).
+// Loot Magpie — background script (service worker in Chrome, event page in Firefox).
 import {
   STORES,
   STORE_ORDER,

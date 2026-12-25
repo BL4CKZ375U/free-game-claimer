@@ -68,13 +68,14 @@ const base = {
   // The name and description come from src/_locales/<lang>/messages.json, in the browser's language.
   default_locale: 'en',
   name: '__MSG_extName__',
+  short_name: 'Loot Magpie',
   version: coreVersion,
   description: '__MSG_extDescription__',
   homepage_url: 'https://bl4ckz375u.github.io/free-game-claimer/',
   icons: { 16: 'icons/icon-16.png', 32: 'icons/icon-32.png', 48: 'icons/icon-48.png', 128: 'icons/icon-128.png' },
   action: {
     default_popup: 'popup/popup.html',
-    default_title: 'Free Game Claimer',
+    default_title: 'Loot Magpie',
     default_icon: { 16: 'icons/icon-16.png', 32: 'icons/icon-32.png', 48: 'icons/icon-48.png' },
   },
   permissions: ['alarms', 'storage', 'notifications', 'scripting'],
@@ -123,7 +124,7 @@ for (const [name, manifest] of Object.entries(targets)) {
   mkdirSync(out, { recursive: true });
   cpSync(src, out, { recursive: true, filter: (f) => !f.endsWith('.d.ts') }); // type declarations are for the checker only
   writeFileSync(join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
-  const zip = join(dist, `free-game-claimer-${name}-${pkg.version}.zip`);
+  const zip = join(dist, `loot-magpie-${name}-${pkg.version}.zip`);
   if (existsSync(zip)) rmSync(zip);
   makeZip(zip, out);
   console.log(`built ${name} ${pkg.version} (manifest ${coreVersion}): ${out}  →  ${zip}`);

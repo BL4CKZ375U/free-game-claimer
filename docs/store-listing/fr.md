@@ -6,7 +6,7 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 
 ## Long description
 
-> Ne ratez plus jamais un jeu gratuit. Free Game Claimer cherche les jeux offerts sur les boutiques que vous utilisez et les ajoute à votre propre compte, avec les connexions déjà ouvertes dans votre navigateur.
+> Ne ratez plus jamais un jeu gratuit. Loot Magpie cherche les jeux offerts sur les boutiques que vous utilisez et les ajoute à votre propre compte, avec les connexions déjà ouvertes dans votre navigateur.
 >
 > **Ce que l'extension trouve**
 > • Les jeux gratuits de la semaine sur l'Epic Games Store, ainsi que les jeux qu'un éditeur propose avec 100 % de réduction.
@@ -32,4 +32,4 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > • L'accès aux sites est demandé boutique par boutique, et seulement pour celles que vous activez.
 > • Open source (MIT) : github.com/BL4CKZ375U/free-game-claimer
 >
-> Free Game Claimer n'est affilié à aucune des boutiques citées ni à leurs exploitants.
+> Loot Magpie n'est affilié à aucune des boutiques citées ni à leurs exploitants.

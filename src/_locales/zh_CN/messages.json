@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Free Game Claimer"
+    "message": "Loot Magpie: Free PC Game Claimer"
   },
   "extDescription": {
     "message": "查找免费赠送的游戏，并利用浏览器中已有的登录状态，将它们领取到你自己的商店账户。"
@@ -102,7 +102,7 @@
     "message": "好的，不会再问了。你可以在“设置”→“计划”中找到“自动领取”。"
   },
   "rateTitle": {
-    "message": "给 Free Game Claimer 评分？"
+    "message": "给 Loot Magpie 评分？"
   },
   "rateText": {
     "message": "真实的评价能帮助其他人决定是否使用。将在新标签页中打开浏览器商店的评价页面。"
@@ -654,7 +654,7 @@
     "message": "通知正常"
   },
   "testText": {
-    "message": "Free Game Claimer 会这样通知你领取、登录和安全验证的情况。"
+    "message": "Loot Magpie 会这样通知你领取、登录和安全验证的情况。"
   },
   "claimedGames_other": {
     "message": "已领取 $1 款免费游戏"
@@ -663,13 +663,13 @@
     "message": "$1 款新的免费游戏"
   },
   "waitingText": {
-    "message": "打开 Free Game Claimer 即可领取，或让它今后自动领取。"
+    "message": "打开 Loot Magpie 即可领取，或让它今后自动领取。"
   },
   "logInTo": {
     "message": "请登录 $1"
   },
   "logInText": {
-    "message": "Free Game Claimer 使用你现有的 $1 登录。点击即可登录。"
+    "message": "Loot Magpie 使用你现有的 $1 登录。点击即可登录。"
   },
   "codeReady": {
     "message": "代码可以兑换了"

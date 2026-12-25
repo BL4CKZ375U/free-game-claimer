@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Free Game Claimer"
+    "message": "Loot Magpie: Free PC Game Claimer"
   },
   "extDescription": {
     "message": "Encuentra juegos gratis y los añade a tus propias cuentas de las tiendas, con las sesiones ya iniciadas en tu navegador."
@@ -111,7 +111,7 @@
     "message": "Vale, no volveré a preguntar. «Reclamar automáticamente» está en Ajustes → Programación."
   },
   "rateTitle": {
-    "message": "¿Valorar Free Game Claimer?"
+    "message": "¿Valorar Loot Magpie?"
   },
   "rateText": {
     "message": "Una reseña sincera ayuda a otras personas a decidir si quieren usarla. Se abrirá la página de reseñas de la tienda del navegador en una pestaña nueva."
@@ -666,7 +666,7 @@
     "message": "Las notificaciones funcionan"
   },
   "testText": {
-    "message": "Así te avisa Free Game Claimer de los juegos reclamados, los inicios de sesión y los controles de seguridad."
+    "message": "Así te avisa Loot Magpie de los juegos reclamados, los inicios de sesión y los controles de seguridad."
   },
   "claimedGames_one": {
     "message": "$1 juego gratis reclamado"
@@ -681,13 +681,13 @@
     "message": "$1 nuevos juegos gratis"
   },
   "waitingText": {
-    "message": "Abre Free Game Claimer para reclamar, o para que se haga automáticamente a partir de ahora."
+    "message": "Abre Loot Magpie para reclamar, o para que se haga automáticamente a partir de ahora."
   },
   "logInTo": {
     "message": "Inicia sesión en $1"
   },
   "logInText": {
-    "message": "Free Game Claimer usa tu sesión de $1 en este navegador. Haz clic para iniciarla."
+    "message": "Loot Magpie usa tu sesión de $1 en este navegador. Haz clic para iniciarla."
   },
   "codeReady": {
     "message": "Código listo para canjear"

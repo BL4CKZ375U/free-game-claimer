@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Free Game Claimer"
+    "message": "Loot Magpie: Free PC Game Claimer"
   },
   "extDescription": {
     "message": "무료로 배포되는 게임을 찾아, 브라우저에 이미 로그인된 상태를 이용해 내 스토어 계정에 등록합니다."
@@ -102,7 +102,7 @@
     "message": "알겠습니다. 다시 묻지 않겠습니다. ‘자동으로 등록’은 ‘설정’ → ‘일정’에 있습니다."
   },
   "rateTitle": {
-    "message": "Free Game Claimer를 평가하시겠어요?"
+    "message": "Loot Magpie를 평가하시겠어요?"
   },
   "rateText": {
     "message": "솔직한 리뷰는 다른 사람들이 사용 여부를 결정하는 데 도움이 됩니다. 브라우저 스토어의 리뷰 페이지가 새 탭에서 열립니다."
@@ -654,7 +654,7 @@
     "message": "알림이 정상 작동합니다"
   },
   "testText": {
-    "message": "Free Game Claimer는 등록, 로그인, 보안 확인 소식을 이렇게 알려 드립니다."
+    "message": "Loot Magpie는 등록, 로그인, 보안 확인 소식을 이렇게 알려 드립니다."
   },
   "claimedGames_other": {
     "message": "무료 게임 $1개를 등록했습니다"
@@ -663,13 +663,13 @@
     "message": "새 무료 게임 $1개"
   },
   "waitingText": {
-    "message": "Free Game Claimer를 열어 게임을 등록하거나, 앞으로 자동으로 등록되도록 설정하세요."
+    "message": "Loot Magpie를 열어 게임을 등록하거나, 앞으로 자동으로 등록되도록 설정하세요."
   },
   "logInTo": {
     "message": "$1에 로그인하세요"
   },
   "logInText": {
-    "message": "Free Game Claimer는 기존 $1 로그인을 사용합니다. 클릭하여 로그인하세요."
+    "message": "Loot Magpie는 기존 $1 로그인을 사용합니다. 클릭하여 로그인하세요."
   },
   "codeReady": {
     "message": "코드를 사용할 수 있습니다"

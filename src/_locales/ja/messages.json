@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Free Game Claimer"
+    "message": "Loot Magpie: Free PC Game Claimer"
   },
   "extDescription": {
     "message": "無料配布中のゲームを見つけ、ブラウザーの既存のログインを使って、あなた自身のストアアカウントに受け取ります。"
@@ -102,7 +102,7 @@
     "message": "わかりました。今後はお聞きしません。「自動で受け取る」は「設定」→「スケジュール」にあります。"
   },
   "rateTitle": {
-    "message": "Free Game Claimerを評価しますか？"
+    "message": "Loot Magpieを評価しますか？"
   },
   "rateText": {
     "message": "率直なレビューは、使うかどうか迷っている人の参考になります。ブラウザーのストアのレビューページを新しいタブで開きます。"
@@ -654,7 +654,7 @@
     "message": "通知は正常に動作しています"
   },
   "testText": {
-    "message": "受け取り、ログイン、セキュリティチェックについて、Free Game Claimerはこのようにお知らせします。"
+    "message": "受け取り、ログイン、セキュリティチェックについて、Loot Magpieはこのようにお知らせします。"
   },
   "claimedGames_other": {
     "message": "無料ゲームを$1本受け取りました"
@@ -663,13 +663,13 @@
     "message": "新しい無料ゲームが$1本あります"
   },
   "waitingText": {
-    "message": "Free Game Claimerを開くと、受け取ったり、今後の自動受け取りをオンにしたりできます。"
+    "message": "Loot Magpieを開くと、受け取ったり、今後の自動受け取りをオンにしたりできます。"
   },
   "logInTo": {
     "message": "$1にログインしてください"
   },
   "logInText": {
-    "message": "Free Game Claimerは、$1の既存のログインを使います。クリックしてログインしてください。"
+    "message": "Loot Magpieは、$1の既存のログインを使います。クリックしてログインしてください。"
   },
   "codeReady": {
     "message": "コードを引き換えられます"

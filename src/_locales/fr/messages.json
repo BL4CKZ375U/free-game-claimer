@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Free Game Claimer"
+    "message": "Loot Magpie: Free PC Game Claimer"
   },
   "extDescription": {
     "message": "Trouve les jeux offerts et les ajoute à vos propres comptes de boutique, avec les connexions déjà ouvertes dans votre navigateur."
@@ -111,7 +111,7 @@
     "message": "D'accord, je ne demanderai plus. « Récupérer automatiquement » se trouve dans Paramètres → Planification."
   },
   "rateTitle": {
-    "message": "Noter Free Game Claimer ?"
+    "message": "Noter Loot Magpie ?"
   },
   "rateText": {
     "message": "Un avis honnête aide les autres à décider s'ils veulent l'utiliser. La page d'avis de la boutique du navigateur s'ouvrira dans un nouvel onglet."
@@ -666,7 +666,7 @@
     "message": "Les notifications fonctionnent"
   },
   "testText": {
-    "message": "C'est ainsi que Free Game Claimer vous informe des récupérations, des connexions et des contrôles de sécurité."
+    "message": "C'est ainsi que Loot Magpie vous informe des récupérations, des connexions et des contrôles de sécurité."
   },
   "claimedGames_one": {
     "message": "$1 jeu gratuit récupéré"
@@ -681,13 +681,13 @@
     "message": "$1 nouveaux jeux gratuits"
   },
   "waitingText": {
-    "message": "Ouvrez Free Game Claimer pour récupérer vos jeux, ou pour que ce soit automatique à partir de maintenant."
+    "message": "Ouvrez Loot Magpie pour récupérer vos jeux, ou pour que ce soit automatique à partir de maintenant."
   },
   "logInTo": {
     "message": "Connectez-vous à $1"
   },
   "logInText": {
-    "message": "Free Game Claimer utilise votre connexion $1 existante. Cliquez pour vous connecter."
+    "message": "Loot Magpie utilise votre connexion $1 existante. Cliquez pour vous connecter."
   },
   "codeReady": {
     "message": "Code prêt à activer"

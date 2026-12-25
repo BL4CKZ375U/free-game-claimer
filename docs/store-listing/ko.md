@@ -6,7 +6,7 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 
 ## Long description
 
-> 이제 무료 게임을 놓치지 마세요. Free Game Claimer는 이용 중인 스토어에서 무료 배포 게임을 찾아, 브라우저에 이미 되어 있는 로그인으로 본인 계정에 받아 줍니다.
+> 이제 무료 게임을 놓치지 마세요. Loot Magpie는 이용 중인 스토어에서 무료 배포 게임을 찾아, 브라우저에 이미 되어 있는 로그인으로 본인 계정에 받아 줍니다.
 >
 > **찾아 주는 것**
 > • Epic Games Store의 주간 무료 게임과 퍼블리셔가 100% 할인한 게임.
@@ -32,4 +32,4 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > • 사이트 접근 권한은 스토어별로, 켜신 스토어에 대해서만 요청합니다.
 > • 오픈 소스(MIT): github.com/BL4CKZ375U/free-game-claimer
 >
-> Free Game Claimer는 위에 언급된 스토어 및 그 운영사와 관련이 없습니다.
+> Loot Magpie는 위에 언급된 스토어 및 그 운영사와 관련이 없습니다.

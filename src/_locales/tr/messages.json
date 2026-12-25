@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Free Game Claimer"
+    "message": "Loot Magpie: Free PC Game Claimer"
   },
   "extDescription": {
     "message": "Ücretsiz dağıtılan oyunları bulur ve tarayıcınızda zaten açık olan oturumlarla kendi mağaza hesaplarınıza ekler."
@@ -111,7 +111,7 @@
     "message": "Tamam, bir daha sormayacağız. “Otomatik al” seçeneği Ayarlar → Zamanlama bölümünde."
   },
   "rateTitle": {
-    "message": "Free Game Claimer için puan verir misiniz?"
+    "message": "Loot Magpie için puan verir misiniz?"
   },
   "rateText": {
     "message": "Dürüst bir yorum, başkalarının kullanıp kullanmamaya karar vermesine yardımcı olur. Tarayıcı mağazasının yorum sayfası yeni bir sekmede açılır."
@@ -666,7 +666,7 @@
     "message": "Bildirimler çalışıyor"
   },
   "testText": {
-    "message": "Free Game Claimer; alınan oyunları, girişleri ve güvenlik doğrulamalarını size böyle bildirir."
+    "message": "Loot Magpie; alınan oyunları, girişleri ve güvenlik doğrulamalarını size böyle bildirir."
   },
   "claimedGames_one": {
     "message": "$1 ücretsiz oyun alındı"
@@ -681,13 +681,13 @@
     "message": "$1 yeni ücretsiz oyun"
   },
   "waitingText": {
-    "message": "Oyunları almak veya bundan sonra otomatik alınmalarını sağlamak için Free Game Claimer uzantısını açın."
+    "message": "Oyunları almak veya bundan sonra otomatik alınmalarını sağlamak için Loot Magpie uzantısını açın."
   },
   "logInTo": {
     "message": "$1 mağazasına giriş yapın"
   },
   "logInText": {
-    "message": "Free Game Claimer, $1 mağazasındaki mevcut oturumunuzu kullanır. Giriş yapmak için tıklayın."
+    "message": "Loot Magpie, $1 mağazasındaki mevcut oturumunuzu kullanır. Giriş yapmak için tıklayın."
   },
   "codeReady": {
     "message": "Kod kullanıma hazır"

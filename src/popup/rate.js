@@ -1,4 +1,4 @@
-// When the popup may show its "Rate Free Game Claimer?" card. A pure function, so the
+// When the popup may show its "Rate Loot Magpie?" card. A pure function, so the
 // limits can be tested exactly.
 import { RATE_MIN_CLAIMS, RATE_AFTER_MS } from '../shared/constants.js';
 

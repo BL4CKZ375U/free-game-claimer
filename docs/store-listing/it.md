@@ -6,7 +6,7 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 
 ## Long description
 
-> Non perderti più un gioco gratis. Free Game Claimer cerca i giochi in regalo nei negozi che usi e li aggiunge al tuo account, con gli accessi già presenti nel tuo browser.
+> Non perderti più un gioco gratis. Loot Magpie cerca i giochi in regalo nei negozi che usi e li aggiunge al tuo account, con gli accessi già presenti nel tuo browser.
 >
 > **Che cosa trova**
 > • I giochi gratuiti settimanali di Epic Games Store, più i giochi che un editore ha scontato del 100%.
@@ -32,4 +32,4 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > • L'accesso ai siti viene chiesto negozio per negozio, e solo per quelli che attivi.
 > • Open source (MIT): github.com/BL4CKZ375U/free-game-claimer
 >
-> Free Game Claimer non è affiliato a nessuno dei negozi citati né ai loro proprietari.
+> Loot Magpie non è affiliato a nessuno dei negozi citati né ai loro proprietari.

@@ -1,6 +1,8 @@
-# Free Game Claimer
+# Loot Magpie
 
 A free, open-source browser extension that **finds free PC games and claims them automatically** into your own Epic Games, Steam, GOG, itch.io and other store accounts, using the logins already in your browser. No server, no account, no tracking.
+
+It was called *Free Game Claimer* until version 2.1.0. The repository and website addresses keep the old name so links go on working.
 
 **[Add to Chrome](https://chromewebstore.google.com/detail/free-game-claimer/njelcdflchkcmcnmfboanfplhhlklcik)** (also for Edge, Brave and Opera) · Firefox: in Mozilla's review · [Website](https://bl4ckz375u.github.io/free-game-claimer/) · [Privacy](https://bl4ckz375u.github.io/free-game-claimer/privacy/) · [Changelog](CHANGELOG.md)
 
@@ -68,7 +70,7 @@ A free, open-source browser extension that **finds free PC games and claims them
 ## Install
 
 ### From the browser's store (recommended)
-* **Chrome, Edge, Brave, Opera:** [Free Game Claimer in the Chrome Web Store](https://chromewebstore.google.com/detail/free-game-claimer/njelcdflchkcmcnmfboanfplhhlklcik)
+* **Chrome, Edge, Brave, Opera:** [Loot Magpie in the Chrome Web Store](https://chromewebstore.google.com/detail/free-game-claimer/njelcdflchkcmcnmfboanfplhhlklcik)
 * **Firefox:** still in Mozilla's review; the link will be added here once it's approved.
 
 Store installs update automatically.
@@ -77,14 +79,14 @@ Store installs update automatically.
 Each [release](https://github.com/BL4CKZ375U/free-game-claimer/releases) has a zip for each browser.
 
 **Chrome, Edge, Brave, Opera**
-1. Unzip `free-game-claimer-chrome-<version>.zip`.
+1. Unzip `loot-magpie-chrome-<version>.zip`.
 2. Open `chrome://extensions` and turn on **Developer mode** (top-right).
 3. Click **Load unpacked** and select the unzipped folder.
 4. Pin the extension and open it.
 
 **Firefox (140 or newer; Firefox for Android 142 or newer, not tested there yet)**
 * **Permanent install:** use the Firefox Add-ons listing. Firefox only installs add-ons signed by Mozilla for good.
-* **Quick test:** open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → select `free-game-claimer-firefox-<version>.zip`. It's removed again when Firefox restarts.
+* **Quick test:** open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → select `loot-magpie-firefox-<version>.zip`. It's removed again when Firefox restarts.
 * Firefox Developer Edition and Nightly can also install the unsigned zip after setting `xpinstall.signatures.required` to `false` in `about:config`.
 
 ### Build it yourself

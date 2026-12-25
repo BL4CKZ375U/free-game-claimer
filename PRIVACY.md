@@ -1,6 +1,6 @@
 # Privacy and security
 
-Free Game Claimer is a **local-only** extension. It's built so you can trust it with browser sessions that are logged in to your game stores.
+Loot Magpie is a **local-only** extension. It's built so you can trust it with browser sessions that are logged in to your game stores.
 
 ## The promise
 
