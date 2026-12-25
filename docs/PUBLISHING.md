@@ -69,6 +69,7 @@ Until a store's secrets are set, the release workflow skips that store with a no
 
 1. Make sure `CHANGELOG.md` has a section for the version, and that `package.json` has the version. The usual versioning rules apply.
 2. Commit and push to `main`, and wait for CI to pass.
+   - Before submitting to Chrome, compare the dashboard's description, in **every** language, with [STORE-LISTING.md](STORE-LISTING.md). A release uploads only the package: the old description stays and is reviewed again. 2.1.0 was rejected for a line that was corrected here but not in the dashboard. Fixing that needs no new version: edit the text and submit again.
 3. Start the release, either way:
    - **On GitHub:** go to **Actions → Release → Run workflow**, and enter the version (`2.0.1` or `v2.0.1`; both work). The workflow creates the tag on the newest commit of `main` whose `package.json` has that version, so you can release a version even after `main` has moved on. If files in `.github/workflows/` have changed since that commit, GitHub refuses the tag ("without `workflows` permission"): push it from a terminal instead, with `git tag v2.0.1 <commit>`.
    - **From a terminal:**

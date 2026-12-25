@@ -4,8 +4,8 @@ What's left to do, so the owner and contributors can follow along. Finished work
 
 ## Next, in this order
 
-1. Chrome and Firefox approve 2.1.0, submitted on 25 December 2026. Chrome has 2.0.1 until then; for Firefox it's the first review.
-2. Put the long description with itch.io on the Chrome listing ([STORE-LISTING.md](STORE-LISTING.md)).
+1. Chrome rejected 2.1.0 for the description's last line, a row of store names (not for the extension itself). Replace it in every language in the dashboard with the text in [STORE-LISTING.md](STORE-LISTING.md), and submit again. No new version needed.
+2. Chrome and Firefox approve 2.1.0. For Firefox it's the first review.
 3. Put the Firefox link on the website, in the README and in the "Rate" card.
 
 ## Owner steps (store publishing)

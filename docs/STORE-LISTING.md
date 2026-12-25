@@ -17,7 +17,7 @@ Chrome uses the manifest's description (at most 132 characters), which comes fro
 
 > Finds free game giveaways and claims them into your own store accounts, using the logins already in your browser.
 
-**Chrome Web Store keyword rule** (version 2.0.0 was rejected for it, "Yellow Argon"): never list store or brand names in a row, in the descriptions, the screenshots or the promo images. Name each store once, in a sentence that says what the extension does there.
+**Chrome Web Store keyword rule** (2.0.0 and 2.1.0 were rejected for it, "Yellow Argon"): never list store or brand names in a row, in the descriptions, the screenshots or the promo images. Name each store once, in a sentence that says what the extension does there.
 
 ## Long description
 

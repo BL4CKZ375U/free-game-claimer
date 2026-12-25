@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
 ## [Unreleased]
+### Changed
+- docs/PUBLISHING.md: compare the Chrome dashboard's description with the listing texts before every release. Chrome rejected 2.1.0's listing for an outdated line there; the extension itself is unchanged.
 
 ## [2.1.0] — 2026-12-25
 
