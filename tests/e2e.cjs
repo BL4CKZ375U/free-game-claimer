@@ -854,7 +854,7 @@ async function stoveRoutes(ctx, st, o = {}) {
         const $ = (id) => document.getElementById(id);
         let by = 'extension';
         setTimeout(() => {
-          $('gnb').innerHTML = ${o.loggedOut ? `'<button class="$gnb-user-button-login"><span>Log In</span></button>'` : `'<button id="gnb-user-menu-button-target">me</button>'`};
+          $('gnb').innerHTML = ${o.loggedOut ? `'<button class="$gnb-user-button-login" style="display:none"><span>Log In</span></button>'` : `'<button id="gnb-user-menu-button-target">me</button>'`};
           ${st.owned
             ? `$('tag').innerHTML = '<span class="badge"><span> In Library </span></span>'; $('cta').innerHTML = '<button>Play</button>';`
             : `$('cta').innerHTML = '<button type="button"><span> Buy Now </span></button><button type="button"><span> Cart </span></button>';

@@ -24,7 +24,7 @@ export default [
   },
   {
     files: ['tools/**/*.mjs', 'eslint.config.js'],
-    languageOptions: { sourceType: 'module', globals: { ...globals.node } },
+    languageOptions: { sourceType: 'module', globals: { ...globals.node, ...globals.webextensions } },
   },
   {
     files: ['tests/**/*.cjs', 'tools/**/*.cjs'],

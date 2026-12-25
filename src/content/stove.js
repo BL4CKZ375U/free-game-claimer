@@ -13,7 +13,8 @@ FGC.run(async (task) => {
   const ORDERED = `fgc-stove-ordered:${id}`; // this tab only: how often the page was loaded since the order
   const gamePage = () => new RegExp(`/games/${id}/?$`).test(location.pathname);
 
-  const signedOut = () => [...document.querySelectorAll('button[class*="gnb-user-button-login"]')].some(visible);
+  // Being on the page is enough: a narrow window hides the header's buttons.
+  const signedOut = () => !!document.querySelector('button[class*="gnb-user-button-login"]');
   const signedIn = () => !!document.getElementById('gnb-user-menu-button-target');
   const buyNow = () => byText('button', /^buy now$/i)[0] || null;
   // The "In Library" tag above the title. Other games' cards on the page are links and can have one too.
@@ -33,7 +34,16 @@ FGC.run(async (task) => {
   };
 
   // The game page draws its header and buttons some seconds after loading.
-  const settle = () => waitFor(() => owned() || signedOut() || (signedIn() && buyNow()), { timeout: 40_000 });
+  // Without either sign in the header, a button that has been there for a while will do.
+  const settle = () => {
+    let since = 0;
+    return waitFor(() => {
+      if (owned() || signedOut()) return true;
+      if (!buyNow()) return false;
+      since ||= Date.now();
+      return signedIn() || Date.now() - since > 10_000;
+    }, { timeout: 40_000 });
+  };
 
   const wasOrdered = Number(sessionStorage.getItem(ORDERED)) || 0;
   if (!gamePage()) {
@@ -46,7 +56,7 @@ FGC.run(async (task) => {
   if (task.mode === 'verify') {
     await settle();
     if (owned()) return { status: 'owned' };
-    return signedIn() && buyNow() ? { status: 'notOwned' } : { status: 'error', message: 'Could not check' };
+    return !signedOut() && buyNow() ? { status: 'notOwned' } : { status: 'error', message: 'Could not check' };
   }
 
   if (wasOrdered) {
@@ -72,7 +82,7 @@ FGC.run(async (task) => {
   await sleep(1500); // the "In Library" tag may replace the button a moment later
   if (owned()) return { status: 'owned' };
   const buy = buyNow();
-  if (!buy || !signedIn()) return { status: 'error', message: 'No "Buy Now" button on the game page' };
+  if (!buy) return { status: 'error', message: 'No "Buy Now" button on the game page' };
   const price = pagePrice();
   if (price === null) return { status: 'error', message: 'Could not read the price' };
   if (price !== 0) return { status: 'notFree', message: 'No longer free (STOVE shows a price)' };
