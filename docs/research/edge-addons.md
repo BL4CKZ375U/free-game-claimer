@@ -28,7 +28,7 @@ Our texts are in [STORE-LISTING.md](../STORE-LISTING.md), and the images in [doc
 | Properties | Website, support contact | The homepage and support links from STORE-LISTING.md |
 | Properties | Mature content | Off. See the question at the end |
 | Privacy | Single purpose, permission reasons, remote code, data usage | The Chrome Web Store answers fit: same questions |
-| Privacy | Privacy policy URL | https://bl4ckz375u.github.io/free-game-claimer/privacy/ |
+| Privacy | Privacy policy URL | https://bl4ckz375u.github.io/loot-magpie/privacy/ |
 | Listing | Name, short description | Taken from the manifest; can't be edited there |
 | Listing | Description, **required for each language in the package** | 250 to 10,000 characters |
 | Listing | Logo, **required for each language** | At least 128×128, 300×300 recommended. `icon-128.png` meets the minimum; a 300×300 export would look sharper |
@@ -53,7 +53,7 @@ The popup and notifications are in the same 13 languages from 2.1.0 on. The acti
 >
 > Claiming needs the tester's own account on a store. We can't provide a shared test account, because the stores tie accounts to one person and ask for security checks on new devices. Without a login, "Claim now" reports that the store needs a login.
 >
-> The code isn't minified, bundled or obfuscated. Source: https://github.com/BL4CKZ375U/free-game-claimer. No data is sent anywhere but the stores themselves. There is no remote code.
+> The code isn't minified, bundled or obfuscated. Source: https://github.com/BL4CKZ375U/loot-magpie. No data is sent anywhere but the stores themselves. There is no remote code.
 
 Policy 1.3.1 wants a test account, or a clear reason why there is none. [6]
 
@@ -189,7 +189,7 @@ It goes next to the other store jobs. It uses plain Node (no packages) and the s
             fail(`${what}: no result in time. Check Partner Center.`);
           }
 
-          const repo = 'https://github.com/BL4CKZ375U/free-game-claimer';
+          const repo = 'https://github.com/BL4CKZ375U/loot-magpie';
           const notes = `Version ${VERSION}. Changes: ${repo}/releases/tag/v${VERSION}. Source: ${repo}. `
             + 'Listing giveaways needs no login. Claiming needs your own account on a store.';
           await run('upload', `${base}/draft/package`, `${base}/draft/package/operations`,

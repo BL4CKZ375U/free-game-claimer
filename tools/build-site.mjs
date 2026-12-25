@@ -9,8 +9,8 @@ import { STORES } from '../src/shared/constants.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, '_site');
-const REPO = 'https://github.com/BL4CKZ375U/free-game-claimer';
-const SITE = 'https://bl4ckz375u.github.io/free-game-claimer/';
+const REPO = 'https://github.com/BL4CKZ375U/loot-magpie';
+const SITE = 'https://bl4ckz375u.github.io/loot-magpie/';
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 // The site shows the latest final release, not a release candidate in progress.
 const changelog = fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8');
@@ -114,7 +114,7 @@ for (const [dir, title, description, body] of [
 // Shown for any address that doesn't exist, at any depth: its links start at the site's root.
 fs.writeFileSync(
   path.join(OUT, '404.html'),
-  page('Page not found: Loot Magpie', 'This page does not exist.', '<article class="doc"><h1>This page doesn\'t exist</h1><p>The link may be old. <a href="/free-game-claimer/">Go to the start page</a>.</p></article>', '', '/free-game-claimer/')
+  page('Page not found: Loot Magpie', 'This page does not exist.', '<article class="doc"><h1>This page doesn\'t exist</h1><p>The link may be old. <a href="/loot-magpie/">Go to the start page</a>.</p></article>', '', '/loot-magpie/')
 );
 
 // robots.txt can't be used here: it only counts at the root of the domain, which GitHub owns.

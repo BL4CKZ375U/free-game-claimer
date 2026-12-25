@@ -4,14 +4,14 @@ What's left to do, so the owner and contributors can follow along. Finished work
 
 ## Next, in this order
 
-1. Chrome approves 2.2.0 (the new name, Loot Magpie, and everything in 2.1.0); then set `chromeVersion` in `site/links.json`, which takes the note off the website. Paste the renamed description into the dashboard in every language.
-2. Firefox approves the first review; then change the add-on's name on its AMO page.
+1. Chrome approves 2.2.1 (the new name, Loot Magpie, and everything in 2.1.0); then set `chromeVersion` in `site/links.json`, which takes the note off the website. Paste the renamed description into the dashboard in every language.
+2. Firefox approves 2.2.1, a new listing with the new ID. The old listing, Free Game Claimer, is deleted by hand.
 3. Put the Firefox link on the website, in the README and in the "Rate" card.
 
 ## Owner steps (store publishing)
 
 - [x] Chrome Web Store: resubmit 2.0.1 (2.0.0 was rejected for keyword lists in the description)
-- [x] Chrome Web Store: 2.0.1 approved, [listing](https://chromewebstore.google.com/detail/free-game-claimer/njelcdflchkcmcnmfboanfplhhlklcik) public
+- [x] Chrome Web Store: 2.0.1 approved, [listing](https://chromewebstore.google.com/detail/loot-magpie/njelcdflchkcmcnmfboanfplhhlklcik) public
 - [ ] Firefox Add-ons: wait for the first review, then share the listing link
 - [x] Firefox Add-ons: create an account, submit 2.0.1 by hand ([PUBLISHING.md](PUBLISHING.md))
 - [x] GitHub releases `v2.0.1` and `v2.1.0`

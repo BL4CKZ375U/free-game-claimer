@@ -30,6 +30,6 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > • アカウント登録なし、サーバーなし、アクセス解析なし、トラッキングなし。
 > • ログイン情報、Cookie、ライブラリがブラウザーの外に出ることはありません。拡張機能が通信する相手は、各ストアと、その他のストアをオンにした場合の公開された無料配布リストだけです。
 > • サイトへのアクセス許可はストアごとに、オンにしたストアについてだけ求めます。
-> • オープンソース（MIT）: github.com/BL4CKZ375U/free-game-claimer
+> • オープンソース（MIT）: github.com/BL4CKZ375U/loot-magpie
 >
 > Loot Magpie は、上記のストアおよびその運営会社とは提携関係にありません。

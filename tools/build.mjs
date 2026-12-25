@@ -71,7 +71,7 @@ const base = {
   short_name: 'Loot Magpie',
   version: coreVersion,
   description: '__MSG_extDescription__',
-  homepage_url: 'https://bl4ckz375u.github.io/free-game-claimer/',
+  homepage_url: 'https://bl4ckz375u.github.io/loot-magpie/',
   icons: { 16: 'icons/icon-16.png', 32: 'icons/icon-32.png', 48: 'icons/icon-48.png', 128: 'icons/icon-128.png' },
   action: {
     default_popup: 'popup/popup.html',
@@ -96,8 +96,9 @@ const targets = {
     background: { scripts: ['background.js'], type: 'module' },
     browser_specific_settings: {
       gecko: {
-        // Permanent: Firefox and addons.mozilla.org identify the add-on by this. Never change it.
-        id: 'free-game-claimer@bl4ckz375u.github.io',
+        // Permanent: Firefox and addons.mozilla.org identify the add-on by this. Never change it
+        // (2.2.1 did, with the new name, before Firefox had any users).
+        id: 'loot-magpie@bl4ckz375u.github.io',
         strict_min_version: '140.0',
         data_collection_permissions: { required: ['none'] },
       },

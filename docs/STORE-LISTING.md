@@ -11,7 +11,7 @@ Paste these into the Chrome Web Store dashboard and addons.mozilla.org (AMO). Im
 
 Loot Magpie: Free PC Game Claimer
 
-Chrome takes it from the manifest. On AMO, change it by hand under **Edit product page → Describe add-on**. It was Free Game Claimer until 2.1.0; the Firefox add-on ID, the repository and the website address keep the old name, because changing them would break updates and links.
+Chrome takes it from the manifest. The release workflow sends it to AMO (`tools/amo-metadata.mjs`). It was Free Game Claimer until 2.1.0.
 
 ## Short description
 
@@ -53,7 +53,7 @@ AMO's tags come from a fixed list. Only **privacy** fits; the others would be mi
 > • No account, no servers, no analytics, no tracking.
 > • Your logins, cookies and library never leave your browser. The extension talks only to the stores themselves and, if you switch on other stores, to a public list of giveaways.
 > • Site access is asked for per store, and only for the stores you switch on.
-> • Open source (MIT): github.com/BL4CKZ375U/free-game-claimer
+> • Open source (MIT): github.com/BL4CKZ375U/loot-magpie
 >
 > Loot Magpie is not affiliated with any of the stores named here or their owners.
 
@@ -74,10 +74,10 @@ The website is on GitHub Pages, built from `site/`, PRIVACY.md and CHANGELOG.md 
 
 | Field | URL |
 |---|---|
-| Homepage (Chrome "Homepage URL", AMO "Homepage") | https://bl4ckz375u.github.io/free-game-claimer/ |
-| Support (Chrome "Support URL", AMO "Support site") | https://bl4ckz375u.github.io/free-game-claimer/#support |
-| Privacy policy | https://bl4ckz375u.github.io/free-game-claimer/privacy/ |
-| Bug reports (AMO "Support email" can stay empty) | https://github.com/BL4CKZ375U/free-game-claimer/issues |
+| Homepage (Chrome "Homepage URL", AMO "Homepage") | https://bl4ckz375u.github.io/loot-magpie/ |
+| Support (Chrome "Support URL", AMO "Support site") | https://bl4ckz375u.github.io/loot-magpie/#support |
+| Privacy policy | https://bl4ckz375u.github.io/loot-magpie/privacy/ |
+| Bug reports (AMO "Support email" can stay empty) | https://github.com/BL4CKZ375U/loot-magpie/issues |
 
 Chrome's **Official URL** is optional: it needs a domain verified in Google Search Console, so leave it empty.
 
@@ -109,4 +109,4 @@ Certify all three statements: data isn't sold, isn't used for unrelated purposes
 - **Privacy policy:** paste the text of PRIVACY.md.
 - **Notes to reviewer:** the release workflow sends these with every version (see `tools/amo-metadata.mjs`). For the first manual upload, paste:
 
-  > Source: https://github.com/BL4CKZ375U/free-game-claimer. The files aren't bundled, minified or transpiled: they're the files in src/, copied by tools/build.mjs, which also writes the manifest. Build with Node 22: `npm ci && npm run build`; the output is in dist/firefox. Store scripts run only in tabs the extension opened for a claim. Nothing is sent anywhere but the stores themselves; see PRIVACY.md.
+  > Source: https://github.com/BL4CKZ375U/loot-magpie. The files aren't bundled, minified or transpiled: they're the files in src/, copied by tools/build.mjs, which also writes the manifest. Build with Node 22: `npm ci && npm run build`; the output is in dist/firefox. Store scripts run only in tabs the extension opened for a claim. Nothing is sent anywhere but the stores themselves; see PRIVACY.md.

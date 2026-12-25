@@ -25,16 +25,17 @@ const SCAMS = {
   'fix named first': 'Here is the fix, download it from https://mega.nz/file/abc#key',
   'it fixes': 'Download this file from https://tinyurl.com/abcd, it fixes the problem',
   'no https': 'Download the fix from mediafire.com/file/abc/fix.rar',
-  'host that only looks like ours': 'Download the fix: https://github.com@evil.example/BL4CKZ375U/free-game-claimer/fix.zip',
-  'another repo': 'Install the patched version https://github.com/BL4CKZ375U-fix/free-game-claimer/releases/download/v9/fix.zip',
+  'host that only looks like ours': 'Download the fix: https://github.com@evil.example/BL4CKZ375U/loot-magpie/fix.zip',
+  'another repo': 'Install the patched version https://github.com/BL4CKZ375U-fix/loot-magpie/releases/download/v9/fix.zip',
 };
 
 const REAL = {
   empty: '',
   plain: 'Same here, Epic shows Failed since yesterday.',
   thanks: 'Thanks, the fix in 2.0.2 works for me!',
-  'our release': 'Download the fix here: https://github.com/BL4CKZ375U/free-game-claimer/releases/download/v2.0.2/loot-magpie-chrome-2.0.2.zip and run it.',
-  'our website': 'Install the fixed version from https://bl4ckz375u.github.io/free-game-claimer/',
+  'our release': 'Download the fix here: https://github.com/BL4CKZ375U/loot-magpie/releases/download/v2.0.2/loot-magpie-chrome-2.0.2.zip and run it.',
+  'our release, old address': 'Download the fix here: https://github.com/BL4CKZ375U/free-game-claimer/releases/download/v2.1.0/free-game-claimer-chrome-2.1.0.zip and run it.',
+  'our website': 'Install the fixed version from https://bl4ckz375u.github.io/loot-magpie/',
   'browser stores': 'Install the updated version: https://chromewebstore.google.com/detail/abc or https://addons.mozilla.org/firefox/addon/abc/',
   'game stores': 'Try this fix: open https://store.epicgames.com/en-US/free-games and https://freebies.indiegala.com/x.zip',
   'a log on Drive': 'Here is my log: https://drive.google.com/file/d/abc/view. Please fix this.',

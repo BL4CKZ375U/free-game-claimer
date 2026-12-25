@@ -30,6 +30,6 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > • Bez konta, bez serwerów, bez analityki, bez śledzenia.
 > • Twoje logowania, pliki cookie i biblioteka nigdy nie opuszczają przeglądarki. Rozszerzenie łączy się tylko z samymi sklepami oraz, jeśli włączysz inne sklepy, z publiczną listą rozdawanych gier.
 > • O dostęp do stron prosi osobno dla każdego sklepu i tylko dla tych, które włączysz.
-> • Otwarte źródło (MIT): github.com/BL4CKZ375U/free-game-claimer
+> • Otwarte źródło (MIT): github.com/BL4CKZ375U/loot-magpie
 >
 > Loot Magpie nie jest powiązany z żadnym z wymienionych sklepów ani z ich właścicielami.

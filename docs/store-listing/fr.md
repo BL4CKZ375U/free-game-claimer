@@ -30,6 +30,6 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > • Pas de compte, pas de serveurs, pas de statistiques d'utilisation, pas de pistage.
 > • Vos connexions, vos cookies et votre bibliothèque ne quittent jamais votre navigateur. L'extension ne communique qu'avec les boutiques elles-mêmes et, si vous activez les autres boutiques, avec une liste publique de jeux offerts.
 > • L'accès aux sites est demandé boutique par boutique, et seulement pour celles que vous activez.
-> • Open source (MIT) : github.com/BL4CKZ375U/free-game-claimer
+> • Open source (MIT) : github.com/BL4CKZ375U/loot-magpie
 >
 > Loot Magpie n'est affilié à aucune des boutiques citées ni à leurs exploitants.

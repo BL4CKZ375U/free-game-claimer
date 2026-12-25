@@ -30,6 +30,6 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > • Sem conta, sem servidores, sem análise de uso, sem rastreamento.
 > • Seus logins, cookies e sua biblioteca nunca saem do seu navegador. A extensão se comunica somente com as próprias lojas e, se você ativar outras lojas, com uma lista pública de jogos grátis.
 > • O acesso aos sites é pedido loja por loja, e somente para as lojas que você ativar.
-> • Código aberto (MIT): github.com/BL4CKZ375U/free-game-claimer
+> • Código aberto (MIT): github.com/BL4CKZ375U/loot-magpie
 >
 > O Loot Magpie não é afiliado a nenhuma das lojas citadas nem às empresas responsáveis por elas.

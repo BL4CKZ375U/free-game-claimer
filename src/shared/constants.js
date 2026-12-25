@@ -224,7 +224,7 @@ export const RATE_MAX_ASKS = 2;
 // Each browser store's review page for this extension. Empty until the store has approved
 // it: while a browser's link is empty, the card never shows there.
 export const REVIEW_URLS = {
-  chrome: 'https://chromewebstore.google.com/detail/free-game-claimer/njelcdflchkcmcnmfboanfplhhlklcik/reviews',
+  chrome: 'https://chromewebstore.google.com/detail/loot-magpie/njelcdflchkcmcnmfboanfplhhlklcik/reviews',
   edge: '', // https://microsoftedge.microsoft.com/addons/detail/<id>
   firefox: '', // https://addons.mozilla.org/firefox/addon/<slug>/reviews/
 };
@@ -285,8 +285,8 @@ export function safeRedeemUrl(url, destination) {
 
 /** An https link that is safe to open in a normal tab for the user (no javascript:, data:, file: …). */
 /** The project's GitHub repo and website (opened only when the user clicks a link to them). */
-export const REPO_URL = 'https://github.com/BL4CKZ375U/free-game-claimer';
-export const SITE_URL = 'https://bl4ckz375u.github.io/free-game-claimer/';
+export const REPO_URL = 'https://github.com/BL4CKZ375U/loot-magpie';
+export const SITE_URL = 'https://bl4ckz375u.github.io/loot-magpie/';
 
 export const safeLink = (url) => parseHttps(url)?.href || null;
 

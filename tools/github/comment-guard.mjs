@@ -25,7 +25,8 @@ const SAFE_HOSTS = [
   'gamerpower.com', 'itch.io', 'humblebundle.com', 'onstove.com', 'legacygames.com', 'microsoft.com', 'meta.com',
 ];
 const REPO_HOSTS = ['github.com', 'raw.githubusercontent.com', 'codeload.github.com'];
-const REPO_PATH = '/bl4ckz375u/free-game-claimer';
+// The old name still redirects here.
+const REPO_PATHS = ['/bl4ckz375u/loot-magpie', '/bl4ckz375u/free-game-claimer'];
 const FILE_HOSTS = [
   'mediafire.com', 'mega.nz', 'mega.io', 'gofile.io', 'dropbox.com', 'drive.google.com', 'drive.usercontent.google.com', 'onedrive.live.com', '1drv.ms',
   'wetransfer.com', 'we.tl', 'pixeldrain.com', 'workupload.com', 'file.io', 'sendspace.com', 'krakenfiles.com', 'catbox.moe', 'transfer.sh',
@@ -63,7 +64,7 @@ export function riskyLink(text) {
   const host = url.hostname.toLowerCase().replace(/^www\./, '');
   const path = url.pathname.toLowerCase();
   if (onHost(host, SAFE_HOSTS)) return null;
-  if (REPO_HOSTS.includes(host) && (path === REPO_PATH || path.startsWith(`${REPO_PATH}/`))) return null;
+  if (REPO_HOSTS.includes(host) && REPO_PATHS.some((p) => path === p || path.startsWith(`${p}/`))) return null;
   if (onHost(host, FILE_HOSTS)) return { kind: 'file host', host };
   if (onHost(host, SHORTENERS)) return { kind: 'short link', host };
   // A name like "fix.zip" on its own is text, not a link: the file must be in the path.

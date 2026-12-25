@@ -30,6 +30,6 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > • Kein Konto, keine Server, keine Analysedienste, kein Tracking.
 > • Deine Anmeldungen, Cookies und deine Bibliothek verlassen nie deinen Browser. Die Erweiterung kommuniziert nur mit den Stores selbst und, wenn du andere Stores einschaltest, mit einer öffentlichen Giveaway-Liste.
 > • Der Zugriff auf Websites wird für jeden Store einzeln angefragt, und nur für die Stores, die du einschaltest.
-> • Open Source (MIT): github.com/BL4CKZ375U/free-game-claimer
+> • Open Source (MIT): github.com/BL4CKZ375U/loot-magpie
 >
 > Loot Magpie steht in keiner Verbindung zu den genannten Stores oder ihren Betreibern.

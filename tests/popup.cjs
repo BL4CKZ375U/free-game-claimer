@@ -240,7 +240,7 @@ const check = (name, ok, detail = '') => {
   await page.getByRole('button', { name: 'Report a problem' }).click();
   await page.waitForTimeout(300);
   const reportUrl = (await page.evaluate(() => window.__opened)).join(' ');
-  check('"Report a problem" opens the GitHub form with nothing added', reportUrl === 'https://github.com/BL4CKZ375U/free-game-claimer/issues/new?template=problem-report.yml', reportUrl);
+  check('"Report a problem" opens the GitHub form with nothing added', reportUrl === 'https://github.com/BL4CKZ375U/loot-magpie/issues/new?template=problem-report.yml', reportUrl);
 
   // "Rate us" card. First the decision alone, at its limits.
   const DAY = 86_400_000;
@@ -285,7 +285,7 @@ const check = (name, ok, detail = '') => {
     fs.writeFileSync(constants, out);
   };
   const REVIEWS = 'https://chromewebstore.google.com/detail/test/reviews';
-  check('The shipped review link is this extension\'s own', /chrome: 'https:\/\/chromewebstore\.google\.com\/detail\/free-game-claimer\/njelcdflchkcmcnmfboanfplhhlklcik\/reviews'/.test(shipped));
+  check('The shipped review link is this extension\'s own', /chrome: 'https:\/\/chromewebstore\.google\.com\/detail\/loot-magpie\/njelcdflchkcmcnmfboanfplhhlklcik\/reviews'/.test(shipped));
   withLink('');
   await rateState();
   check('Rate card never shows while the link is empty', (await rate.count()) === 0);

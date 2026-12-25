@@ -1,5 +1,5 @@
 # Publishes the website (landing page, privacy policy, changelog) to GitHub Pages:
-# https://bl4ckz375u.github.io/free-game-claimer/
+# https://bl4ckz375u.github.io/loot-magpie/
 # One-time setup: repo Settings → Pages → Source: "GitHub Actions" (needs a public repo).
 name: Pages
 

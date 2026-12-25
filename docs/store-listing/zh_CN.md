@@ -30,6 +30,6 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > • 无需帐户，没有服务器，没有分析，没有跟踪。
 > • 你的登录信息、Cookie 和游戏库绝不会离开浏览器。扩展程序只与商店本身通信；如果你开启其他商店，还会访问一份公开的赠送列表。
 > • 网站访问权限按商店分别请求，且仅限你开启的商店。
-> • 开源（MIT）：github.com/BL4CKZ375U/free-game-claimer
+> • 开源（MIT）：github.com/BL4CKZ375U/loot-magpie
 >
 > Loot Magpie 与文中提到的任何商店及其所有者均无关联。

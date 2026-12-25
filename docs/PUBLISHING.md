@@ -17,7 +17,7 @@ Release candidates (`-rc.N`) get a GitHub pre-release only. The stores accept nu
 
 ## One-time setup: the website
 
-The store listings link to a website on GitHub Pages: https://bl4ckz375u.github.io/free-game-claimer/. It has the landing page, the privacy policy (from PRIVACY.md), a support section and the changelog (from CHANGELOG.md).
+The store listings link to a website on GitHub Pages: https://bl4ckz375u.github.io/loot-magpie/. It has the landing page, the privacy policy (from PRIVACY.md), a support section and the changelog (from CHANGELOG.md).
 
 1. The repo must be **public**: free GitHub Pages doesn't serve private repos.
 2. In the repo, go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
@@ -54,7 +54,7 @@ The store listings link to a website on GitHub Pages: https://bl4ckz375u.github.
    2. Upload `loot-magpie-firefox-<version>.zip`.
    3. AMO may ask for source code. Answer **No**: nothing is minified or bundled.
    4. Fill in the listing from [STORE-LISTING.md](STORE-LISTING.md): summary, description, category, MIT license and privacy policy. Add the screenshots from [docs/store/](store/).
-   5. The add-on's ID comes from the manifest: `free-game-claimer@bl4ckz375u.github.io`. It's permanent, so it must never change.
+   5. The add-on's ID comes from the manifest: `loot-magpie@bl4ckz375u.github.io`. AMO identifies the add-on by it, so it must never change again. (It changed once, with the new name in 2.2.1, before Firefox had any users.) An ID that AMO doesn't know yet gets a new listing on the next release: `tools/amo-metadata.mjs` sends its name, texts, links and category.
 3. **Create API keys.** In the Developer Hub, go to **Tools → Manage API Keys** ([direct link](https://addons.mozilla.org/developers/addon/api/key/)) and generate credentials.
 4. **Save them as GitHub secrets:**
 
@@ -94,7 +94,7 @@ A staged rollout gives an update to a small share of Chrome users first, so a ba
 1. Release as usual. The release workflow sets no percentage, so the store uses the one saved in the dashboard. Check it before the review finishes: the field is locked while a version is in review.
 2. If it isn't 10%, open the item in the [developer dashboard](https://chrome.google.com/webstore/devconsole) and, on its **Store listing** page, choose **⋮ → Cancel review**. The version becomes a draft again. On the **Distribution** tab, set **Percentage rollout** to 10, then submit it for review again.
 3. Once it's published, wait two or three days and watch:
-   - new [problem reports](https://github.com/BL4CKZ375U/free-game-claimer/issues), and issues labelled `alert` (several people with the same problem);
+   - new [problem reports](https://github.com/BL4CKZ375U/loot-magpie/issues), and issues labelled `alert` (several people with the same problem);
    - the store's reviews and support tab, and the uninstall numbers in the dashboard;
    - **Actions → Store check**, to tell a store's own change from a bug in the new version.
 4. If all is well, raise it on the **Package** tab (**Published to a percentage of users**), for example to 50%, then 100% a few days later. This needs no new review.

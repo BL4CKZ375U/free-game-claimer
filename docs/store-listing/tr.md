@@ -30,6 +30,6 @@ Translated from the long description in [STORE-LISTING.md](../STORE-LISTING.md);
 > • Hesap yok, sunucu yok, analiz yok, izleme yok.
 > • Oturumlarınız, çerezleriniz ve kütüphaneniz tarayıcınızdan asla çıkmaz. Uzantı yalnızca mağazaların kendisiyle ve diğer mağazaları açarsanız herkese açık bir hediye listesiyle iletişim kurar.
 > • Site erişimi her mağaza için ayrı istenir ve yalnızca açtığınız mağazalar için.
-> • Açık kaynak (MIT): github.com/BL4CKZ375U/free-game-claimer
+> • Açık kaynak (MIT): github.com/BL4CKZ375U/loot-magpie
 >
 > Loot Magpie, adı geçen mağazaların hiçbiriyle ya da sahipleriyle bağlantılı değildir.

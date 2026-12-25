@@ -2,9 +2,9 @@
 
 A free, open-source browser extension that **finds free PC games and claims them automatically** into your own Epic Games, Steam, GOG, itch.io and other store accounts, using the logins already in your browser. No server, no account, no tracking.
 
-It was called *Free Game Claimer* until version 2.1.0. The repository and website addresses keep the old name so links go on working.
+It was called *Free Game Claimer* until version 2.1.0. Links to the old addresses are redirected here.
 
-**[Add to Chrome](https://chromewebstore.google.com/detail/free-game-claimer/njelcdflchkcmcnmfboanfplhhlklcik)** (also for Edge, Brave and Opera) · Firefox: in Mozilla's review · [Website](https://bl4ckz375u.github.io/free-game-claimer/) · [Privacy](https://bl4ckz375u.github.io/free-game-claimer/privacy/) · [Changelog](CHANGELOG.md)
+**[Add to Chrome](https://chromewebstore.google.com/detail/loot-magpie/njelcdflchkcmcnmfboanfplhhlklcik)** (also for Edge, Brave and Opera) · Firefox: in Mozilla's review · [Website](https://bl4ckz375u.github.io/loot-magpie/) · [Privacy](https://bl4ckz375u.github.io/loot-magpie/privacy/) · [Changelog](CHANGELOG.md)
 
 <p>
   <img src="site/img/popup-games.png" width="360" alt="The popup listing free games from several stores, each with a Claim now button">
@@ -70,13 +70,13 @@ It was called *Free Game Claimer* until version 2.1.0. The repository and websit
 ## Install
 
 ### From the browser's store (recommended)
-* **Chrome, Edge, Brave, Opera:** [Loot Magpie in the Chrome Web Store](https://chromewebstore.google.com/detail/free-game-claimer/njelcdflchkcmcnmfboanfplhhlklcik)
+* **Chrome, Edge, Brave, Opera:** [Loot Magpie in the Chrome Web Store](https://chromewebstore.google.com/detail/loot-magpie/njelcdflchkcmcnmfboanfplhhlklcik)
 * **Firefox:** still in Mozilla's review; the link will be added here once it's approved.
 
 Store installs update automatically.
 
 ### From a GitHub release
-Each [release](https://github.com/BL4CKZ375U/free-game-claimer/releases) has a zip for each browser.
+Each [release](https://github.com/BL4CKZ375U/loot-magpie/releases) has a zip for each browser.
 
 **Chrome, Edge, Brave, Opera**
 1. Unzip `loot-magpie-chrome-<version>.zip`.
@@ -172,7 +172,7 @@ GitHub Actions runs `npm run check` steps on every push and pull request.
 
 ## Website
 
-https://bl4ckz375u.github.io/free-game-claimer/: the landing page, [privacy policy](https://bl4ckz375u.github.io/free-game-claimer/privacy/) and changelog, published by GitHub Pages from `site/` (`npm run site` builds it). See [docs/PUBLISHING.md](docs/PUBLISHING.md).
+https://bl4ckz375u.github.io/loot-magpie/: the landing page, [privacy policy](https://bl4ckz375u.github.io/loot-magpie/privacy/) and changelog, published by GitHub Pages from `site/` (`npm run site` builds it). See [docs/PUBLISHING.md](docs/PUBLISHING.md).
 
 ## Releasing
 

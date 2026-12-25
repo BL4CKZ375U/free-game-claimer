@@ -7,6 +7,15 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+## [2.2.1] — 2026-12-26
+
+2.2.0 was tagged but not published; everything in it is in this version.
+
+### Changed
+- **The repository, the website and the Firefox add-on ID have the new name too**: github.com/BL4CKZ375U/loot-magpie, bl4ckz375u.github.io/loot-magpie and `loot-magpie@bl4ckz375u.github.io`. The old addresses redirect. Firefox treats it as a new add-on, so a copy loaded for testing doesn't pass on its settings.
+- Releases also send the name, texts, links and category to Firefox Add-ons.
+
+
 ## [2.2.0] — 2026-12-26
 
 The extension has a new name: **Loot Magpie**. Only the name and the icon change: your settings, history and logins stay as they are.
@@ -17,7 +26,7 @@ The extension has a new name: **Loot Magpie**. Only the name and the icon change
 ### Changed
 - **New name: Loot Magpie** (in the stores: "Loot Magpie: Free PC Game Claimer"). Another extension with nearly the same name as Free Game Claimer made the two easy to mix up.
 - **New icon**: a magpie with a coin.
-- Release files are now called `loot-magpie-…zip`. The Firefox add-on ID, the repository and the website address stay the same, so updates and links go on working.
+- Release files are now called `loot-magpie-…zip`.
 - Easier to find: the website has a sitemap, a description for search engines (schema.org) and a clearer title; the README starts with what it does, the install link and current pictures; new summary for Firefox Add-ons; the store screenshots show 2.1.0.
 - Website: rewritten for 2.1.0, with every store, new popup images and Steam's account risk. It says which version the Chrome Web Store has while an update is in review. Its changelog page folds release candidates away. `npm run site` fails if a store is missing from it.
 - Privacy policy: names the GamerPower list in the network lock, and IndieGala's wheel among the tabs that are scripted. Nothing changed in the extension.

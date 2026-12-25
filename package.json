@@ -1,6 +1,6 @@
 {
   "name": "loot-magpie",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "private": true,
   "description": "Browser extension (Chrome + Firefox) that automatically claims free game giveaways.",
   "type": "module",
@@ -33,6 +33,6 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/BL4CKZ375U/free-game-claimer"
+    "url": "https://github.com/BL4CKZ375U/loot-magpie"
   }
 }
