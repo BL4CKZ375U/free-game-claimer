@@ -4,8 +4,8 @@ What's left to do, so the owner and contributors can follow along. Finished work
 
 ## Next, in this order
 
-1. Chrome rejected 2.1.0 for the description's last line, a row of store names (not for the extension itself). Replace it in every language in the dashboard with the text in [STORE-LISTING.md](STORE-LISTING.md), and submit again. No new version needed.
-2. Chrome and Firefox approve 2.1.0. For Firefox it's the first review.
+1. Chrome approves 2.1.0. It was rejected once, for a row of store names in the description; the text is fixed in every language and it's submitted again.
+2. Firefox approves 2.1.0, its first review.
 3. Put the Firefox link on the website, in the README and in the "Rate" card.
 
 ## Owner steps (store publishing)
