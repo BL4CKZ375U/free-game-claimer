@@ -7,6 +7,9 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 
+### Fixed
+- Tests: `blanktab` could blank the claim tab after the claim had begun, and then failed on slow machines.
+
 ## [2.3.0] — 2026-12-27
 ### Added
 - **A guide**: a two-minute video that shows every step and setting, and a page on the website with a short clip for each step. The popup links to it, in the welcome message and at the bottom of Settings. `npm run guide` renders it all again from the real popup.

@@ -670,22 +670,13 @@ const scenarios = {
   // machine can do): the extension sends it to the store again and claims.
   blanktab: {
     stores: ['steam'],
-    async routes(ctx, st) { await scenarios.steam.routes(ctx, st); },
-    during(ctx, st) {
-      ctx.on('response', (r) => {
-        if (st.blanked || r.request().resourceType() !== 'document' || !/\/app\/1234/.test(r.url())) return;
+    async routes(ctx, st) {
+      await scenarios.steam.routes(ctx, st);
+      // Cancelled before the page exists, so its script never runs, however slow the machine is.
+      await ctx.route(/steampowered\.com\/app\/1234/, (route) => {
+        if (st.blanked || route.request().resourceType() !== 'document') return route.fallback();
         st.blanked = true;
-        // r.frame() throws when the response comes before its frame exists: then find the tab by URL.
-        let page;
-        try { page = r.frame().page(); } catch {}
-        (async () => {
-          for (let i = 0; !page && i < 40; i++) {
-            page = ctx.pages().find((p) => /\/app\/1234/.test(p.url()));
-            if (!page) await new Promise((res) => setTimeout(res, 50));
-          }
-          if (page) await page.goto('about:blank').catch(() => {});
-          else st.blanked = false;
-        })();
+        return route.abort('aborted');
       });
     },
     expect: (s, st) => st.blanked && s.claimed['steam:1234']?.how === 'claimed',
