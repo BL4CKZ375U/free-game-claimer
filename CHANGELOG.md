@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
 ## [Unreleased]
+
+## [2.2.2] — 2026-12-26
+
 ### Added
 - A 25-second promo video, on the website and for the Chrome Web Store, with the real popup and made-up games. On the website it plays by itself, muted. The website's popup picture now moves, and the README has an animation. `npm run video` renders them all again; the music is made in code.
 
