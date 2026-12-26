@@ -92,6 +92,17 @@ async function testLanguage(lang) {
         }
         return bad;
       });
+      if (tab === 'history') {
+        // On screen, the store's name and the date stay apart (right-to-left lines can mix them).
+        const apart = await page.evaluate(() => {
+          const node = [...document.querySelectorAll('.meta')].find((n) => n.offsetParent && n.textContent.includes('Epic Games')).firstChild;
+          const box = (from, to) => { const r = document.createRange(); r.setStart(node, from); r.setEnd(node, to); return r.getBoundingClientRect(); };
+          const dot = node.data.indexOf(' · ');
+          const [name, date] = [box(0, dot), box(dot + 3, node.data.length)];
+          return name.width > 0 && date.width > 0 && (name.right <= date.left + 1 || date.right <= name.left + 1);
+        });
+        check(`${lang}: the store's name and the date don't mix`, apart);
+      }
       check(`${lang}: everything fits on "${tab}"`, !wide.length, wide.slice(0, 4).join(' | '));
       if (process.env.FGC_SHOTS) await page.screenshot({ path: path.join(process.env.FGC_SHOTS, `${lang}-${tab}.png`), fullPage: true });
     }

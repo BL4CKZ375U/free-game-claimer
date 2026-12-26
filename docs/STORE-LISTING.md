@@ -4,6 +4,7 @@ Paste these into the Chrome Web Store dashboard and addons.mozilla.org (AMO). Im
 
 - `icon-128.png`: the store icon, 128×128 with 16 px of transparent padding (`npm run icons`).
 - `screenshot-1.png` to `screenshot-4.png`: 1280×800 screenshots (`npm run store-assets`).
+- `<language>/screenshot-1.jpg` to `screenshot-4.jpg`: the same four in the other 12 languages. Chrome: **Store listing**, pick the language, then **Localized screenshots**. AMO has one set for every language, so it gets the English ones.
 - `promo-small.png`: the 440×280 small promo tile (`npm run store-assets`).
 - `promo-marquee.png`: the 1400×560 marquee, used only if the Chrome Web Store features the listing. Optional; upload it under **Store listing → Marquee promo tile**.
 

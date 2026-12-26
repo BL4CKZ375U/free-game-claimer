@@ -1,0 +1,110 @@
+{
+  "de": {
+    "scenes": [
+      ["Alle Gratisspiele in einer Liste", "Giveaways aus den Stores, die du nutzt: für dich gefunden und mit den Anmeldungen geholt, die schon in deinem Browser bestehen."],
+      ["Holt sie, während du arbeitest", "Prüft nach Zeitplan, holt ein Spiel nach dem anderen mit sinnvollen Pausen und meldet sich nur, wenn ein Store eine Anmeldung oder Sicherheitsprüfung verlangt."],
+      ["Jedes geholte Spiel im Verlauf", "Ein durchsuchbarer Verlauf zeigt, was wann geholt wurde. Du kannst ihn jederzeit als CSV exportieren."],
+      ["Datenschutz von Anfang an", "Kein Konto, keine Server, kein Tracking. Deine Anmeldungen und deine Bibliothek verlassen nie deinen Browser."]
+    ],
+    "games": ["Erkunde eine versunkene Stadt im Laternenlicht.", "Rundenbasierte Gefechte auf einem zerbrochenen Mond.", "Arcade-Rennen durch eine Stadt, die nie schläft.", "Gemütliche Landwirtschaft und Rätsel.", "Ein Rätsel in einem Fischerdorf, erzählt über sieben Gezeiten.", "Ein kleines Rätselspiel, in dem das Licht nicht ausgehen darf.", "Bäume, Felsen und Pflanzen für die Unreal Engine."]
+  },
+  "fr": {
+    "scenes": [
+      ["Tous les jeux gratuits dans une seule liste", "Les jeux offerts par les boutiques que vous utilisez, trouvés pour vous et récupérés avec les connexions déjà ouvertes dans votre navigateur."],
+      ["Récupère vos jeux pendant que vous travaillez", "Vérifie selon un calendrier, récupère un jeu à la fois avec des pauses raisonnables, et ne vous sollicite que si une boutique demande une connexion ou un contrôle de sécurité."],
+      ["Chaque jeu récupéré, gardé en mémoire", "Un historique consultable de ce qui a été récupéré et quand. Exportez-le en CSV quand vous voulez."],
+      ["Privé dès la conception", "Pas de compte, pas de serveurs, pas de pistage. Vos connexions et votre bibliothèque ne quittent jamais votre navigateur."]
+    ],
+    "games": ["Explorez une ville engloutie à la lueur d'une lanterne.", "Escarmouches au tour par tour sur une lune brisée.", "Course d'arcade dans une ville qui ne dort jamais.", "Ferme paisible et casse-têtes.", "Le mystère d'un village de pêcheurs, conté en sept marées.", "Un petit jeu de réflexion où il faut garder la lumière allumée.", "Arbres, rochers et feuillages pour l'Unreal Engine."]
+  },
+  "es": {
+    "scenes": [
+      ["Todos los juegos gratis en una sola lista", "Los juegos que regalan las tiendas que usas, encontrados para ti y añadidos con las sesiones ya iniciadas en tu navegador."],
+      ["Los reclama mientras trabajas", "Comprueba según un horario, reclama los juegos de uno en uno con pausas razonables y solo te avisa cuando una tienda pide iniciar sesión o un control de seguridad."],
+      ["Cada juego reclamado, registrado", "Un historial con buscador de lo que se reclamó y cuándo. Expórtalo como CSV cuando quieras."],
+      ["Privado por diseño", "Sin cuenta, sin servidores, sin rastreo. Tus sesiones y tu biblioteca nunca salen de tu navegador."]
+    ],
+    "games": ["Explora una ciudad sumergida a la luz de un farol.", "Escaramuzas por turnos en una luna destrozada.", "Carreras arcade por una ciudad que nunca duerme.", "Granja tranquila y rompecabezas.", "El misterio de un pueblo pesquero, contado en siete mareas.", "Un pequeño juego de puzles sobre mantener las luces encendidas.", "Árboles, rocas y follaje para Unreal Engine."]
+  },
+  "it": {
+    "scenes": [
+      ["Tutti i giochi gratis in un unico elenco", "I giochi in regalo nei negozi che usi, trovati per te e riscattati con gli accessi già presenti nel tuo browser."],
+      ["Li riscatta mentre lavori", "Controlla a orari stabiliti, riscatta un gioco alla volta con pause ragionevoli e ti chiama solo quando un negozio richiede un accesso o un controllo di sicurezza."],
+      ["Ogni gioco riscattato, in archivio", "Una cronologia consultabile di ciò che è stato riscattato e quando. Esportala in CSV quando vuoi."],
+      ["Privato per scelta", "Nessun account, nessun server, nessun tracciamento. I tuoi accessi e la tua libreria non lasciano mai il browser."]
+    ],
+    "games": ["Esplora una città sommersa alla luce di una lanterna.", "Schermaglie a turni su una luna in frantumi.", "Corse arcade in una città che non dorme mai.", "Fattoria rilassante e rompicapi.", "Il mistero di un villaggio di pescatori, narrato in sette maree.", "Un piccolo rompicapo in cui le luci devono restare accese.", "Alberi, rocce e fogliame per Unreal Engine."]
+  },
+  "pt_BR": {
+    "scenes": [
+      ["Todos os jogos grátis em uma só lista", "Os jogos que as lojas que você usa estão dando, encontrados para você e resgatados com os logins que já estão no seu navegador."],
+      ["Resgata enquanto você trabalha", "Verifica em horários definidos, resgata um jogo por vez com pausas sensatas e só chama você quando uma loja pede login ou uma verificação de segurança."],
+      ["Cada resgate, registrado", "Um histórico pesquisável do que foi resgatado e quando. Exporte em CSV quando quiser."],
+      ["Privado desde o início", "Sem conta, sem servidores, sem rastreamento. Seus logins e sua biblioteca nunca saem do seu navegador."]
+    ],
+    "games": ["Explore uma cidade submersa à luz de uma lanterna.", "Combates por turnos em uma lua despedaçada.", "Corrida arcade em uma cidade que nunca dorme.", "Fazenda tranquila e quebra-cabeças.", "O mistério de uma vila de pescadores, contado em sete marés.", "Um pequeno quebra-cabeça sobre manter as luzes acesas.", "Árvores, pedras e folhagens para a Unreal Engine."]
+  },
+  "pl": {
+    "scenes": [
+      ["Wszystkie darmowe gry na jednej liście", "Gry rozdawane w sklepach, z których korzystasz: znalezione dla Ciebie i odebrane dzięki logowaniom, które masz już w przeglądarce."],
+      ["Odbiera gry, gdy pracujesz", "Sprawdza według harmonogramu, odbiera gry po jednej, z rozsądnymi przerwami, i prosi o pomoc tylko wtedy, gdy sklep wymaga logowania lub kontroli bezpieczeństwa."],
+      ["Każda odebrana gra w historii", "Historia z wyszukiwarką: co i kiedy zostało odebrane. W każdej chwili możesz ją wyeksportować do CSV."],
+      ["Prywatność od podstaw", "Bez konta, bez serwerów, bez śledzenia. Twoje logowania i biblioteka nigdy nie opuszczają przeglądarki."]
+    ],
+    "games": ["Odkryj zatopione miasto w świetle latarni.", "Turowe potyczki na rozbitym księżycu.", "Zręcznościowe wyścigi w mieście, które nigdy nie śpi.", "Przytulna farma i łamigłówki.", "Tajemnica rybackiej wioski opowiedziana przez siedem przypływów.", "Mała gra logiczna o tym, by światła nie zgasły.", "Drzewa, skały i roślinność do Unreal Engine."]
+  },
+  "ru": {
+    "scenes": [
+      ["Все бесплатные игры в одном списке", "Раздачи в магазинах, которыми вы пользуетесь: расширение находит их и забирает игры, используя вход, уже выполненный в браузере."],
+      ["Забирает игры, пока вы работаете", "Проверяет по расписанию, забирает игры по одной с разумными паузами и обращается к вам, только если магазину нужен вход или проверка безопасности."],
+      ["Каждая полученная игра в истории", "История с поиском: что и когда было получено. Её можно в любой момент экспортировать в CSV."],
+      ["Приватность по умолчанию", "Без аккаунта, без серверов, без слежки. Ваши данные для входа и библиотека никогда не покидают браузер."]
+    ],
+    "games": ["Исследуйте затонувший город при свете фонаря.", "Пошаговые стычки на расколотой луне.", "Аркадные гонки по городу, который никогда не спит.", "Уютная ферма и головоломки.", "Тайна рыбацкой деревни, рассказанная за семь приливов.", "Небольшая головоломка о том, как не дать свету погаснуть.", "Деревья, камни и растительность для Unreal Engine."]
+  },
+  "tr": {
+    "scenes": [
+      ["Tüm ücretsiz oyunlar tek listede", "Kullandığınız mağazaların dağıttığı oyunlar sizin için bulunur ve tarayıcınızda zaten açık olan oturumlarla alınır."],
+      ["Siz çalışırken oyunları alır", "Belirli aralıklarla kontrol eder, oyunları makul aralarla tek tek alır ve size yalnızca bir mağaza giriş ya da güvenlik kontrolü istediğinde haber verir."],
+      ["Alınan her oyun kayıt altında", "Neyin ne zaman alındığını gösteren, aranabilir bir geçmiş. İstediğiniz zaman CSV olarak dışa aktarın."],
+      ["Tasarımı gereği gizli", "Hesap yok, sunucu yok, takip yok. Oturumlarınız ve kitaplığınız tarayıcınızdan asla çıkmaz."]
+    ],
+    "games": ["Batık bir şehri fener ışığında keşfedin.", "Parçalanmış bir ayda sıra tabanlı çatışmalar.", "Hiç uyumayan bir şehirde arcade yarışı.", "Huzurlu çiftçilik ve bulmacalar.", "Yedi gelgitte anlatılan bir balıkçı köyü gizemi.", "Işıkları açık tutmak üzerine küçük bir bulmaca oyunu.", "Unreal Engine için ağaçlar, kayalar ve bitkiler."]
+  },
+  "ja": {
+    "scenes": [
+      ["無料ゲームを、ひとつのリストに", "お使いのストアで配布中のゲームを探し、ブラウザーの既存のログインを使って受け取ります。"],
+      ["作業中に、自動で受け取り", "スケジュールに沿って確認し、適度な間隔をあけて 1 本ずつ受け取ります。お知らせするのは、ストアでログインやセキュリティ確認が必要なときだけです。"],
+      ["受け取りをすべて記録", "何をいつ受け取ったかを検索できる履歴です。いつでも CSV に書き出せます。"],
+      ["プライバシーを第一に設計", "アカウント不要、サーバーなし、トラッキングなし。ログイン情報もライブラリも、ブラウザーの外に出ることはありません。"]
+    ],
+    "games": ["ランタンの灯りで、水没した街を探索しよう。", "砕けた月を舞台にしたターン制バトル。", "眠らない街を駆け抜けるアーケードレース。", "のんびり農業とパズル。", "七つの潮がめぐる間に語られる、漁村の謎。", "明かりを灯し続ける小さなパズルゲーム。", "Unreal Engine 用の木、岩、草葉のセット。"]
+  },
+  "ko": {
+    "scenes": [
+      ["모든 무료 게임을 한 목록에", "이용 중인 스토어의 무료 배포 게임을 찾아, 브라우저에 이미 되어 있는 로그인으로 받아 줍니다."],
+      ["일하는 동안 알아서 받기", "일정에 따라 확인하고, 적절한 간격을 두고 한 번에 하나씩 받습니다. 스토어에서 로그인이나 보안 확인이 필요할 때만 알려 드립니다."],
+      ["받은 게임을 모두 기록", "무엇을 언제 받았는지 검색할 수 있는 기록입니다. 언제든지 CSV로 내보낼 수 있습니다."],
+      ["처음부터 개인정보 보호", "계정도, 서버도, 추적도 없습니다. 로그인 정보와 라이브러리는 브라우저를 벗어나지 않습니다."]
+    ],
+    "games": ["등불에 의지해 물에 잠긴 도시를 탐험하세요.", "부서진 달에서 벌어지는 턴제 전투.", "잠들지 않는 도시를 달리는 아케이드 레이싱.", "아늑한 농사와 퍼즐.", "일곱 번의 밀물에 걸쳐 펼쳐지는 어촌 미스터리.", "불빛을 지키는 작은 퍼즐 게임.", "Unreal Engine용 나무, 바위, 수풀."]
+  },
+  "zh_CN": {
+    "scenes": [
+      ["所有免费游戏，一张列表", "在你使用的商店中查找赠送的游戏，并利用浏览器中已有的登录状态领取。"],
+      ["你忙你的，它来领取", "按计划检查，每次领取一款游戏，间隔合理；只有当商店要求登录或安全验证时才会提醒你。"],
+      ["每次领取，都有记录", "可搜索的历史记录，清楚显示何时领取了什么。随时可导出为 CSV。"],
+      ["隐私至上的设计", "无需账户，没有服务器，没有跟踪。你的登录信息和游戏库绝不会离开浏览器。"]
+    ],
+    "games": ["提着灯笼，探索一座沉没的城市。", "在破碎的月球上展开回合制战斗。", "在不夜城中飞驰的街机赛车。", "悠闲的农场与解谜。", "历经七次潮汐讲述的渔村谜案。", "一款让灯火长明的小巧解谜游戏。", "适用于 Unreal Engine 的树木、岩石和植被。"]
+  },
+  "ar": {
+    "scenes": [
+      ["كل الألعاب المجانية في قائمة واحدة", "الألعاب التي توزّعها المتاجر التي تستخدمها، نعثر عليها من أجلك ونضيفها بتسجيلات الدخول الموجودة أصلًا في متصفحك."],
+      ["يحصل عليها أثناء عملك", "يفحص وفق جدول زمني، ويحصل على لعبة واحدة في كل مرة مع فواصل معقولة، ولا ينبّهك إلا عندما يطلب متجر تسجيل الدخول أو فحصًا أمنيًا."],
+      ["سجلّ بكل لعبة حصلت عليها", "سجلّ قابل للبحث يوضح ما حصلت عليه ومتى. يمكنك تصديره بصيغة CSV متى شئت."],
+      ["الخصوصية في صميم التصميم", "بلا حساب، بلا خوادم، بلا تتبّع. تسجيلات دخولك ومكتبتك لا تغادر متصفحك أبدًا."]
+    ],
+    "games": ["استكشف مدينة غارقة على ضوء فانوس.", "معارك بنظام الأدوار على قمر محطّم.", "سباقات أركيد في مدينة لا تنام.", "زراعة هادئة وألغاز.", "لغز قرية صيادين يُروى عبر سبع موجات مدّ.", "لعبة ألغاز صغيرة عن إبقاء الأنوار مضاءة.", "أشجار وصخور ونباتات لمحرك Unreal Engine."]
+  }
+}

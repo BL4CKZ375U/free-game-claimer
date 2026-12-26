@@ -51,6 +51,8 @@ const openTab = (url) => {
   const safe = safeLink(url);
   if (safe) api.tabs.create({ url: safe });
 };
+/** Keeps a text's own order inside a right-to-left line: without it, Arabic puts the store's name inside the date. */
+const isolate = (text) => `\u2068${text}\u2069`;
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '');
 
 function ago(ts) {
@@ -570,7 +572,7 @@ function renderHistory() {
               thumb(c.image),
               el('div', { class: 'info' },
                 el('div', { class: 'title', text: c.title }),
-                el('div', { class: 'meta', text: `${storeName(c.store)} · ${new Date(c.at).toLocaleDateString()}` }),
+                el('div', { class: 'meta', text: `${isolate(storeName(c.store))} · ${isolate(new Date(c.at).toLocaleDateString())}` }),
                 el('div', { class: 'row-actions' },
                   el('span', { class: 'badge ok', text: c.how === 'owned' ? t('alreadyOwned') : t('stClaimed') }),
                   c.verified === true ? el('span', { class: 'note', text: `✓ ${t('checkedInLibrary')}` }) : null,

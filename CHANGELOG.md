@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
 ## [Unreleased]
+### Added
+- The store screenshots in all 13 languages (`docs/store/<language>/`), made by `npm run store-assets`; the captions are in `tools/store-captions.json`.
+
+### Changed
+- The store screenshots no longer show the popup's row of store buttons, which Chrome's review can take for keyword stuffing.
+
+### Fixed
+- In Arabic, the Claimed tab showed the store's name in the middle of the date.
 
 ## [2.2.2] — 2026-12-26
 

@@ -2,13 +2,15 @@
 //   docs/store/screenshot-1..4.png  1280x800 (Chrome Web Store and addons.mozilla.org)
 //   docs/store/promo-small.png      440x280 (Chrome Web Store small promo tile)
 //   docs/store/promo-marquee.png    1400x560 (Chrome Web Store marquee, for featured listings)
-// Usage: npm run build && node tools/store-assets.cjs
+//   docs/store/<language>/screenshot-1..4.jpg  the same screenshots in the other 12 languages (store-captions.json)
+// Usage: npm run build && node tools/store-assets.cjs [language …]   (all languages; or only those, e.g. en de ar)
 // With --video, writes only the popup's states for the promo video to a temporary folder (see tools/promo/).
 // With --site, writes only the website's images, the popup without a frame: site/img/popup-*.png
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const { ROOT, WORK, testBuild, launchOptions } = require('../tests/helpers.cjs');
+const CAPTIONS = require('./store-captions.json');
 
 const OUT = path.join(ROOT, 'docs', 'store');
 const SITE = process.argv.includes('--site');
@@ -32,7 +34,7 @@ const art = (sky1, sky2, sun) => {
 const g = (store, id, title, extra) => ({
   key: `${store}:${id}`, store, id, title, url: `https://example.invalid/${id}`, status: 'available', ...extra,
 });
-const games = {
+const BASE = {
   epic: [
     g('epic', 'hollow-lantern', 'Hollow Lantern', { image: art('#1d3557', '#457b9d', '#f4a261'), endDate: new Date(now + 6 * DAY).toISOString(), description: 'Explore a drowned city by lantern light.', firstSeen: now - 3600_000 }),
     g('epic', 'starfall-tactics', 'Starfall Tactics', { image: art('#2b2d42', '#8d99ae', '#edf2f4'), endDate: new Date(now + 6 * DAY).toISOString(), description: 'Turn-based skirmishes across a shattered moon.' }),
@@ -44,14 +46,14 @@ const games = {
   fab: [g('fab', 'stylized-forest-kit', 'Stylized Forest Kit', { image: art('#1b4332', '#52b788', '#fefae0'), endDate: new Date(now + 9 * DAY).toISOString(), description: 'Trees, rocks and foliage for Unreal Engine.' })],
 };
 if (SITE || VIDEO) { // the website also shows the newest stores
-  games.itch = [g('itch', 'moss-and-machines', 'Moss & Machines', { image: art('#283618', '#606c38', '#fefae0'), endDate: new Date(now + 4 * DAY).toISOString(), description: 'Regrow a forest around a sleeping factory.' })];
-  games.stove = [g('stove', 'paper-samurai', 'Paper Samurai', { image: art('#641220', '#e01e37', '#ffd6a5'), endDate: new Date(now + 5 * DAY).toISOString(), description: 'Fold, slash and unfold your way home.' })];
+  BASE.itch = [g('itch', 'moss-and-machines', 'Moss & Machines', { image: art('#283618', '#606c38', '#fefae0'), endDate: new Date(now + 4 * DAY).toISOString(), description: 'Regrow a forest around a sleeping factory.' })];
+  BASE.stove = [g('stove', 'paper-samurai', 'Paper Samurai', { image: art('#641220', '#e01e37', '#ffd6a5'), endDate: new Date(now + 5 * DAY).toISOString(), description: 'Fold, slash and unfold your way home.' })];
 }
 const claimedAt = (d) => now - d * DAY;
 const claimed = {
-  'gog:giveaway:quiet_harbor': { key: 'gog:giveaway:quiet_harbor', store: 'gog', title: 'Quiet Harbor', how: 'claimed', at: claimedAt(0.1), image: games.gog[0].image, url: 'https://example.invalid/q' },
-  'indiegala:lantern-keeper': { key: 'indiegala:lantern-keeper', store: 'indiegala', title: 'Lantern Keeper', how: 'claimed', at: claimedAt(0.1), image: games.indiegala[0].image, url: 'https://example.invalid/l' },
-  'steam:1234': { key: 'steam:1234', store: 'steam', title: 'Pixel Orchard', how: 'claimed', at: claimedAt(0.09), image: games.steam[0].image, url: 'https://example.invalid/p' },
+  'gog:giveaway:quiet_harbor': { key: 'gog:giveaway:quiet_harbor', store: 'gog', title: 'Quiet Harbor', how: 'claimed', at: claimedAt(0.1), image: BASE.gog[0].image, url: 'https://example.invalid/q' },
+  'indiegala:lantern-keeper': { key: 'indiegala:lantern-keeper', store: 'indiegala', title: 'Lantern Keeper', how: 'claimed', at: claimedAt(0.1), image: BASE.indiegala[0].image, url: 'https://example.invalid/l' },
+  'steam:1234': { key: 'steam:1234', store: 'steam', title: 'Pixel Orchard', how: 'claimed', at: claimedAt(0.09), image: BASE.steam[0].image, url: 'https://example.invalid/p' },
   'epic:ember-road': { key: 'epic:ember-road', store: 'epic', title: 'Ember Road', how: 'claimed', at: claimedAt(8), image: art('#370617', '#d00000', '#ffba08'), url: 'https://example.invalid/e' },
   'epic:paper-moons': { key: 'epic:paper-moons', store: 'epic', title: 'Paper Moons', how: 'claimed', at: claimedAt(15), image: art('#03045e', '#0077b6', '#caf0f8'), url: 'https://example.invalid/m' },
   'fab:rocks': { key: 'fab:rocks', store: 'fab', title: 'Desert Rock Pack', how: 'claimed', at: claimedAt(16), image: art('#7f5539', '#ddb892', '#fefae0'), url: 'https://example.invalid/r' },
@@ -60,7 +62,7 @@ const ok = (at) => ({ status: 'ok', message: '', at });
 const storeStatus = { epic: ok(now), steam: ok(now), gog: ok(now), indiegala: ok(now), fab: ok(now), ...(SITE || VIDEO ? { itch: ok(now), stove: ok(now) } : {}) };
 
 // The promo video: a check claims one game after another. `got` is how many are claimed so far.
-const videoOrder = [games.epic[0], games.epic[1], games.steam[0], games.gog[0], games.itch?.[0], games.stove?.[0]].filter(Boolean);
+const videoOrder = [BASE.epic[0], BASE.epic[1], BASE.steam[0], BASE.gog[0], BASE.itch?.[0], BASE.stove?.[0]].filter(Boolean);
 const older = Object.fromEntries(Object.entries(claimed).filter(([, c]) => c.at < now - 5 * DAY));
 const videoStates = [
   { file: 'idle', tab: 'games', got: 0 },
@@ -76,12 +78,15 @@ const scenes = [
   { file: 'screenshot-4.png', tab: 'settings', title: 'Private by design', text: 'No account, no servers, no tracking. Your logins and your library never leave your browser.' },
 ];
 
-(async () => {
-  fs.mkdirSync(OUT, { recursive: true });
-  const ext = testBuild('ext-store-assets');
-  const profile = path.join(WORK, 'profile-store-assets');
+/** One language's images. `ext` is the test build, shared by all of them. */
+async function render(lang, ext) {
+  const own = CAPTIONS[lang]; // none for English
+  // This language's game descriptions, in the order they're listed above.
+  const texts = new Map(own ? ['epic', 'steam', 'gog', 'indiegala', 'fab'].flatMap((k) => BASE[k]).map((x, i) => [x.key, own.games[i]]) : []);
+  const games = Object.fromEntries(Object.entries(BASE).map(([k, list]) => [k, list.map((x) => ({ ...x, description: texts.get(x.key) || x.description }))]));
+  const profile = path.join(WORK, `profile-store-assets-${lang}`);
   fs.rmSync(profile, { recursive: true, force: true });
-  const ctx = await chromium.launchPersistentContext(profile, { ...launchOptions(ext), deviceScaleFactor: 2 });
+  const ctx = await chromium.launchPersistentContext(profile, { ...launchOptions(ext, lang.replace('_', '-')), deviceScaleFactor: 2 });
   await ctx.route(/^https?:/, (r) => {
     const svg = ART.get(r.request().url());
     return svg ? r.fulfill({ contentType: 'image/svg+xml', body: svg }) : r.fulfill({ status: 404, body: '' });
@@ -126,7 +131,7 @@ const scenes = [
     await page.waitForTimeout(600);
     await page.click(`.tabs button[data-tab="${scene.tab}"]`);
     await page.waitForTimeout(500);
-    if (VIDEO) await page.evaluate(() => { for (const x of ['chips', 'historySummary']) document.getElementById(x).style.display = 'none'; }); // no row of store names, as in the marquee
+    if (!SITE) await page.evaluate(() => { for (const x of ['chips', 'historySummary']) document.getElementById(x).style.display = 'none'; }); // no row of store names: it reads as keyword stuffing to the Chrome review
     const png = await page.screenshot({ type: 'png' });
     if (VIDEO) {
       fs.mkdirSync(path.join(WORK, 'promo'), { recursive: true });
@@ -156,22 +161,35 @@ const scenes = [
   const plain = await chromium.launch({ channel: 'chromium' });
   const canvas = await (await plain.newContext({ deviceScaleFactor: 1 })).newPage();
   const font = `font-family: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;`;
-  for (const { scene, data } of shots) {
+  const breaks = { ko: 'keep-all', ja: 'auto-phrase' }[lang] || 'normal'; // no line breaks inside a word
+  const dir = lang === 'en' ? OUT : path.join(OUT, lang);
+  fs.mkdirSync(dir, { recursive: true });
+  for (const [i, { scene, data }] of shots.entries()) {
+    const [title, text] = own ? own.scenes[i] : [scene.title, scene.text];
     await canvas.setViewportSize({ width: 1280, height: 800 });
-    await canvas.setContent(`<!doctype html><html><body style="margin:0;width:1280px;height:800px;overflow:hidden;${font}
+    await canvas.setContent(`<!doctype html><html lang="${lang.replace('_', '-')}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"><body style="margin:0;width:1280px;height:800px;overflow:hidden;${font}
       background: radial-gradient(1200px 700px at 80% 30%, #35178f 0%, #0d0b18 62%); color:#e8edf2; display:flex; align-items:center;">
-      <div style="width:560px;padding:0 40px 0 90px;">
+      <div style="flex:0 0 560px;padding-inline:90px 40px;">
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:34px;">
           <img src="data:image/png;base64,${iconData}" style="width:60px;height:60px">
           <span style="font-size:22px;font-weight:650;letter-spacing:.2px">Loot Magpie</span></div>
-        <div style="font-size:46px;font-weight:750;line-height:1.12;margin-bottom:22px">${scene.title}</div>
-        <div style="font-size:21px;line-height:1.5;color:#aab6c3">${scene.text}</div>
+        <div id="title" style="font-size:46px;font-weight:750;line-height:1.14;margin-bottom:22px;text-wrap:balance;word-break:${breaks}">${title}</div>
+        <div id="text" style="font-size:21px;line-height:1.5;color:#aab6c3;word-break:${breaks}">${text}</div>
       </div>
       <div style="flex:1;display:flex;justify-content:center;">
         <img src="data:image/png;base64,${data}" style="width:400px;height:600px;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 1px #253041;">
       </div></body></html>`);
-    await canvas.screenshot({ path: path.join(OUT, scene.file) });
-    console.log('wrote', path.join('docs', 'store', scene.file));
+    const wide = await canvas.evaluate(() => ['title', 'text'].filter((x) => { const e = document.getElementById(x); return e.scrollWidth > e.clientWidth; }));
+    if (wide.length) throw new Error(`${lang} ${scene.file}: ${wide} is too wide`);
+    const file = path.join(dir, own ? scene.file.replace('.png', '.jpg') : scene.file);
+    await canvas.screenshot({ path: file, ...(own ? { type: 'jpeg', quality: 93 } : {}) });
+    console.log('wrote', path.relative(ROOT, file));
+  }
+  if (own) { // the promo tiles are the same for every language
+    await plain.close();
+    await ctx.close();
+    fs.rmSync(profile, { recursive: true, force: true });
+    return;
   }
 
   await canvas.setViewportSize({ width: 440, height: 280 });
@@ -184,8 +202,6 @@ const scenes = [
 
   // Marquee (Chrome Web Store, 1400x560): shown when the listing is featured.
   const listShot = shots.find((x) => x.scene.file === 'screenshot-1.png');
-  const CUT_TOP = 104; // end of the tabs
-  const CUT_BOTTOM = 178; // start of the game list
   await canvas.setViewportSize({ width: 1400, height: 560 });
   await canvas.setContent(`<!doctype html><html><body style="margin:0;width:1400px;height:560px;overflow:hidden;${font}
     background: radial-gradient(1100px 560px at 78% 20%, #4a1fc4 0%, #0d0b18 66%); color:#e8edf2; display:flex; align-items:center;">
@@ -195,11 +211,7 @@ const scenes = [
       <div style="font-size:24px;line-height:1.45;color:#aab6c3">Finds this week's giveaways and adds them to your own accounts. No servers, no tracking.</div>
     </div>
     <div style="flex:1;display:flex;justify-content:center;align-items:flex-start;height:560px;padding-top:60px;box-sizing:border-box;">
-      <!-- The popup without its store filter row: a row of store names reads as keyword stuffing to the Chrome review. -->
-      <div style="width:400px;border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 1px #253041;">
-        <div style="height:${CUT_TOP}px;background:url(data:image/png;base64,${listShot.data}) 0 0 / 400px 600px no-repeat;"></div>
-        <div style="height:${600 - CUT_BOTTOM}px;background:url(data:image/png;base64,${listShot.data}) 0 -${CUT_BOTTOM}px / 400px 600px no-repeat;"></div>
-      </div>
+      <div style="width:400px;height:600px;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 1px #253041;background:url(data:image/png;base64,${listShot.data}) 0 0 / 400px 600px no-repeat;"></div>
     </div></body></html>`);
   await canvas.screenshot({ path: path.join(OUT, 'promo-marquee.png') });
   console.log('wrote', path.join('docs', 'store', 'promo-marquee.png'));
@@ -207,4 +219,14 @@ const scenes = [
   await plain.close();
   await ctx.close();
   fs.rmSync(profile, { recursive: true, force: true });
+}
+
+(async () => {
+  const asked = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+  const langs = SITE || VIDEO ? ['en'] : asked.length ? asked : ['en', ...Object.keys(CAPTIONS)];
+  const unknown = langs.filter((l) => l !== 'en' && !CAPTIONS[l]);
+  if (unknown.length) throw new Error(`no captions for ${unknown}: see tools/store-captions.json`);
+  fs.mkdirSync(OUT, { recursive: true });
+  const ext = testBuild('ext-store-assets');
+  await Promise.all(Array.from({ length: 4 }, async () => { while (langs.length) await render(langs.shift(), ext); }));
 })().catch((e) => { console.error(e); process.exit(1); });
