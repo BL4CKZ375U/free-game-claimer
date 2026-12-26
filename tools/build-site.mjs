@@ -74,7 +74,7 @@ const vars = {
   chromeButton: button(links.chrome, 'Add to Chrome', ''),
   firefoxButton: links.firefox ? button(links.firefox, 'Add to Firefox', 'secondary') : button('#firefox', 'Firefox: in review', 'secondary'),
   updateNote: links.chromeVersion === version ? '' :
-    `        <p class="note"><strong>Version ${version} isn't in the Chrome Web Store yet.</strong> Until Chrome approves it, the store installs ${links.chromeVersion}, still under the old name, and some of what you see here comes with the update. <a href="changelog/">What's new in ${version}</a></p>`,
+    `        <p class="note"><strong>Version ${version} isn't in the Chrome Web Store yet.</strong> Until Chrome approves it, the store installs ${links.chromeVersion}. The update then arrives by itself. <a href="changelog/">What's new in ${version}</a></p>`,
   firefoxNote: links.firefox
     ? `      <p id="firefox"><strong>Firefox</strong> (140 or newer): add it from <a href="${links.firefox}">Firefox Add-ons</a>.</p>`
     : `      <p id="firefox"><strong>Firefox</strong> (140 or newer): Mozilla is still reviewing it, and the link will be here once it's approved. Until then you can <a href="${REPO}#install">try it temporarily</a>; Firefox removes it again when it restarts.</p>`,

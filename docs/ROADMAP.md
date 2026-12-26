@@ -4,8 +4,8 @@ What's left to do, so the owner and contributors can follow along. Finished work
 
 ## Next, in this order
 
-1. Chrome approves 2.2.3 (the new name, Loot Magpie, and everything in 2.1.0); then set `chromeVersion` in `site/links.json`, which takes the note off the website. Paste the renamed description into the dashboard in every language.
-2. Firefox approves 2.2.3, a new listing with the new ID. The old listing, Free Game Claimer, is deleted by hand.
+1. Chrome approves 2.3.0 (2.2.3, with the new name, is approved and public); then set `chromeVersion` in `site/links.json`, which takes the note off the website.
+2. Firefox approves 2.3.0, a new listing with the new ID. The old listing, Free Game Claimer, is deleted by hand.
 3. Put the Firefox link on the website, in the README and in the "Rate" card.
 
 ## Owner steps (store publishing)
