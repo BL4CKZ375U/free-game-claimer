@@ -22,6 +22,7 @@ import { rateCardDue } from './rate.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
 const local = /** @type {FgcStorageArea} */ (api.storage.local);
+const GUIDE_URL = `${SITE_URL}guide/`;
 /** @returns {any} An element of the popup, by id (they are all known to exist). */
 const $ = (id) => document.getElementById(id);
 
@@ -272,6 +273,8 @@ function render() {
   renderStatus();
 }
 
+const guideLink = () => el('a', { href: GUIDE_URL, text: t('howTo'), onclick: (e) => { e.preventDefault(); openTab(GUIDE_URL); } });
+
 function renderBanners() {
   const box = $('banners');
   box.replaceChildren();
@@ -280,7 +283,8 @@ function renderBanners() {
       el('div', { class: 'banner info' },
         el('span', {},
           el('strong', { text: `${t('welcome')} ` }),
-          t('welcomeText')
+          `${t('welcomeText')} `,
+          guideLink()
         ),
         el('button', {
           text: t('gotIt'),
@@ -833,7 +837,10 @@ function renderSettings() {
         })
       )
     ),
-    el('p', { class: 'fine', text: t('version', api.runtime.getManifest().version_name || api.runtime.getManifest().version) }),
+    el('p', { class: 'fine' },
+      t('version', api.runtime.getManifest().version_name || api.runtime.getManifest().version), ' · ',
+      guideLink()
+    ),
     el('p', { class: 'fine', text: t('privacyText') })
   );
 }

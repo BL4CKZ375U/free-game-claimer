@@ -200,6 +200,9 @@
   "welcomeText": {
     "message": "Bu tarayıcıda mağazalarınıza giriş yapın, ardından onları Ayarlar bölümünde açın ve bir kez “Tümüne izin ver” düğmesine tıklayın. İlk kontrol, kurulumdan 10 dakika sonra yapılır; isterseniz “Kontrol et” düğmesine tıklayın. Oyunlar önce yalnızca listelenir; otomatik alınıp alınmayacağına siz karar verirsiniz."
   },
+  "howTo": {
+    "message": "Nasıl kullanılır"
+  },
   "gotIt": {
     "message": "Anladım"
   },

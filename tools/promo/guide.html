@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loot Magpie guide</title>
+<!-- The guide video: a browser window with the real popup's pictures in it, drawn as a function
+     of time from the timeline that guide-capture.cjs records. Rendered by guide.cjs. The page
+     in the window is a made-up store. -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0d0b18; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; color: #fff; position: relative; }
+  .abs { position: absolute; left: 0; top: 0; }
+  #bg { width: 1920px; height: 1080px; background: radial-gradient(900px 700px at 80% 20%, #4a24c0aa 0%, transparent 70%), radial-gradient(800px 700px at 8% 95%, #2b1a8faa 0%, transparent 70%), #0d0b18; }
+  #left { left: 72px; top: 0; width: 520px; height: 1080px; }
+  #brand { position: absolute; top: 66px; display: flex; align-items: center; gap: 16px; font-size: 28px; font-weight: 700; color: #d9d2fb; }
+  #step { position: absolute; top: 312px; font-size: 26px; font-weight: 800; color: #ffcf3a; }
+  #title { position: absolute; top: 354px; width: 530px; font-size: 62px; line-height: 1.08; font-weight: 900; letter-spacing: -.02em; text-wrap: balance; }
+  #cap { position: absolute; top: 522px; width: 510px; font-size: 34px; line-height: 1.4; font-weight: 500; color: #d9d2fb; text-wrap: pretty; }
+  #bars { position: absolute; top: 1000px; display: flex; gap: 8px; width: 500px; }
+  #bars i { flex: 1; height: 7px; border-radius: 4px; background: #ffffff26; overflow: hidden; } #bars b { display: block; height: 100%; background: #ffcf3a; }
+  #win { left: 640px; top: 56px; width: 1220px; height: 968px; border-radius: 20px; overflow: hidden; background: #f3f1fa; box-shadow: 0 50px 130px #000b, 0 0 0 2px #ffffff26; color: #1b1730; }
+  #tabs { height: 50px; background: #211b3d; display: flex; align-items: end; padding: 0 16px; gap: 8px; }
+  .tab { width: 250px; height: 40px; border-radius: 12px 12px 0 0; background: #352c5c; color: #cfc6f5; font-size: 17px; font-weight: 600; padding: 0 16px; line-height: 40px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tab.on { background: #fff; color: #1b1730; } .tab.warn { color: #a05a00; }
+  #tools { height: 60px; background: #fff; display: flex; align-items: center; gap: 14px; padding: 0 18px; border-bottom: 1px solid #ddd8ee; }
+  #url { flex: 1; height: 38px; border-radius: 19px; background: #ece9f6; font-size: 18px; line-height: 38px; padding: 0 20px; color: #5a5376; }
+  #ext { width: 44px; height: 44px; position: relative; } #ext img { width: 40px; height: 40px; margin: 2px; }
+  #badge { position: absolute; right: -7px; bottom: -6px; min-width: 25px; height: 23px; border-radius: 7px; background: #3ddc84; color: #06240f; font-size: 16px; font-weight: 800; text-align: center; line-height: 23px; padding: 0 5px; } #badge.bad { background: #ff5d5d; color: #fff; }
+  .page { position: absolute; left: 0; top: 110px; width: 1220px; height: 858px; background: #f3f1fa; }
+  .box { background: #fff; border-radius: 18px; box-shadow: 0 8px 30px #1b173016; }
+  .btn { display: inline-block; background: #5b2be0; color: #fff; font-weight: 700; font-size: 22px; padding: 14px 28px; border-radius: 12px; }
+  .field { height: 56px; border-radius: 12px; border: 2px solid #d5cfe9; font-size: 21px; line-height: 52px; padding: 0 18px; margin-top: 8px; color: #45405c; }
+  .grey { background: #e2def0; border-radius: 10px; }
+  #prompt { left: 1010px; top: 130px; width: 500px; border-radius: 18px; background: #fff; color: #1b1730; padding: 28px; box-shadow: 0 30px 90px #0009, 0 0 0 1px #0002; font-size: 21px; line-height: 1.45; }
+  #prompt h3 { font-size: 25px; margin-bottom: 10px; display: flex; gap: 14px; align-items: center; } #prompt .acts { display: flex; justify-content: end; gap: 12px; margin-top: 22px; }
+  #prompt .acts span { padding: 11px 24px; border-radius: 22px; font-weight: 700; font-size: 19px; background: #ece9f6; } #prompt .acts #promptYes { background: #5b2be0; color: #fff; }
+  #popup { left: 1294px; top: 172px; width: 546px; height: 840px; border-radius: 14px; overflow: hidden; background: #0e1013; box-shadow: 0 30px 90px #000a, 0 0 0 1px #ffffff30; transform-origin: 92% 0; }
+  #popup img { position: absolute; width: 546px; height: 840px; left: 0; top: 0; }
+  #mark { border: 5px solid #ffcf3a; border-radius: 14px; box-shadow: 0 0 0 4px #ffcf3a33, 0 0 40px #ffcf3a66; }
+  #note { left: 1430px; top: 868px; width: 410px; border-radius: 16px; background: #1d1836; color: #fff; padding: 18px 20px; display: flex; gap: 16px; box-shadow: 0 24px 70px #000a, 0 0 0 1px #ffffff2e; font-size: 18px; line-height: 1.35; } #note b { font-size: 20px; } #note img { width: 48px; height: 48px; } #note div { color: #cfc6f5; } #note b { color: #fff; display: block; }
+  #bar { position: absolute; left: 0; right: 0; top: 0; padding: 15px 20px; background: #1b1f2a; color: #fff; border-bottom: 4px solid #ffb020; font-weight: 600; font-size: 19px; text-align: center; }
+  .ring { width: 110px; height: 110px; border-radius: 50%; border: 6px solid #ffcf3a; }
+  .full { width: 1920px; height: 1080px; background: radial-gradient(900px 600px at 50% 42%, #4a24c0 0%, transparent 75%), #0d0b18; display: grid; place-content: center; justify-items: center; text-align: center; }
+  .full h1 { font-size: 104px; font-weight: 900; letter-spacing: -.025em; line-height: 1.06; margin-top: 30px; } .full p { font-size: 42px; color: #d9d2fb; font-weight: 600; margin-top: 20px; } .gold { color: #ffcf3a; }
+</style>
+</head>
+<body>
+<div id="bg" class="abs"></div>
+<div id="left" class="abs"><div id="brand"><img data-img="icon" width="52" height="52" alt="">Loot Magpie guide</div><div id="step"></div><div id="title"></div><div id="cap"></div><div id="bars"></div></div>
+<div id="win" class="abs">
+  <div id="tabs"><div class="tab" id="tab1"></div><div class="tab" id="tab2"></div></div>
+  <div id="tools"><span style="font-size:26px;color:#8d86a8">←&nbsp; ⟳</span><div id="url"></div><div id="ext"><img data-img="icon" alt=""><span id="badge"></span></div></div>
+  <div class="page" id="p-store"><div class="box" style="margin:70px 90px;padding:54px">
+    <div style="display:flex;gap:32px;align-items:center"><img data-img="icon" width="128" height="128" alt=""><div style="flex:1"><div style="font-size:40px;font-weight:800">Loot Magpie</div><div style="font-size:23px;color:#6b6486">Free PC Game Claimer</div></div><span class="btn" id="add">Add to browser</span></div>
+    <div style="display:flex;gap:26px;margin-top:48px"><img data-img="shot1" style="width:460px;border-radius:14px" alt=""><img data-img="shot2" style="width:460px;border-radius:14px" alt=""></div>
+    <div class="grey" style="height:18px;width:90%;margin-top:44px"></div><div class="grey" style="height:18px;width:72%;margin-top:16px"></div></div></div>
+  <div class="page" id="p-login"><div class="box" style="width:500px;margin:120px auto;padding:46px">
+    <div style="font-size:34px;font-weight:800;margin-bottom:26px">Your game store</div><div style="font-size:19px">Email</div><div class="field">you@example.com</div><div style="font-size:19px;margin-top:20px">Password</div><div class="field">••••••••••</div><span class="btn" id="signin" style="display:block;text-align:center;margin-top:30px">Log in</span></div></div>
+  <div class="page" id="p-account"><div style="padding:56px 80px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:36px;font-weight:800">Your game store</div><div class="box" style="padding:12px 24px;border-radius:30px;font-size:21px;font-weight:700"><span style="color:#17a35a">●</span>&nbsp; Logged in</div></div>
+    <div style="font-size:26px;margin:44px 0 20px;font-weight:700">Your library</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:26px" class="arts"></div></div></div>
+  <div class="page" id="p-blank"><div style="padding:56px 80px"><div style="font-size:36px;font-weight:800">Your game store</div><div style="font-size:26px;margin:44px 0 20px;font-weight:700">New this week</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:26px" class="arts"></div></div></div>
+  <div class="page" id="p-check"><div id="bar">⚠ Loot Magpie: please complete the security check on this page. The claim carries on by itself after that. Keep this tab open.</div>
+    <div class="box" style="width:560px;margin:190px auto;padding:48px;text-align:center"><div style="font-size:32px;font-weight:800">One more step</div><div style="font-size:21px;color:#6b6486;margin:12px 0 34px">Your game store wants to know that you're human.</div>
+      <div style="display:flex;align-items:center;gap:20px;border:2px solid #d5cfe9;border-radius:14px;padding:22px 26px;font-size:24px;text-align:left"><span id="human" style="width:42px;height:42px;border:3px solid #a79fca;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:28px"></span><span id="humanText">I'm human</span></div></div></div>
+</div>
+<div id="popup" class="abs"></div>
+<div id="prompt" class="abs"></div>
+<div id="note" class="abs"><img data-img="icon" alt=""><div><b></b><span></span></div></div>
+<div id="mark" class="abs"></div>
+<div id="ring" class="abs ring"></div>
+<div id="cur" class="abs"><svg width="52" height="65" viewBox="0 0 24 30"><path d="M3 2v21l5.6-5 3.6 8.4 4-1.7-3.6-8.2H20z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+<div id="intro" class="abs full"><img data-img="badge" width="400" height="400" alt=""><h1>How to use <span class="gold">Loot Magpie</span></h1><p>Everything it can do, in two minutes</p></div>
+<div id="outro" class="abs full"><img data-img="badge" width="360" height="360" alt=""><h1>That's it. <span class="gold">Happy looting!</span></h1><p>Free and open source. Nothing about you leaves your browser.</p><p style="color:#fff;font-size:34px">bl4ckz375u.github.io/loot-magpie</p></div>
+<script>
+const { tl, img, art } = window.GUIDE;
+const $ = (id) => document.getElementById(id);
+for (const e of document.querySelectorAll('[data-img]')) e.src = img[e.dataset.img];
+for (const e of document.querySelectorAll('.arts')) e.innerHTML = art.slice(0, 6).map(([n, svg]) => `<div class="box" style="overflow:hidden"><img style="display:block;width:100%" src="data:image/svg+xml;utf8,${encodeURIComponent(svg)}"><div style="padding:14px 18px;font-size:20px;font-weight:700">${n.replace('&', '&amp;')}</div></div>`).join('');
+$('bars').innerHTML = tl.chapters.map(() => '<i><b></b></i>').join('');
+
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const span = (t, a, b) => clamp((t - a) / (b - a));
+const out = (x) => 1 - (1 - x) ** 4;
+const io = (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
+const mix = (a, b, k) => a + (b - a) * k;
+const E = 1e-6;
+/** The last entry of a track that has started. */
+const now = (track, t) => { let r = null; for (const x of tl[track]) { if (x.t <= t + E) r = x; else break; } return r; };
+const show = (e, o, tf = '') => { e.style.visibility = o > 0.004 ? 'visible' : 'hidden'; e.style.opacity = o; e.style.transform = tf; };
+
+const PROMPTS = {
+  add: '<h3><img src="' + img.icon + '" width="44" height="44" alt="">Add "Loot Magpie"?</h3>It can read and change your data on the Epic Games and Steam sites.<div class="acts"><span>Cancel</span><span id="promptYes">Add extension</span></div>',
+  allow: '<h3><img src="' + img.icon + '" width="44" height="44" alt="">More access for Loot Magpie?</h3>It wants to read and change your data on gog.com, indiegala.com and itch.io.<div class="acts"><span>Deny</span><span id="promptYes">Allow</span></div>',
+};
+const PAGES = { store: ['Add-ons store', 'your browser\'s add-ons store'], login: ['Your game store', 'your-game-store.example/login'], account: ['Your game store', 'your-game-store.example/library'], blank: ['Your game store', 'your-game-store.example'], check: ['⚠ Security check · Your…', 'your-game-store.example/checkout'] };
+
+// Where the scene's own buttons are: measured once, with their prompt in place.
+const spots = {};
+for (const p of Object.values(PROMPTS)) { $('prompt').innerHTML = p; }
+for (const x of [...tl.cursor, ...tl.clicks]) if (x.sel) {
+  const r = document.querySelector(x.sel).getBoundingClientRect();
+  spots[x.sel] = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+}
+const promptSpot = (kind) => { $('prompt').innerHTML = PROMPTS[kind]; const r = $('promptYes').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+const yes = { add: promptSpot('add'), allow: promptSpot('allow') };
+const PX = 1294, PY = 172, PS = 1.4;
+const place = (c) => {
+  if (c.sel === '#promptYes') { const p = [...tl.prompt].reverse().find((x) => x.v && x.t <= c.t + E); return yes[p ? p.v : 'add']; }
+  if (c.sel) return spots[c.sel];
+  if (c.px !== undefined) return { x: PX + c.px * PS, y: PY + c.py * PS };
+  return c;
+};
+// A move that starts where another ended keeps that end's meaning (a prompt may be gone by then).
+const path = tl.cursor.map((c) => ({ t: c.t, ...place(c) }));
+
+const shots = {};
+const shotAt = (name) => shots[name] || (shots[name] = Object.assign(new Image(), { src: `/shots/${name}` }));
+/** Loads the pictures a frame needs. */
+window.ready = (t) => { const p = now('popup', t); return p && p.v ? shotAt(p.v).decode() : null; };
+
+let promptShown = '';
+window.seek = (t) => {
+  const first = tl.chapters[0].t;
+  const ci = Math.max(0, tl.chapters.findLastIndex((c) => c.t <= t + E));
+  const ch = tl.chapters[ci];
+  $('step').textContent = `Step ${ci + 1} of ${tl.chapters.length}`;
+  $('title').textContent = ch.title;
+  const k = out(span(t, ch.t, ch.t + 0.5));
+  show($('step'), k, `translateY(${30 * (1 - k)}px)`); show($('title'), k, `translateY(${30 * (1 - k)}px)`);
+  const c = now('captions', t);
+  $('cap').textContent = c ? c.text : '';
+  $('cap').style.top = `${354 + $('title').offsetHeight + 30}px`;
+  if (c) { const q = out(span(t, c.t, c.t + 0.4)); show($('cap'), q, `translateY(${18 * (1 - q)}px)`); }
+  [...$('bars').querySelectorAll('b')].forEach((b, i) => { const a = tl.chapters[i].t; const z = tl.chapters[i + 1]?.t ?? tl.end; b.style.width = `${100 * span(t, a, z)}%`; });
+
+  const pg = now('page', t)?.v || 'store';
+  for (const n of Object.keys(PAGES)) $(`p-${n}`).style.visibility = n === pg ? 'visible' : 'hidden';
+  $('tab1').textContent = PAGES[pg][0]; $('url').textContent = PAGES[pg][1]; $('tab1').className = `tab on${pg === 'check' ? ' warn' : ''}`;
+  const t2 = now('tab2', t)?.v; $('tab2').textContent = t2 || ''; $('tab2').style.visibility = t2 ? 'visible' : 'hidden';
+  const solved = now('check', t)?.v === 'done';
+  $('human').style.background = solved ? '#17a35a' : ''; $('human').textContent = solved ? '✓' : ''; $('humanText').textContent = solved ? 'Thank you. The claim goes on.' : 'I\'m human';
+  $('bar').style.visibility = pg === 'check' && !solved ? 'visible' : 'hidden';
+
+  const ic = now('icon', t); const pop = ic ? span(t, ic.t, ic.t + 0.5) : 0;
+  $('ext').style.visibility = ic ? 'visible' : 'hidden'; $('ext').style.transform = `scale(${1 + 0.7 * Math.sin(Math.PI * pop)})`;
+  const bd = now('badge', t)?.v; $('badge').textContent = bd || ''; $('badge').className = bd === '!' ? 'bad' : ''; $('badge').style.visibility = bd && ic ? 'visible' : 'hidden';
+
+  // The popup: its latest picture, opening from the toolbar button.
+  const p = now('popup', t);
+  if (p && p.v) {
+    const i = tl.popup.indexOf(p); let a = i; while (a > 0 && tl.popup[a - 1].v) a--;
+    const o = out(span(t, tl.popup[a].t, tl.popup[a].t + 0.25));
+    const im = shotAt(p.v); if ($('popup').firstChild !== im) $('popup').replaceChildren(im); $('popup').style.height = `${p.h * PS}px`;
+    show($('popup'), o, `scale(${mix(0.9, 1, o)})`);
+  } else show($('popup'), 0);
+
+  const pr = now('prompt', t);
+  if (pr && pr.v) { if (promptShown !== pr.v) $('prompt').innerHTML = PROMPTS[promptShown = pr.v]; const o = out(span(t, pr.t, pr.t + 0.25)); show($('prompt'), o, `translateY(${-16 * (1 - o)}px)`); } else show($('prompt'), 0);
+
+  const nt = tl.notes.find((x) => t >= x.a && t < x.b);
+  if (nt) { $('note').querySelector('b').textContent = nt.title; $('note').querySelector('span').textContent = nt.text; const o = out(span(t, nt.a, nt.a + 0.4)) * (1 - span(t, nt.b - 0.25, nt.b)); show($('note'), o, `translateX(${60 * (1 - o)}px)`); } else show($('note'), 0);
+
+  const mk = tl.marks.find((x) => t >= x.a && t < x.b);
+  if (mk) {
+    const o = out(span(t, mk.a, mk.a + 0.3)) * (1 - span(t, mk.b - 0.2, mk.b)); const g = 5 + 10 * (1 - out(span(t, mk.a, mk.a + 0.3)));
+    const top = Math.max(PY + 2, PY + mk.y * PS - g); const end = Math.min(PY + 838, PY + (mk.y + mk.h) * PS + g);
+    const l = Math.max(PX + 2, PX + mk.x * PS - g); const r = Math.min(PX + 544, PX + (mk.x + mk.w) * PS + g);
+    Object.assign($('mark').style, { left: `${l}px`, top: `${top}px`, width: `${r - l}px`, height: `${end - top}px` }); show($('mark'), o);
+  } else show($('mark'), 0);
+
+  let i = path.findLastIndex((x) => x.t <= t + E); if (i < 0) i = 0;
+  const A = path[i]; const B = path[i + 1] || A; const q = B.t > A.t ? io(span(t, A.t, B.t)) : 1;
+  const press = tl.clicks.find((x) => t > x.t - 0.12 && t < x.t + 0.12);
+  show($('cur'), 1, `translate(${mix(A.x, B.x, q) - 7}px, ${mix(A.y, B.y, q) - 5}px) scale(${press ? 0.84 : 1})`);
+  const ck = tl.clicks.find((x) => t >= x.t && t < x.t + 0.5);
+  if (ck) { const r = span(t, ck.t, ck.t + 0.5); const w = path[Math.max(0, path.findLastIndex((x) => x.t <= ck.t + E))]; show($('ring'), 1 - r, `translate(${w.x - 55}px, ${w.y - 55}px) scale(${0.3 + out(r)})`); } else show($('ring'), 0);
+
+  const introOut = span(t, first - 0.5, first); show($('intro'), 1 - introOut, `scale(${1 + 0.06 * introOut})`);
+  show($('outro'), span(t, tl.end, tl.end + 0.5));
+};
+window.DURATION = tl.dur;
+window.EVENTS = tl.sounds;
+window.seek(0);
+</script>
+</body>
+</html>

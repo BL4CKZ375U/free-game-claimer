@@ -200,6 +200,9 @@
   "welcomeText": {
     "message": "Entre nas suas lojas neste navegador, depois ative-as em Configurações e clique em “Permitir tudo” uma vez. A primeira verificação acontece 10 minutos após a instalação, ou clique em “Verificar”. Primeiro os jogos são apenas listados, e você decide se quer resgatá-los automaticamente."
   },
+  "howTo": {
+    "message": "Como usar"
+  },
   "gotIt": {
     "message": "Entendi"
   },

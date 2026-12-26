@@ -22,6 +22,16 @@ Paste these into the Chrome Web Store dashboard and addons.mozilla.org (AMO). Im
   >
   > The games in this video are made up.
 
+### The guide video
+
+`npm run guide` renders `guide.mp4` (1920×1080, about 2 minutes) for YouTube, and the website's clips. Don't use it as the Chrome Web Store's promo video: it shows the settings, which list store names in a row. YouTube title: `How to use Loot Magpie: every feature in two minutes`. Description:
+
+> Install it, switch on your stores, and let it claim free PC games into your own accounts. Every step and setting of Loot Magpie, a free, open-source browser extension.
+>
+> The same guide with a clip for each step: https://bl4ckz375u.github.io/loot-magpie/guide/
+>
+> The popup is the real one. The games, the store and the code in it are made up.
+
 ## Name
 
 Loot Magpie: Free PC Game Claimer

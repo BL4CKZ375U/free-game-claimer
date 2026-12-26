@@ -1,14 +1,14 @@
 // The soundtrack, made in code: an own tune (no samples, no licences) and the effects for the
 // scene's events. Runs in the page: OfflineAudioContext makes it, AudioEncoder turns it into AAC.
-async function soundtrack({ duration, events }) {
+async function soundtrack({ duration, events, calm }) {
   const rate = 48000;
   const ctx = new OfflineAudioContext(2, Math.ceil(duration * rate), rate);
   const master = ctx.createDynamicsCompressor();
   master.threshold.value = -14; master.ratio.value = 5;
   const end = ctx.createGain(); end.gain.setValueAtTime(0.9, 0); end.gain.setValueAtTime(0.9, duration - 1.6); end.gain.linearRampToValueAtTime(0, duration - 0.05);
   master.connect(end).connect(ctx.destination);
-  const music = ctx.createGain(); music.gain.value = 0.6; music.connect(master);
-  const fx = ctx.createGain(); fx.gain.value = 0.75; fx.connect(master);
+  const music = ctx.createGain(); music.gain.value = calm ? 0.34 : 0.6; music.connect(master);
+  const fx = ctx.createGain(); fx.gain.value = calm ? 0.45 : 0.75; fx.connect(master);
   // A short room for the plucks and bells.
   const room = ctx.createConvolver(); const ir = ctx.createBuffer(2, rate * 1.4, rate);
   let seed = 7; const noise = () => { seed = (seed * 16807) % 2147483647; return (seed / 2147483647) * 2 - 1; };
@@ -34,7 +34,7 @@ async function soundtrack({ duration, events }) {
 
   // 120 bpm in C: C G Am F, two seconds a chord. Calm at first, full once the magpie lands (6.5 s).
   const chords = [[60, 64, 67], [55, 62, 67, 71], [57, 60, 64, 69], [53, 60, 65, 69]];
-  const DROP = 6.5; const LAST = 21.7;
+  const DROP = calm ? Infinity : 6.5; const LAST = 21.7; // calm (the guide): no drums
   for (let bar = 0, t = 0.5; t < duration - 0.5; bar++, t += 2) {
     const c = chords[bar % 4]; const loud = t >= DROP - 0.01;
     for (const m of c) for (const d of [-4, 4]) { const o = note('sawtooth', hz(m), t, 2.3, loud ? 0.05 : 0.035, music, { attack: 0.25, cut: loud ? 2200 : 900 }); o.detune.value = d; }

@@ -233,6 +233,9 @@
   "welcomeText": {
     "message": "Log in to your stores in this browser, then switch them on in Settings and click \"Allow all\" once. The first check runs 10 minutes after install, or click \"Check now\". Games are listed first, and you choose whether to claim them automatically."
   },
+  "howTo": {
+    "message": "How to use it"
+  },
   "gotIt": {
     "message": "Got it"
   },

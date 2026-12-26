@@ -218,6 +218,9 @@
   "welcomeText": {
     "message": "Zaloguj się do swoich sklepów w tej przeglądarce, potem włącz je w zakładce „Ustawienia” i kliknij raz „Zezwól wszystkim”. Pierwsze sprawdzenie nastąpi 10 minut po instalacji; możesz też kliknąć „Sprawdź teraz”. Gry najpierw trafiają na listę, a Ty decydujesz, czy odbierać je automatycznie."
   },
+  "howTo": {
+    "message": "Jak tego używać"
+  },
   "gotIt": {
     "message": "Rozumiem"
   },

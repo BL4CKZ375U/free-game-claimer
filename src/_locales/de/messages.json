@@ -200,6 +200,9 @@
   "welcomeText": {
     "message": "Melde dich in diesem Browser bei deinen Stores an, schalte sie dann in den Einstellungen ein und klicke einmal auf „Alle zulassen“. Die erste Prüfung läuft 10 Minuten nach der Installation, oder du klickst auf „Jetzt prüfen“. Spiele werden zuerst nur aufgelistet, und du entscheidest, ob sie automatisch abgeholt werden."
   },
+  "howTo": {
+    "message": "So funktioniert es"
+  },
   "gotIt": {
     "message": "Alles klar"
   },

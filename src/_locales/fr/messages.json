@@ -200,6 +200,9 @@
   "welcomeText": {
     "message": "Connectez-vous à vos boutiques dans ce navigateur, puis activez-les dans les Paramètres et cliquez une fois sur « Tout autoriser ». La première vérification a lieu 10 minutes après l'installation, ou dès que vous cliquez sur « Vérifier ». Les jeux sont d'abord listés, et vous choisissez s'ils doivent être récupérés automatiquement."
   },
+  "howTo": {
+    "message": "Mode d'emploi"
+  },
   "gotIt": {
     "message": "Compris"
   },

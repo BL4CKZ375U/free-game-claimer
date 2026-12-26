@@ -38,6 +38,20 @@ main, .nav, .foot { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
 @media (prefers-reduced-motion: reduce) { .motion { display: none; } .still { display: block; } }
 .film { padding: 0 0 72px; scroll-margin-top: 16px; }
 .film video { width: 100%; height: auto; border-radius: 16px; background: #0d0b18; box-shadow: 0 0 0 1px var(--line); }
+.guide h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.08; letter-spacing: -0.02em; margin: 32px 0 16px; }
+.guide .film { padding: 0 0 24px; }
+.guide .film p { margin: 10px 0 0; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; }
+.toc a { padding: 6px 14px; border: 1px solid var(--line); border-radius: 20px; color: var(--text); text-decoration: none; font-size: 15px; }
+.toc a:hover, .toc a:focus-visible { border-color: var(--accent); }
+.step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 20px 48px; align-items: center; padding: 48px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 8px; }
+.step h2 { font-size: clamp(24px, 3vw, 30px); line-height: 1.15; margin: 0 0 12px; }
+.step p, .step li { color: #c4ccd6; }
+.step ul { padding-left: 20px; }
+.step li { margin-bottom: 8px; }
+.step strong { color: var(--text); }
+.clip { width: 100%; height: auto; border-radius: 14px; background: #0d0b18; }
+.guide > .buttons { margin-top: 40px; }
 .note { margin: 24px 0 0; padding: 14px 16px; border-radius: 10px; background: #1f1746; color: #dcd7f3; font-size: 15px; max-width: 36em; }
 .buttons { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
 .button {
@@ -105,7 +119,7 @@ details p { max-width: 46em; color: #c4ccd6; }
   main, .nav, .foot { padding-left: 18px; padding-right: 18px; }
   .nav nav { gap: 6px 16px; }
   .wide { display: none; }
-  .hero, .show, .steps, .stores, .split { grid-template-columns: minmax(0, 1fr); }
+  .hero, .show, .steps, .stores, .split, .step { grid-template-columns: minmax(0, 1fr); }
   .hero { padding: 16px 0 48px; }
   .show { padding: 56px 0; }
   .show > div { order: -1; }

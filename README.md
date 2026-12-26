@@ -10,6 +10,8 @@ It was called *Free Game Claimer* until version 2.1.0. Links to the old addresse
 
 <a href="https://bl4ckz375u.github.io/loot-magpie/#video"><img src="docs/brand/promo.webp" width="720" alt="Animation: Loot Magpie finds free games and claims them one after another. Click for the video with sound."></a>
 
+**New to it?** [The two-minute guide](https://bl4ckz375u.github.io/loot-magpie/guide/) shows every step and setting, with short clips.
+
 <p>
   <img src="site/img/popup-games.png" width="360" alt="The popup listing free games from several stores, each with a Claim now button">
   <img src="site/img/popup-claiming.png" width="360" alt="The popup during a check, waiting before the next claim">
@@ -99,6 +101,8 @@ Node 22: `npm ci && npm run build` writes `dist/chrome`, `dist/firefox` and a zi
 If the popup says a store **needs access to its website**, click **Allow** (or **Allow all**, which asks once for every store still waiting).
 
 ## First run
+
+[The guide](https://bl4ckz375u.github.io/loot-magpie/guide/) shows all of this on video. In short:
 
 1. Log in to each store you use, in the same browser.
 2. Open the popup → **Settings**. Turn on the stores you want (only Epic is on by default; Steam asks you to accept a warning first), then pick a schedule and filters.

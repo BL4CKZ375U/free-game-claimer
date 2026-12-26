@@ -8,6 +8,7 @@
     "live": "node tools/live.mjs",
     "build": "node tools/build.mjs",
     "video": "node tools/build.mjs && node tools/store-assets.cjs --video && node tools/promo/render.cjs --site",
+    "guide": "node tools/build.mjs && node tools/promo/guide.cjs --site",
     "icons": "python3 tools/make_icons.py src/icons docs/store",
     "lint:firefox": "web-ext lint --source-dir dist/firefox",
     "test": "node tests/manifest-guard.cjs && node tests/locales.cjs && node tests/github-automation.cjs && node tests/itch.cjs && node tests/stove.cjs && node tests/other.cjs && node tests/schedule.cjs && node tests/run.cjs",

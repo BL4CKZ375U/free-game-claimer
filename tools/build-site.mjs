@@ -84,6 +84,24 @@ fs.writeFileSync(
   page('Loot Magpie: claim free PC games automatically', 'A free browser extension that finds free PC games on Epic, GOG, itch.io and more, and claims them into your own accounts. Open source, no tracking.', fill(index, vars), '')
 );
 
+// The guide: each step's text next to its clip. The clip loops silently; people who ask
+// their system for less motion get it with a play button instead.
+const clip = (id) => {
+  const alt = `Step ${id}: the clip shows what the text says`;
+  const video = (attrs) => `<video ${attrs} playsinline width="992" height="800" poster="../video/guide/${id}.jpg" aria-label="${alt}"><source src="../video/guide/${id}.mp4" type="video/mp4"></video>`;
+  return video('class="clip motion" autoplay muted loop') + video('class="clip still" controls preload="none"');
+};
+const guide = fs.readFileSync(path.join(ROOT, 'site', 'guide.html'), 'utf8').replace(/\{\{clip:(\w+)\}\}/g, (_, id) => clip(id));
+fs.mkdirSync(path.join(OUT, 'guide'), { recursive: true });
+fs.writeFileSync(
+  path.join(OUT, 'guide', 'index.html'),
+  page('How to use Loot Magpie: a two-minute guide', 'Install it, switch on your stores, and let it claim free PC games: every feature and setting, step by step, with short clips.', fill(guide, {
+    ...vars,
+    firefoxButton: vars.firefoxButton.replace('"#firefox"', '"../#firefox"'),
+    firefoxLine: links.firefox ? `For Firefox, add it from <a href="${links.firefox}">Firefox Add-ons</a>.` : 'Firefox: <a href="../#firefox">still in review</a>.',
+  }), 'guide/')
+);
+
 // The changelog page: final versions in full, each one's release candidates folded away,
 // and nothing that isn't released yet.
 function changelogHtml() {
@@ -120,7 +138,7 @@ fs.writeFileSync(
 // robots.txt can't be used here: it only counts at the root of the domain, which GitHub owns.
 fs.writeFileSync(
   path.join(OUT, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'privacy/', 'changelog/'].map((d) => `  <url><loc>${SITE + d}</loc></url>`).join('\n')}\n</urlset>\n`
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'guide/', 'privacy/', 'changelog/'].map((d) => `  <url><loc>${SITE + d}</loc></url>`).join('\n')}\n</urlset>\n`
 );
 
 fs.copyFileSync(path.join(ROOT, 'site', 'style.css'), path.join(OUT, 'style.css'));

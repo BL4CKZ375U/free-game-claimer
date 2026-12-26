@@ -200,6 +200,9 @@
   "welcomeText": {
     "message": "Inicia sesión en tus tiendas en este navegador, actívalas en Ajustes y haz clic una vez en «Permitir todo». La primera búsqueda se hace 10 minutos después de la instalación, o cuando hagas clic en «Buscar ahora». Primero se muestra la lista de juegos, y tú decides si se reclaman automáticamente."
   },
+  "howTo": {
+    "message": "Cómo se usa"
+  },
   "gotIt": {
     "message": "Entendido"
   },

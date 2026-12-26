@@ -200,6 +200,9 @@
   "welcomeText": {
     "message": "Accedi ai tuoi store in questo browser, poi attivali nelle Impostazioni e fai clic una volta su «Consenti tutti». Il primo controllo parte 10 minuti dopo l'installazione, oppure fai clic su «Controlla ora». I giochi vengono prima elencati, e scegli tu se riscattarli automaticamente."
   },
+  "howTo": {
+    "message": "Come si usa"
+  },
   "gotIt": {
     "message": "Ho capito"
   },
