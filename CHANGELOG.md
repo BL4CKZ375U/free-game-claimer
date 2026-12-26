@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 Every change adds a line under **Unreleased**. When a build is handed out, those lines move into a new version entry, and `package.json` gets the same version. The build refuses to run if the changelog has no entry for the current version.
 
 ## [Unreleased]
+
+## [2.2.3] — 2026-12-26
+
 ### Added
 - The store screenshots in all 13 languages (`docs/store/<language>/`), made by `npm run store-assets`; the captions are in `tools/store-captions.json`.
 

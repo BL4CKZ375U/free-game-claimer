@@ -1,6 +1,6 @@
 {
   "name": "loot-magpie",
-  "version": "2.2.2",
+  "version": "2.2.3",
   "private": true,
   "description": "Browser extension (Chrome + Firefox) that automatically claims free game giveaways.",
   "type": "module",
