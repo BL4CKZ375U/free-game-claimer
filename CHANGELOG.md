@@ -7,7 +7,7 @@ Every change adds a line under **Unreleased**. When a build is handed out, those
 
 ## [Unreleased]
 ### Added
-- A 25-second promo video, on the website and for the Chrome Web Store, with the real popup and made-up games. The website's popup picture now moves, and the README has an animation. `npm run video` renders them all again; the music is made in code.
+- A 25-second promo video, on the website and for the Chrome Web Store, with the real popup and made-up games. On the website it plays by itself, muted. The website's popup picture now moves, and the README has an animation. `npm run video` renders them all again; the music is made in code.
 
 ### Changed
 - **New logo**: a crowned magpie with a gold gem, on purple. The toolbar uses a close-up of its head, which stays readable at 16 px. The originals are in `docs/brand/`, and `npm run icons` makes every icon size from them.
